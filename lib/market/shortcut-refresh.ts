@@ -41,6 +41,7 @@ export interface ShortcutMarketRefreshResult {
 
 export interface ShortcutMarketRefreshOptions {
   signal: AbortSignal;
+  requiredDates?: readonly string[];
   previousTemporaryQuote?: MarketTemporaryQuote | null;
   fetcher?: typeof fetch;
 }
@@ -114,9 +115,11 @@ export async function refreshShortcutMarketInstrument(
     DAILY_INTERVAL,
   );
   let canonical = cached?.series ?? null;
-  const replacesHistory = canonical
-    ? canonicalSeriesNeedsFullHistoryReplacement(profile, canonical)
-    : false;
+  const requiredDates = options.requiredDates ?? [];
+  const cachedDates = new Set(canonical?.bars.map(bar => bar.time));
+  const missingRequiredDate = requiredDates.some(date => !cachedDates.has(date));
+  const replacesHistory = !!canonical &&
+    (canonicalSeriesNeedsFullHistoryReplacement(profile, canonical) || missingRequiredDate);
   const mode = canonical && !replacesHistory ? "latest" : "history";
   const limit = canonical && !replacesHistory ? 5 : DAILY_HISTORY_LIMIT;
   let knownHealth = await readMarketSourceHealth(profile.key);
@@ -172,11 +175,16 @@ export async function refreshShortcutMarketInstrument(
     knownHealth,
   );
   if (
+    missingRequiredDate ||
+    (profile.key === "index:N225" && replacesHistory) ||
     !initialSelection.configuredPrimaryDegraded ||
     initialSelection.shouldProbeConfiguredPrimary
   ) {
     try {
-      const primary = await loadTrackedSeries(profile.primary, mode, limit);
+      let primary = await loadTrackedSeries(profile.primary, mode, limit);
+      if (canonical && mode === "latest" && canonical.priceAdjustment !== primary.priceAdjustment) {
+        primary = await loadTrackedSeries(profile.primary, "history", DAILY_HISTORY_LIMIT);
+      }
       canonical = mergeCanonicalMarketSeries(
         canonical,
         primary,

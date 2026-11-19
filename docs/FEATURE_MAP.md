@@ -1,5 +1,15 @@
 # Feature Map
 
+Continue Validation supplies saved history anchor dates to the shared market
+refresh. Missing anchors trigger a full-history request before screening and
+replay. The market canonical tests cover anchor recovery and backup retention.
+
+## 2026-11-19: History recovery and cycle report captions
+
+| Nikkei history recovery | `canonical.ts`, `series.ts`, `shortcut-refresh.ts`, `workspace-series.ts`, `MarketWorkspace.tsx` | Short Nikkei caches request full history; adjustment replacement cannot truncate stored history; validated-account checks remain strict | `market-canonical` tests |
+
+Cycle report cards and chart omit five explanatory captions; titles, legends, dates and returns remain visible.
+
 ## V5-Opt Nikkei trend context
 
 | Feature | Implementation | Rule and scope | Verification |
@@ -496,6 +506,9 @@ state: CODEX_STATE.md.
 validated-cycle-strategy.ts accepts canonical zero-to-positive volume backfill
 while retaining frozen bars for account replay/repair. assertValidatedCycleHistory
 returns anchored inputs used by StrategyValidationWorkspace before screening.
+Nikkei prices match when all four OHLC values agree after rounding to two
+decimal places and the other history fields are compatible. The account
+keeps its original bars and does not replay the matched day.
 MarketWorkspace and the cycle page share localized date/field error formatting
 from zh-CN.ts. Real price/volume corrections, missing dates and incompatible
 models remain blocked. Tests: validated-cycle-strategy.test.ts with existing

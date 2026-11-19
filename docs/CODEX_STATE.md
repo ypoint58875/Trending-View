@@ -1,5 +1,26 @@
 # Codex State
 
+## 2026-11-19: Preserve equivalent official and Yahoo Nikkei history
+
+Local screening snapshots for 2026-10-30 contained official-style OHLC to
+two decimals and Yahoo OHLC encoded as single-precision values. Validated
+Nikkei history compares each OHLC field rounded to two decimal places and
+retains the account's frozen bars for screening and replay. Dates, adjustment,
+market identity, volume, and amount use separate compatibility checks.
+
+## 2026-11-19: Restore missing cycle history anchors on resume
+
+Continue Validation passes saved history start and end dates into the canonical
+refresh. A missing date requests full history and probes the configured primary
+even if its rolling health is degraded. An adjustment change from a backup
+cannot discard any cached date. Saved account history checks remain in force.
+
+## 2026-11-19: History recovery and cycle report captions
+
+Verification: type checking and 37 focused market/freshness checks passed. The local strict Yahoo history endpoint returned 6,583 corporate-action-adjusted daily bars from 2000-01-04 through 2026-11-19 on 2026-11-19 (Asia/Shanghai). The cycle page returned HTTP 200 after duplicate imports were removed. Full `npm test` passed type checking, unit tests (three optional local-fixture checks skipped), production build, and all six rendered-page checks.
+
+Fixed truncated Nikkei history recovery: short daily caches request full history, and adjustment changes require a full-range response before canonical replacement. Existing validated accounts remain protected by strict history checks. Removed five explanatory captions around cycle return cards and chart at user request.
+
 ## 2026-11-19: Shared Nikkei auto-refresh sync and P5/P10/P90/P95 indicator quantiles
 
 1. **Shared Nikkei auto-sync across Research, Cycle Validation, and Trend Analysis**:

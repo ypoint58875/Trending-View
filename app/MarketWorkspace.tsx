@@ -2020,12 +2020,15 @@ export function MarketWorkspace() {
                 true,
               ).catch(() => null)
             : Promise.resolve(null);
-          const primary = await loadTrackedSeries(
+          let primary = await loadTrackedSeries(
             profile.primary,
             primaryMode,
             primaryLimit,
             currentSeries,
           );
+          if (currentSeries && primaryMode === "latest" && currentSeries.priceAdjustment !== primary.priceAdjustment) {
+            primary = await loadTrackedSeries(profile.primary, "history", seriesLimit, currentSeries);
+          }
           let payload = mergeCanonicalMarketSeries(
             currentSeries,
             primary,

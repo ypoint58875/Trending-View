@@ -1,3 +1,4 @@
+import { DAILY_HISTORY_COVERAGE_CUTOFF_DATE } from "./history";
 import type {
   MarketDataProvider,
   MarketInstrument,
@@ -619,8 +620,10 @@ export function resolveCanonicalMarketProfile(
 
 export function canonicalSeriesNeedsFullHistoryReplacement(
   profile: CanonicalMarketProfile,
-  series: Pick<MarketSeries, "priceAdjustment">,
+  series: Pick<MarketSeries, "priceAdjustment"> & Partial<Pick<MarketSeries, "bars">>,
 ): boolean {
+  if (profile.key === "index:N225" && series.bars?.length &&
+      series.bars[0]!.time > DAILY_HISTORY_COVERAGE_CUTOFF_DATE) return true;
   const verifiedFund = verifiedFundByCode(profile.primary.instrument.code);
   return Boolean(
     verifiedFund &&

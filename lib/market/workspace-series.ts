@@ -1,5 +1,5 @@
 import { readCanonicalMarketSeriesEntry } from "./canonical-cache";
-import { resolveCanonicalMarketProfile, canonicalMarketInstrumentKey } from "./canonical";
+import { resolveCanonicalMarketProfile, canonicalMarketInstrumentKey, canonicalSeriesNeedsFullHistoryReplacement } from "./canonical";
 import { refreshShortcutMarketInstrument } from "./shortcut-refresh";
 import { ACTIVE_MARKET_REFRESH_INTERVAL_MS, resolveMarketAutoRefreshPolicy } from "./session";
 import { DAILY_HISTORY_LIMIT } from "./history";
@@ -32,6 +32,7 @@ function latestExpectedClosedDate(exchange: MarketInstrument["exchange"], now: D
 /** True when shared daily data was fetched recently or already holds the latest closed session. */
 export function isWorkspaceSeriesFresh(series: MarketSeries | null, now = new Date()): boolean {
   if (!series?.bars.length || series.interval !== "1d") return false;
+  if (canonicalSeriesNeedsFullHistoryReplacement(resolveCanonicalMarketProfile(series.instrument), series)) return false;
   const fetchedAtMs = Date.parse(series.fetchedAt);
   const ageMs = now.getTime() - fetchedAtMs;
   const policy = resolveMarketAutoRefreshPolicy(series.instrument, now);
@@ -58,14 +59,17 @@ export function preferWorkspaceSeries(current: MarketSeries | null, incoming: Ma
 }
 
 /** All pages use the existing canonical source, cache, backup and overlap policy. */
-export async function loadWorkspaceMarketSeries(instrument: MarketInstrument, signal: AbortSignal, refresh = true): Promise<MarketSeries> {
+export async function loadWorkspaceMarketSeries(
+  instrument: MarketInstrument, signal: AbortSignal, refresh = true, requiredDates: readonly string[] = [],
+): Promise<MarketSeries> {
   if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
   const profile = resolveCanonicalMarketProfile(instrument);
   if (!refresh) {
     const cached = await readCanonicalMarketSeriesEntry(profile.primary.instrument, "1d");
-    if (cached?.series.bars.length) return cached.series;
+    if (cached?.series.bars.length && !canonicalSeriesNeedsFullHistoryReplacement(profile, cached.series))
+      return cached.series;
   }
-  const result = await refreshShortcutMarketInstrument(profile.primary.instrument, { signal });
+  const result = await refreshShortcutMarketInstrument(profile.primary.instrument, { signal, requiredDates });
   if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
   if (!result?.canonicalSeries.bars.length) throw new Error("UPSTREAM_UNAVAILABLE");
   return result.canonicalSeries;

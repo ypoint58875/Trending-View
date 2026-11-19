@@ -98,8 +98,9 @@ async function loadStrategyValidationMarketSeries(
   signal: AbortSignal,
   refreshLatest = false,
   validationAnchor?: string,
+  requiredDates: readonly string[] = [],
 ): Promise<MarketSeries> {
-  const series = await loadWorkspaceMarketSeries(instrument, signal, refreshLatest);
+  const series = await loadWorkspaceMarketSeries(instrument, signal, refreshLatest, requiredDates);
   const completed = completedNikkeiCycleSeries(series);
   if (validationAnchor && completed.bars.at(-1)!.time > validationAnchor && !completed.bars.some(bar => bar.time === validationAnchor))
     throw new Error(copy.cycleValidation.marketError);
@@ -511,11 +512,16 @@ export function StrategyValidationWorkspace() {
         if (lastBar) anchors.push(lastBar);
       }
       const validationAnchor = anchors.sort()[0];
+      const requiredDates = [...new Set([
+        ...previous.map(profile => profile.series.bars[0]!.time),
+        ...anchors,
+      ])];
       const refreshed = await loadStrategyValidationMarketSeries(
         selectedGroup.instrument,
         controller.signal,
         true,
         validationAnchor,
+        requiredDates,
       );
       publish(refreshed);
       const { series, profiles, correctedWindows, firstChangedTime } = prepareCycleProfiles(refreshed, previous);
@@ -966,8 +972,6 @@ export function StrategyValidationWorkspace() {
           <section className="panel cycle-matrix-card">
             <div className="panel-heading"><div><span className="eyebrow">{c.matrixEyebrow}</span><strong>{c.matrixTitle}</strong></div></div>
             {rollingReport ? <div className="cycle-report-section">
-              <p className="cycle-hint">{c.previewRules.replace("{version}", smaOverlay.settings?.model?.split("-").at(-1) ?? "legacy")}</p>
-              <p className="cycle-hint">{c.rollingPeriod.replace("{start}", rollingReport.evaluationStartTime).replace("{end}", rollingReport.evaluationEndTime).replace("{count}", String(rollingReport.decisionCount)).replace("{skipped}", String(rollingReport.skippedDecisionCount)).replace("{window}", String(rollingReport.screeningWindow))}</p>
               <div className="cycle-horizon-grid">{([
                 [c.rollingBenchmark, rollingReport.benchmarkReturn],
                 [c.rollingLatest, rollingReport.updateReturn],
@@ -975,7 +979,6 @@ export function StrategyValidationWorkspace() {
                 <strong>{label}</strong>
                 <b className={value >= 0 ? "positive" : "negative"}>{formatReturn(value)}</b>
               </article>)}</div>
-              <p className="cycle-hint">{c.rollingConflictHint.replace("{count}", String(rollingReport.conflictCount))}</p>
               <div className="cycle-rolling-chart-section">
                 <strong>{c.rollingChartTitle}</strong>
                 <div className="cycle-rolling-mode-buttons">
@@ -1000,8 +1003,6 @@ export function StrategyValidationWorkspace() {
                   ariaLabel={c.rollingChartAriaLabel.replace("{mode}", c.rollingLatest)}
                   dataKey={`${rollingReport.screeningWindow}:${rollingReport.evaluationStartTime}:${rollingReport.evaluationEndTime}`}
                 />
-                <p className="cycle-hint">{c.rollingChartHint}</p>
-                <p className="cycle-hint">{c.rollingContextNote}</p>
               </div>
             </div> : <p className="cycle-empty">{previewLoading ? c.previewLoading : c.noMatrix}</p>}
           </section>

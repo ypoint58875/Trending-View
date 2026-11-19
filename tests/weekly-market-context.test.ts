@@ -88,7 +88,7 @@ test("workspace series freshness avoids redundant fetches after sync and trigger
  const seriesBars=bars(10).map((b,i)=>({...b,time:`2026-11-${String(10+i).padStart(2,"0")}`}));
  const make=(lastTime:string,fetchedAt:string,latestBarStatus:"complete"|"in-progress"="complete"):MarketSeries=>({
   instrument:WORKSPACE_DEFAULT_INSTRUMENT,interval:"1d",priceAdjustment:"raw",previousClose:1,
-  bars:[...seriesBars.slice(0,9),{...seriesBars[9],time:lastTime}],source:"yahoo",latestBarStatus,fetchedAt,
+  bars:[{...seriesBars[0],time:"2000-01-04"},...seriesBars.slice(1,9),{...seriesBars[9],time:lastTime}],source:"yahoo",latestBarStatus,fetchedAt,
  });
  // During JPX open (10:30 JST = 01:30 UTC): fetched 2 min ago is fresh, 10 min ago is stale
  const duringOpen=new Date("2026-11-19T01:30:00Z");
@@ -96,6 +96,9 @@ test("workspace series freshness avoids redundant fetches after sync and trigger
  assert.equal(isWorkspaceSeriesFresh(make("2026-11-19","2026-11-19T01:20:00Z","in-progress"),duringOpen),false);
  // After JPX close & grace (18:00 JST = 09:00 UTC): completed today bar is fresh, yesterday bar is stale
  const afterClose=new Date("2026-11-19T09:00:00Z");
+ const truncated=make("2026-11-19","2026-11-19T08:59:00Z");
+ truncated.bars=truncated.bars.slice(1);
+ assert.equal(isWorkspaceSeriesFresh(truncated,afterClose),false);
  assert.equal(isWorkspaceSeriesFresh(make("2026-11-19","2026-11-19T07:00:00Z","complete"),afterClose),true);
  assert.equal(isWorkspaceSeriesFresh(make("2026-11-18","2026-11-18T07:00:00Z","complete"),afterClose),false);
 });

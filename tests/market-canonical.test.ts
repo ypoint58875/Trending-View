@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  canonicalSeriesNeedsFullHistoryReplacement,
   canonicalMarketInstrumentKey,
   resolveCanonicalMarketProfile,
 } from "../lib/market/canonical";
@@ -1246,6 +1247,37 @@ test("prefers the longer verified fallback when recovering an empty chart", () =
   assert.equal(promoted?.bars.length, 3);
 });
 
+test("a newer fallback with a different adjustment cannot replace the historical prefix", () => {
+  const profile = resolveCanonicalMarketProfile(nikkei);
+  const definition = profile.backups.find(source => source.provider === "nikkei")!;
+  const existing = series(profile.primary.instrument, "yahoo", [100, 101, 102]);
+  existing.bars.unshift(bar("2000-01-04", 100));
+  const fallback = {
+    ...series(definition.instrument, "nikkei", [100, 101, 102, 103]),
+    priceAdjustment: "raw" as const,
+  };
+  assert.equal(selectCanonicalFallbackSeries(existing, [{ definition, series: fallback }], 100, profile), null);
+});
+
+test("a missing saved cycle anchor forces full history even with an otherwise long Nikkei cache", async () => {
+  const profile = resolveCanonicalMarketProfile(nikkei);
+  const cached = series(profile.primary.instrument, "yahoo", [100, 101, 102]);
+  cached.bars.unshift(bar("2000-01-05", 100));
+  await writeCanonicalMarketSeries(cached, profile);
+  const modes: string[] = [];
+  const fetcher: typeof fetch = async input => {
+    const url = new URL(String(input), "http://localhost");
+    if (url.searchParams.get("provider") !== "yahoo") return Response.json({}, { status: 502 });
+    modes.push(url.searchParams.get("mode")!);
+    return Response.json({ ...cached, bars: [bar("2000-01-04", 99), ...cached.bars] });
+  };
+  const result = await refreshShortcutMarketInstrument(nikkei, {
+    signal: new AbortController().signal, fetcher, requiredDates: ["2000-01-04"],
+  });
+  assert.deepEqual(modes, ["history"]);
+  assert.equal(result?.canonicalSeries.bars[0]?.time, "2000-01-04");
+});
+
 test("retains the newest valid temporary quote across transient failures", () => {
   const profile = resolveCanonicalMarketProfile(nikkei);
   const canonical = series(
@@ -1537,4 +1569,37 @@ test("recovers an empty Eastmoney LOF chart from Tencent daily history", async (
   assert.equal(recovered?.canonicalSeries.source, "tencent");
   assert.equal(recovered?.canonicalSeries.priceAdjustment, "raw");
   assert.equal(recovered?.canonicalSeries.bars.length, 3);
+});
+
+
+test("short Nikkei caches require full history and adjustment changes cannot truncate history", () => {
+  const profile = resolveCanonicalMarketProfile({ secid: "^N225", code: "N225", name: "Nikkei 225", exchange: "JPX", assetType: "index", provider: "yahoo" });
+  const history = series(profile.primary.instrument, "yahoo", [100, 101, 102]);
+  history.bars[0] = { ...history.bars[0]!, time: "2000-01-04" };
+  assert.equal(canonicalSeriesNeedsFullHistoryReplacement(profile, history), false);
+  const short = { ...history, bars: history.bars.slice(1), priceAdjustment: "raw" as const };
+  assert.equal(canonicalSeriesNeedsFullHistoryReplacement(profile, short), true);
+  const before = structuredClone(history);
+  assert.throws(() => mergeCanonicalMarketSeries(history, short, 10000, profile), /complete history/);
+  assert.deepEqual(history, before);
+  const full = { ...history, priceAdjustment: "raw" as const };
+  assert.equal(mergeCanonicalMarketSeries(history, full, 10000, profile).bars.length, history.bars.length);
+});
+
+
+test("shortcut adjustment changes fetch full history before publishing a replacement", async () => {
+  const instrument: MarketInstrument = { secid: "100.ADJUSTMENTRECOVERY", code: "ADJUSTMENTRECOVERY", name: "Adjustment Recovery", exchange: "JPX", assetType: "etf", provider: "eastmoney" };
+  const profile = resolveCanonicalMarketProfile(instrument);
+  const original = series(profile.primary.instrument, profile.primary.provider, [100, 101, 102]);
+  await writeCanonicalMarketSeries(original, profile);
+  const modes: string[] = [];
+  const fetcher: typeof fetch = async input => {
+    const mode = new URL(String(input), "http://localhost").searchParams.get("mode")!;
+    modes.push(mode);
+    return Response.json({ ...original, priceAdjustment: "raw", bars: mode === "latest" ? original.bars.slice(-1) : original.bars });
+  };
+  const result = await refreshShortcutMarketInstrument(instrument, { signal: new AbortController().signal, fetcher });
+  assert.deepEqual(modes, ["latest", "history"]);
+  assert.equal(result?.canonicalSeries.bars.length, original.bars.length);
+  assert.equal(result?.canonicalSeries.priceAdjustment, "raw");
 });

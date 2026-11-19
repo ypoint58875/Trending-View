@@ -147,6 +147,10 @@ export function mergeCanonicalMarketSeries(
     );
   }
   if (existing.priceAdjustment !== primary.priceAdjustment) {
+    if (primary.bars[0]!.time > existing.bars[0]!.time ||
+        primary.bars.at(-1)!.time < existing.bars.at(-1)!.time) {
+      throw new Error("Price adjustment replacement requires complete history");
+    }
     return {
       ...primary,
       instrument: profile.primary.instrument,
@@ -271,6 +275,10 @@ function isPromotableFallback(
   }
 
   const quality = fallbackOverlapQuality(existing, series);
+  if (existing.priceAdjustment !== series.priceAdjustment) {
+    const candidateDates = new Set(series.bars.map(bar => bar.time));
+    if (existing.bars.some(bar => !candidateDates.has(bar.time))) return false;
+  }
   if (
     definition.promotionPolicy === "verified-identity" &&
     canonicalSeriesNeedsFullHistoryReplacement(profile, existing) &&

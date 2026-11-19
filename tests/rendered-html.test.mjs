@@ -402,7 +402,7 @@ test("server-renders the strategy cycle validation route", async () => {
   assert.match(workspace, /loadStrategyValidationMarketSeries/);
   assert.match(
     workspace,
-    /loadWorkspaceMarketSeries\(instrument, signal, refreshLatest\)[\s\S]*?completedNikkeiCycleSeries\(series\)[\s\S]*?validationAnchor/,
+    /loadWorkspaceMarketSeries\(instrument, signal, refreshLatest, requiredDates\)[\s\S]*?completedNikkeiCycleSeries\(series\)[\s\S]*?validationAnchor/,
   );
   const sharedLoader = await readFile(new URL("../lib/market/workspace-series.ts", import.meta.url), "utf8");
   const canonicalRefresh = await readFile(new URL("../lib/market/shortcut-refresh.ts", import.meta.url), "utf8");

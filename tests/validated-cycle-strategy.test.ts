@@ -203,6 +203,42 @@ test("history failures identify the date and field without accepting real data c
     (error: unknown) => error instanceof ValidatedCycleError && error.detail === "amount");
 });
 
+test("Nikkei quote precision changes retain frozen historical bars and screening inputs", () => {
+  const official = series(30);
+  const yahoo = series(30);
+  for (const index of [20, 28]) {
+    const prices = { open: 64344.37, high: 64589.04, low: 62711.42, close: 63290.11 };
+    official.bars[index] = { ...official.bars[index]!, ...prices, volume: 0, amount: 0 };
+    yahoo.bars[index] = { ...official.bars[index]!, open: 64344.37109375, high: 64589.0390625,
+      low: 62711.421875, close: 63290.109375, volume: 175100000 };
+  }
+  official.bars[28]!.ohlcSource = { provider: "nikkei", fetchedAt: official.fetchedAt };
+
+  for (const [saved, incoming] of [[official, yahoo], [yahoo, official]] as const) {
+    const profile = seed({ ...saved, bars: saved.bars.slice(0, 29) });
+    const prepared = prepareValidatedCycleHistory(profile, incoming);
+    assert.equal(prepared.firstChangedTime, null);
+    assert.deepEqual(prepared.series.bars, saved.bars);
+    const winner = snapshot(incoming, 29);
+    const continued = continueValidatedCycleStrategy(profile, incoming, winner, "new", afterClose);
+    assert.deepEqual(continued, continueValidatedCycleStrategy(profile, saved, winner, "new", afterClose));
+  }
+
+  const profile = seed({ ...official, bars: official.bars.slice(0, 29) });
+  const sameCent = structuredClone(yahoo);
+  sameCent.bars[20]!.open = 64344.372;
+  assert.equal(prepareValidatedCycleHistory(profile, sameCent).firstChangedTime, null);
+  assert.equal(assertValidatedCycleHistory(profile, sameCent).bars[20]!.open, 64344.37);
+  const revised = structuredClone(yahoo);
+  revised.bars[20]!.open = 64344.376;
+  assert.throws(() => prepareValidatedCycleHistory(profile, revised),
+    (error: unknown) => error instanceof ValidatedCycleError && error.code === "history" && error.detail === "open");
+  const measuredVolume = seed({ ...yahoo, bars: yahoo.bars.slice(0, 29) });
+  const otherProvider = { ...official, source: "eastmoney" as const };
+  assert.throws(() => assertValidatedCycleHistory(measuredVolume, otherProvider),
+    (error: unknown) => error instanceof ValidatedCycleError && error.detail === "volume");
+});
+
 test("explicit continuation calendar cannot duplicate or reorder a decision and default validation stays strict", () => {
   const profile = seed();
   const input = series(30);

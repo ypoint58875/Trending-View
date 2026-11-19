@@ -6,6 +6,7 @@ import {
   buildStrategyCycleRollingReport,
   buildStrategyCycleRollingSchedule,
   completedNikkeiCycleSeries,
+  isNikkeiCycleInstrument,
   NIKKEI_CYCLE_MODEL,
   NIKKEI_CYCLE_CONFLICT_POLICY,
   shouldScreenStrategyCycleAtIndex,
@@ -79,6 +80,33 @@ function sameBar(left: MarketBar, right: MarketBar): boolean {
     (left.volume === right.volume || (left.volume === 0 && right.volume > 0)) && left.amount === right.amount;
 }
 
+const PRICE_FIELDS = ["open", "high", "low", "close"] as const;
+
+function sameQuotedPrice(left: number, right: number): boolean {
+  return left === right || (Number.isFinite(left) && Number.isFinite(right) &&
+    left > 0 && right > 0 && left.toFixed(2) === right.toFixed(2));
+}
+
+function sameNikkeiBarAtQuotePrecision(
+  saved: MarketBar, savedFeed: MarketSeries["source"],
+  incoming: MarketBar, incomingFeed: MarketSeries["source"],
+): boolean {
+  if (saved.time !== incoming.time || saved.amount !== incoming.amount) return false;
+  if (!PRICE_FIELDS.every(field => sameQuotedPrice(saved[field], incoming[field]))) return false;
+  if (saved.volume === incoming.volume || (saved.volume === 0 && incoming.volume > 0)) return true;
+  if (incoming.volume !== 0 || saved.volume <= 0) return false;
+
+  const incomingSource = incoming.ohlcSource?.provider ?? incomingFeed;
+  if (incomingSource === "nikkei") return true;
+  // Older official gap fills lacked provenance. Recognize their decimal
+  // prices against the published Yahoo encoding before retaining saved volume.
+  return !incoming.ohlcSource && incomingSource === "yahoo" &&
+    (saved.ohlcSource?.provider ?? savedFeed) === "yahoo" &&
+    PRICE_FIELDS.some(field => incoming[field] !== saved[field]) &&
+    PRICE_FIELDS.every(field => Number(incoming[field].toFixed(2)) === incoming[field] &&
+      Math.fround(incoming[field]) === saved[field]);
+}
+
 function alignSeries(profile: ValidatedCycleStrategy, series: MarketSeries): MarketSeries {
   return alignCycleHistory(profile, series, false).series;
 }
@@ -93,19 +121,26 @@ function alignCycleHistory(
       offset < 0 ? "prefix" : "adjustment");
   }
   const preserved = [...profile.series.bars];
+  const isNikkei = isNikkeiCycleInstrument(series.instrument);
   let firstChangedTime: string | null = null;
   for (const [index, bar] of profile.series.bars.entries()) {
     const incoming = bars[index];
+    const matches = !!incoming && sameBar(bar, incoming);
+    if (matches && bar.volume === incoming?.volume) continue;
+    if (incoming && isNikkei && !matches &&
+      sameNikkeiBarAtQuotePrecision(bar, profile.series.source, incoming, series.source)) continue;
     if (allowRecentCorrections && index >= profile.series.bars.length - 2 && incoming?.time === bar.time &&
-      (!sameBar(bar, incoming) || bar.volume !== incoming.volume)) {
+      (!matches || bar.volume !== incoming.volume)) {
       preserved[index] = incoming;
       firstChangedTime ??= bar.time;
       continue;
     }
-    if (!incoming || !sameBar(bar, incoming)) {
-      const field = incoming ? (["time", "open", "high", "low", "close", "volume", "amount"] as const)
-        .find((field) => bar[field] !== incoming[field] &&
-          !(field === "volume" && bar.volume === 0 && incoming.volume > 0))! : "missing";
+    if (!matches) {
+      const field = !incoming ? "missing" : bar.time !== incoming.time ? "time" :
+        PRICE_FIELDS.find(field => isNikkei
+          ? !sameQuotedPrice(bar[field], incoming[field])
+          : bar[field] !== incoming[field]) ??
+        (bar.amount !== incoming.amount ? "amount" : "volume");
       throw new ValidatedCycleError("history", [bar.time], field);
     }
   }
