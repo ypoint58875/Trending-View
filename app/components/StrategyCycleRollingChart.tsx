@@ -4,9 +4,9 @@ import { useMemo } from "react";
 import type { EChartsOption } from "echarts";
 import type { AllocationRebalance } from "@/lib/analysis/backtest";
 import type { MarketBar } from "@/lib/market/types";
-import { EChart } from "./EChart";
-import { buildWeeklyMarketContext } from "@/lib/analysis/weekly-market-context";
-import { buildContextChartAreas, type ContextChartArea } from "@/lib/analysis/context-chart";
+import { defaultPriceDataZoomWindow, EChart } from "./EChart";
+import { buildContextBandSeries, buildV5OptChartAreas, type ContextChartArea } from "@/lib/analysis/context-chart";
+import { useV5OptContext } from "./WorkspaceMarketProvider";
 
 export interface StrategyCycleRollingChartLabels {
   price: string;
@@ -14,6 +14,8 @@ export interface StrategyCycleRollingChartLabels {
   increase: string;
   reduce: string;
   clear: string;
+  earlyStop?: string;
+  atrShock?: string;
   targetAllocation: string;
   fillPrice: string;
 }
@@ -31,6 +33,7 @@ export function buildStrategyCycleRollingChartOption(
   labels: StrategyCycleRollingChartLabels,
   contextAreas: ContextChartArea[] = [],
 ): EChartsOption {
+  const initialZoom = defaultPriceDataZoomWindow(bars.length);
   const barByTime = new Map(bars.map((bar) => [bar.time, bar]));
   const establishPoints: RebalancePoint[] = [];
   const increasePoints: RebalancePoint[] = [];
@@ -71,8 +74,10 @@ export function buildStrategyCycleRollingChartOption(
       formatter: (params: unknown) => {
         const index = Number((params as { dataIndex?: number }).dataIndex ?? -1);
         const trade = points[index]?.rebalance;
+        const riskLabel = trade?.riskExitReason === "early-stop" ? labels.earlyStop
+          : trade?.riskExitReason === "atr-shock" ? labels.atrShock : undefined;
         return trade
-          ? `<strong>${name}</strong><br/>${trade.time}<br/>${labels.targetAllocation}: ${Math.round(trade.targetAllocation * 100)}%<br/>${labels.fillPrice}: ${trade.fillPrice.toFixed(2)}`
+          ? `<strong>${riskLabel ?? name}</strong><br/>${trade.time}<br/>${labels.targetAllocation}: ${Math.round(trade.targetAllocation * 100)}%<br/>${labels.fillPrice}: ${trade.fillPrice.toFixed(2)}`
           : name;
       },
     },
@@ -81,7 +86,7 @@ export function buildStrategyCycleRollingChartOption(
   return {
     animation: false,
     backgroundColor: "transparent",
-    legend: { top: 4, textStyle: { color: "#93a49e", fontSize: 10 } },
+    legend: { top: 4, data: [labels.price, labels.establish, labels.increase, labels.reduce, labels.clear], textStyle: { color: "#93a49e", fontSize: 10 } },
     tooltip: {
       trigger: "axis",
       backgroundColor: "rgba(11,17,15,.96)",
@@ -107,15 +112,16 @@ export function buildStrategyCycleRollingChartOption(
       splitLine: { lineStyle: { color: "#1b2723", type: "dashed" } },
     },
     dataZoom: [
-      { type: "inside", id: "cycle-rolling-zoom-inside", start: 0, end: 100, moveOnMouseMove: false, moveOnMouseWheel: false, zoomOnMouseWheel: true },
-      { type: "slider", id: "cycle-rolling-zoom-slider", start: 0, end: 100, height: 18, bottom: 9, borderColor: "#26332f", fillerColor: "rgba(56,189,248,.12)", backgroundColor: "#0d1613", textStyle: { color: "#6f807a", fontSize: 9 } },
+      { type: "inside", id: "cycle-rolling-zoom-inside", ...initialZoom, moveOnMouseMove: false, moveOnMouseWheel: false, zoomOnMouseWheel: true },
+      { type: "slider", id: "cycle-rolling-zoom-slider", ...initialZoom, height: 18, bottom: 9, borderColor: "#26332f", fillerColor: "rgba(56,189,248,.12)", backgroundColor: "#0d1613", textStyle: { color: "#6f807a", fontSize: 9 } },
     ],
     series: [
-      { name: labels.price, type: "candlestick", data: bars.map((bar) => [bar.open, bar.close, bar.low, bar.high]), itemStyle: { color: "#22c55e", color0: "#ef5350", borderColor: "#22c55e", borderColor0: "#ef5350" }, markArea: { silent: true, label: { show: false }, data: contextAreas } },
+      { name: labels.price, type: "candlestick", data: bars.map((bar) => [bar.open, bar.close, bar.low, bar.high]), itemStyle: { color: "#22c55e", color0: "#ef5350", borderColor: "#22c55e", borderColor0: "#ef5350" } },
       markerSeries(labels.establish, establishPoints, "#38bdf8"),
       markerSeries(labels.increase, increasePoints, "#0ea5e9"),
       markerSeries(labels.reduce, reducePoints, "#f59e0b"),
       markerSeries(labels.clear, clearPoints, "#ef5350"),
+      ...buildContextBandSeries(contextAreas),
     ],
   };
 }
@@ -137,8 +143,8 @@ export function StrategyCycleRollingChart({
   ariaLabel,
   dataKey,
 }: StrategyCycleRollingChartProps) {
-  const context = useMemo(() => contextBars ? buildWeeklyMarketContext(contextBars).observations : [], [contextBars]);
-  const areas = useMemo(() => buildContextChartAreas(context, bars.map(bar => bar.time)), [context, bars]);
+  const { observations } = useV5OptContext(contextBars);
+  const areas = useMemo(() => buildV5OptChartAreas(observations, bars.map(bar => bar.time)), [observations, bars]);
   const option = useMemo(
     () => buildStrategyCycleRollingChartOption(bars, rebalances, labels, areas),
     [bars, rebalances, labels, areas],

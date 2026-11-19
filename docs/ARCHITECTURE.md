@@ -1,9 +1,43 @@
 # Architecture
 
+## Shared V5-Opt risk context
+
+The three Nikkei chart surfaces and both monitor locations use
+`v5-opt-context.ts`. It reuses the weekly confirmation as an internal input,
+aligns prior-source VIX and HYG/IEF observations, and emits separate
+completed-close targets and next-open effective allocations. Its priority is
+shock or severe risk, elevated warning, then recovery. The three allocations
+are 0%, 40%, and 100%. The VIX exhaustion branch requires a close strictly
+above SMA20. Missing VIX skips VIX-dependent predicates; missing credit
+retains the reference's permissive filter.
+
+The published V5-Opt target overlays a symmetric, inclusive 6% BIAS200
+band on the reference state machine. Within the band, the previous
+published target caps an increase. Reductions and clears still follow the
+reference target. The reference timers continue running independently and
+the current reference target applies once the close leaves the band. The
+published allocation and its last change date are derived daily from the
+full history; no additional state is persisted.
+
+WorkspaceMarketProvider loads one local auxiliary response for all pages.
+The same completed Nikkei history feeds the chart projection and monitoring;
+cycle evaluation only slices the already-replayed observations. The
+projection is presentation-only and does not supply input to the position
+overlay, the screening engine, or validation execution. There is no account
+migration or persisted replay state. Inputs and vectors are capped at 10,000
+observations; the 180-session rank and other rolling windows are bounded.
+
+The shared background uses a silent custom series over the category axis.
+Each inclusive allocation interval extends half a candle band beyond its
+first and last candle centers and is clipped to the viewport. A single
+session at the right edge has a full band. Independent dimension encoding
+keeps intervals that span the zoom window and prevents the background
+from contributing to the price extent.
+
 ## Shared chart regions and remembered switches
 
 context-chart.ts is the common visual projection for all three Nikkei price
-surfaces. Weekly-context calculation remains pure and unchanged. Cycle UI
+surfaces. The V5-Opt projection uses the effective allocation. Cycle UI
 holds full completed history separately from its evaluation bars;fresh reports
 and cached validated profiles both initialize it. PriceChart accepts the exact
 full MarketSeries used for its candles and uses the same completed-close gate.
@@ -17,7 +51,7 @@ introduced. All worksheet/tab selection remains outside this new preference
 boundary. Desktop-only layout retains two columns and a centered footer strip.
 
 
-## 2026-11-10 integrated navigation and weekly context
+## 2026-11-10 integrated navigation and original weekly context
 
 The shared root layout owns WorkspaceMarketProvider and AppNavigation. Existing
 routes remain native pages; TrendAnalysisWorkspace is a third route, not an
@@ -43,6 +77,79 @@ separate from live canonical prices. The server route returns one bounded
 versioned snapshot. No extra provider/network fallback or price overwrite is
 introduced. EChart registers MarkArea for original-state background regions.
 
+
+## Cycle v17 regular-calendar no-rebound policy and archived v16
+
+The active cycle-only v17 policy (`nikkei-cycle-no-rebound-v17`) removes both
+the v16 three-condition SMA200 flat first-entry gate and the flat rebound
+supplemental entry while retaining v15's shared RSI10 Entry E / shape exit,
+strict bullish engulfing, EMA7>SMA20 slope entry, 7-session supplemental minimum
+hold, 4% early stop, ATR shock exit, 3% post-entry range protection, and
+same-close BIAS20 holding-add gate. Cycle Validation screens on the regular
+trend-filtered decision calendar without extra holding-day bearish rescreening.
+When a saved cycle account upgrades to v17, `validated-cycle-preview.ts` prunes
+extra holding-rescreen snapshots (`isHoldingCycleRescreenCandidate`), replays
+the regular calendar under v17, and retains the previous report and settings in
+`ruleBackup`. Archived v16 (`nikkei-cycle-weak-first-entry-sma200-v16`) remains
+fixed and replayable, and general Research backtests keep the v15 default.
+
+## Cycle v16 first-entry gate
+
+The cycle-only v16 policy retains the v15 controller and adds a gate to a
+normal increase request while flat. The gate requires raw BIAS200 in
+[-6%, 0%], a close below SMA20, and SMA200 below its value 20 completed
+sessions earlier. Supplemental entry and recovery still use their native
+conditions, including existing signal priority. Hard risk, pending exits,
+held-position adds, and the Nikkei same-close proxy keep their prior paths.
+The archive-compatible account upgrade replays stored winners under v16,
+retains the prior report as a backup, and uses v16 for subsequent updates.
+The general Research workspace backtests keep the v15 default.
+
+## v15 shared shape RSI
+
+The default overlay uses one RSI10 series for entry E and shape
+liquidation. Entry E requires a reading at or below 25 in the previous
+five completed sessions and today's RSI10 to exceed yesterday's. Today's
+reading can exceed 25. Archived v14 uses RSI7 for entry E and RSI10
+for shape liquidation. The saved cycle preview replays stored winners
+and retains a rollback copy when the model changes.
+
+## v14 reversal rollback and cycle diagnostics
+
+v14 retains the strict bullish engulfing branch and its precedence
+over resolved sells while flat. The day-four/day-five exception applies
+to strict engulfing. The two-session low-open rebound remains specific
+to archived v13.
+
+The current full cycle report records applicable pre-decision checks,
+the screening winner and resolved signal, and the final target and risk
+reason. Eligibility-only partial replays can omit diagnostics. Published
+report updates carry diagnostics through the last stable close and
+regenerate the corrected tail. If an existing account lacks diagnostics,
+the preview worker reconstructs them from stored winners and preserves
+the existing prior-rule backup. The price tooltip reads this ledger and
+uses pre-decision allocation to select entry or exit signals. The second
+diagnostics version also records the pre-decision pending exit so active
+protections can be shown without reporting them on quiet sessions.
+
+## v13 hard-risk and flat reversal precedence
+
+Before same-close ordinary requests, v13 evaluates the position held into
+the decision. The early 4% stop owns simultaneous ATR signals and records
+the pre-request recovery allocation and five-session wait. An ATR-only
+exit has no added trading-day wait or recovery order. Both bypass ordinary
+exit guards. Same-close cycle rebalances and ordinary next-open fills
+retain the risk reason for chart display.
+
+On a previously flat account with no pending reduction, a resolved buy
+retains priority. The reversal entry accepts a resolved sell or no original
+signal. It recognizes the strict bullish engulfing pattern or a close
+strictly more than 5% above the latest lowest open in the current five-bar
+window, one or two sessions after that low. Either requires the low to be
+at least 5% below the highest close in the ten preceding sessions. Reversal
+can enter on stop-wait days four and five and receives the usual
+supplemental hold. Other entries, including E and normal stop recovery,
+require the wait to finish.
 
 ## v12 ordinary full-clear slope gate
 

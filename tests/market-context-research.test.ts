@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { replayContextDirections, type ContextCurves } from "../lib/analysis/market-context";
-import { singleLineBreakEvents, multipleLineBreakEvents, eventOutcome, separatedEvents, comparePolicies, wilson } from "../research/nikkei-context-disagreement/study";
+import { singleLineBreakEvents, multipleLineBreakEvents, eventOutcome, separatedEvents, comparePolicies, wilson } from "./helpers/context-disagreement-study";
 import type { MarketBar } from "../lib/market/types";
 
 function fixture(departures = 1, flat = false) {

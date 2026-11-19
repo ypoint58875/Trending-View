@@ -1,5 +1,31 @@
 # Module Patterns
 
+## Research-to-production decoupling pattern
+
+Exploratory strategy research, parameter sweeps, and counterfactual ablations
+may live under `research/<topic>/` while a candidate rule is being evaluated.
+When an adopted rule is integrated into the main application, move all runtime
+logic into `lib/` / `app/` and any test-only regression comparators into
+`tests/helpers/`. Never leave imports from `app/`, `lib/`, `scripts/`, or
+`tests/` pointing into `research/`, so the `research/` directory remains
+strictly optional and safe to archive or delete without breaking builds or
+`npm test`.
+
+## Shared Nikkei risk context
+
+Use the shared completed-bar V5-Opt replay and auxiliary snapshot for market
+context; do not infer the risk band from candles or rerun the model on a
+visible slice. Chart regions use the next-open effective state. Monitoring
+shows the latest close target, reason and input availability. Keep the weekly
+confirmation as an internal feature and context consumers outside the actual
+execution and screening paths.
+
+The risk monitor and cycle overlay share the raw SMA200 bias calculation.
+Keep their actions separate: V5-Opt limits increases in its derived published
+series, while the cycle-only version gate lives at the ordinary request
+boundary before account state mutates. Keep the policy identity in saved
+settings so historic checkpoints and research defaults remain reproducible.
+
 For cycle validation rules that depend on holdings, batch only the regular
 calendar. Decide supplemental screening from a chronological replay checkpoint
 at the preceding close. Reuse the existing worker request and task persistence;
@@ -23,12 +49,18 @@ and its filesystem contention/request-integrity tests.
 
 ## Context-area and switch-preference patterns
 
-Visual context areas must call buildContextChartAreas on full-history weekly
-observations,then project onto displayed dates. Do not independently calculate
+Nikkei risk areas must call buildV5OptChartAreas on full-history observations,
+then project onto displayed dates. Do not independently calculate
 regions in each chart or replay only an evaluation slice. Raw backtest/price
 inputs remain authoritative;never substitute another chart's prices. Cycle
-UI keeps a full-history reference for both new and saved reports. MarkArea is
-silent and belongs behind price bars,not to execution/ranking logic.
+UI keeps a full-history reference for both new and saved reports. Use the
+shared silent background series behind price bars. Project intervals to
+complete category bands and clip at the viewport when zoomed.
+
+Research, Cycle Validation and Trend Analysis share the same 128-session
+default. For charts using percentage zoom, map the first visible session
+to the category axis's inclusive index range. Trend Analysis uses explicit
+index bounds and exposes the shared default as a selectable preset.
 
 Boolean preferences use one bounded versioned device-local switch registry.
 Use the reactive snapshot hook for display-only flags;persist entry controls
@@ -58,8 +90,9 @@ sidebar. Keep state calculations and canonical source ownership unchanged.
 ## Integrated context display pattern
 
 Context calculations are pure and shared: state-machine primitives in
-context-replay, weekly feature projection in weekly-market-context, and panel
-metadata/calculation in trend-panels. Keep legacy research APIs explicit; never
+context-replay, weekly feature projection in weekly-market-context,
+allocation replay in v5-opt-context, and auxiliary panels in trend-panels.
+Keep legacy research APIs explicit; never
 change a trading controller because its indicator name resembles a display.
 All user-facing Chinese remains in app/i18n/zh-CN.ts. New UI tabs reuse
 IndicatorTabs and EChart rather than creating additional chart runtimes.

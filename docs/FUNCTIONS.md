@@ -1,5 +1,19 @@
 # Function Map
 
+## V5-Opt trend context
+
+- `buildV5OptContext` replays completed, ordered Nikkei bars with causal
+  auxiliary joins and returns the next-open effective state, latest close
+  target, and decision reason per date. The published target caps increases
+  inside inclusive BIAS200 ±6%; `buildV5OptReferenceContext` keeps the
+  uncapped state machine available for historical comparisons.
+- `buildSma200RiskSeries` supplies the unsmoothed bias and average for the
+  V5-Opt band and the cycle v16 ordinary first-entry gate.
+- `useV5OptContext` consumes the shared auxiliary snapshot and publishes the
+  replay or a recoverable error to the chart consumers.
+- `buildV5OptChartAreas` projects effective allocations onto chart dates
+  without restarting the model at a zoom or backtest boundary.
+
 ## Shared area projection and switch preferences
 
 buildContextChartAreas(observations,visibleDates) returns bounded,silent-area

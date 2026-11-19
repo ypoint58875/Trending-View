@@ -1,8 +1,35 @@
 # Debugging
 
-## Latest worksheet,context and switch recovery
+## V5-Opt chart recovery
 
-Current trend UI shows11 retained indicators in one worksheet row,using the
+Open `/trend-analysis`. If the V5-Opt band and step chart are empty, check
+the completed price history and the `/api/trend-auxiliary` response for ordered
+`vix` and `credit` arrays and the two-part identity header. Refreshing the
+trend page reloads the source snapshot and recomputes from the canonical
+completed history; there is no partial replay or persisted job to repair.
+Reloading after cancellation, a browser restart, or a failed request uses the
+same inputs and produces the same state. Stale auxiliary inputs are reported
+individually in the monitor. The local refresh does not update the upstream
+snapshot. Compare the close target to the following session's band rather
+than expecting both values to agree on a transition date.
+Each background interval covers whole candle columns, including a single
+latest session. For a color mismatch after a transition, compare the
+effective allocation for the selected date to the candle band at the
+same date, then zoom in to inspect the last candle.
+
+A V5-Opt SMA200 hold means the raw close is in the inclusive ±6% BIAS200
+band and the reference allocation requests an increase. Inspect the raw
+bias, since the indicator tab visualizes a smoothed series. For cycle
+validation, the v16 tooltip displays the first-entry blocker only for a
+flat ordinary buy. The rule requires 220 completed sessions for the SMA200
+slope comparison. If a v15 account remains after an interrupted upgrade,
+reopen the workspace to replay its stored winners. The previous report
+remains usable until the atomic v16 report and backup are committed.
+
+## Worksheet layout and switch recovery
+
+The trend UI shows V5-Opt, six 20/60/200-session BIAS and slope indicators, and four
+auxiliary panels in one worksheet row below the daily chart, using the
 same34px/12px tab style as research. Footer tabs are centered. This supersedes
 the historical two-row miniature-card description below. The strip remains
 within reserved chart-local672..724px space,clear of plots/date labels.
@@ -11,7 +38,7 @@ Desktop-only policy is explicit in AGENTS/README;no mobile acceptance applies.
 Cycle backgrounds require contextHistoryBars from the entire completed input
 in BOTH fresh-report and saved-profile display paths. Missing history must not
 silently become a fresh replay starting at evaluationStartTime. Compare the
-first visible area's color with the full weekly observation on that date.
+first visible area's color with the full-history effective allocation on that date.
 Areas are visual only;verify marker data/tooltip outputs and returns unchanged.
 
 Switch storage:quantscope.workspace-switches.v1,version1,max4096 characters.

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CURRENT_POSITION_OVERLAY_MODEL, DEFAULT_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_MODEL,
-  ENGULF_POSITION_OVERLAY_OPTIONS, ATR_POSITION_OVERLAY_OPTIONS, POSITION_OVERLAY_MODELS, SmaPositionOverlay, normalizeSmaPositionOverlay } from "../lib/analysis/sma-position-overlay";
+  CYCLE_POSITION_OVERLAY_OPTIONS, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_OPTIONS,
+  ATR_POSITION_OVERLAY_OPTIONS, POSITION_OVERLAY_MODELS, SmaPositionOverlay, normalizeSmaPositionOverlay } from "../lib/analysis/sma-position-overlay";
 import { ema, sma, wma } from "../lib/analysis/indicators";
 import { runAllocationBacktest } from "../lib/analysis/backtest";
 import { parseStrategyAllocationPlan } from "../lib/analysis/saved-backtests";
@@ -23,8 +24,8 @@ function replay(source: MarketBar[], end = 50, start = 20, options = DEFAULT_POS
 
 test("current defaults are versioned separately and archived v5 remains fixed and parseable", () => {
   assert.notEqual(CURRENT_POSITION_OVERLAY_MODEL, ENGULF_POSITION_OVERLAY_MODEL);
-  assert.equal(POSITION_OVERLAY_MODELS.length, 12);
-  for (const options of [DEFAULT_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_OPTIONS]) {
+  assert.equal(POSITION_OVERLAY_MODELS.length, 17);
+  for (const options of [DEFAULT_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_OPTIONS, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS, CYCLE_POSITION_OVERLAY_OPTIONS]) {
     assert.deepEqual(normalizeSmaPositionOverlay({ ...options, supplementalEntry: false, exitGuard: false, entrySlopeGate: false }), options);
     const plan = { strategyA: { strategyId: "sma-cross", parameters: { fast: 10, slow: 30 } }, strategyB: null,
       strategyAAllocation: 1, strategyBAllocation: 0, positionOverlay: options };
@@ -34,6 +35,49 @@ test("current defaults are versioned separately and archived v5 remains fixed an
     initialCash: 100000, commissionRate: 0, slippageRate: 0, interval: "1d", positionOverlay,
   }, { mode: "sample", periods: [{ sessions: 10, weight: 100 }] }, { objective: "totalReturn" }).signature;
   assert.notEqual(signature(DEFAULT_POSITION_OVERLAY_OPTIONS), signature(ENGULF_POSITION_OVERLAY_OPTIONS));
+});
+
+test("archived v16 skips only an ordinary flat entry when all three SMA200 weakness conditions hold", () => {
+  const source = bars([...Array(20).fill(110), ...Array(200).fill(100),
+    95, 94, 93, 94, 95, 96, 101]);
+  const index = source.length - 2;
+  const archivedV16 = new SmaPositionOverlay(source, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS);
+  const archived = new SmaPositionOverlay(source, DEFAULT_POSITION_OVERLAY_OPTIONS);
+  assert.equal(new Map(archivedV16.ruleChecksAt(index)).get("wma-entry"), true);
+  assert.equal(new Map(archivedV16.ruleChecksAt(index)).get("sma200-first-entry"), false);
+  assert.equal(new Map(archived.ruleChecksAt(index)).has("sma200-first-entry"), false);
+  assert.equal(archived.request("increase", 1, index), 1);
+  assert.equal(archivedV16.request("increase", 1, index), 0);
+  assert.equal(archivedV16.close(index, true, true), 0);
+  assert.equal(new Map(archivedV16.ruleChecksAt(index + 1)).get("sma200-first-entry"), true);
+  assert.equal(archivedV16.request("increase", 1, index + 1), 1);
+
+  const held = new SmaPositionOverlay(source, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS);
+  held.restore({ ...held.checkpoint(), allocation: .4, previousCloseAllocation: .4 });
+  assert.equal(held.request("increase", 1, index), 1);
+});
+
+test("v17 removes v16 weak-first-entry gate and rebound while retaining hold7", () => {
+  const weakSource = bars([...Array(20).fill(110), ...Array(200).fill(100),
+    95, 94, 93, 94, 95, 96, 101]);
+  const index = weakSource.length - 2;
+  const current = new SmaPositionOverlay(weakSource, CYCLE_POSITION_OVERLAY_OPTIONS);
+  assert.equal(new Map(current.ruleChecksAt(index)).has("sma200-first-entry"), false);
+  assert.equal(new Map(current.ruleChecksAt(index)).has("rebound"), false);
+  assert.equal(current.request("increase", 1, index), 1);
+
+  const reboundSource = rebound();
+  const noRebound = replay(reboundSource, 50, 20, CYCLE_POSITION_OVERLAY_OPTIONS);
+  assert.equal(noRebound.close(51, false), 0);
+
+  const slopeSource = bars([...Array(25).fill(100), 99, 98, 97, 101, 102, 102, 102, 102, 102, 102, 100, 99]);
+  const holdAccount = new SmaPositionOverlay(slopeSource, CYCLE_POSITION_OVERLAY_OPTIONS);
+  for (let i = 20; i <= 27; i++) assert.equal(holdAccount.close(i, false), 0);
+  assert.equal(holdAccount.close(28, false), 1);
+  assert.equal(holdAccount.request("reduce", 0.3, 29), 1);
+  assert.equal(holdAccount.close(29, true), 1);
+  for (let i = 30; i <= 34; i++) assert.equal(holdAccount.close(i, false), 1);
+  assert.equal(holdAccount.close(35, false), 0.3);
 });
 
 test("daily rebound enters below SMA20 on the third rising EMA7 slope without a fresh turn", () => {

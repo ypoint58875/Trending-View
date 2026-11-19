@@ -11,6 +11,7 @@ import type {
 } from "echarts";
 import type { MarketBar, MarketInterval, MarketSeries } from "@/lib/market/types";
 import type { BacktestTrade } from "@/lib/analysis/backtest";
+import type { StrategyCycleDayDiagnostic } from "@/lib/analysis/strategy-cycle-validation";
 import {
   buildTradeMarkers,
   type TradeMarker,
@@ -77,11 +78,11 @@ import {
   type IndicatorId,
   type IndicatorParameters,
 } from "@/lib/analysis/indicator-registry";
-import { EChart, type DataZoomWindow } from "./EChart";
+import { defaultPriceDataZoomWindow, EChart, type DataZoomWindow } from "./EChart";
 import { buildContextQuantiles, completedContextSeries, CONTEXT_PERIODS, CONTEXT_QUANTILES } from "@/lib/analysis/market-context";
-import { buildRawWeeklyContext, buildWeeklyMarketContext, smoothWeeklyContext, WEEKLY_CONTEXT_PERIODS } from "@/lib/analysis/weekly-market-context";
-import { buildContextChartAreas } from "@/lib/analysis/context-chart";
-import { IndicatorTabs } from "./IndicatorTabs";
+import { buildRawWeeklyContext, smoothWeeklyContext, WEEKLY_CONTEXT_PERIODS } from "@/lib/analysis/weekly-market-context";
+import { buildContextBandSeries, buildV5OptChartAreas } from "@/lib/analysis/context-chart";
+import { useV5OptContext } from "./WorkspaceMarketProvider";
 import { useWorkspaceSwitchPreferences } from "./useWorkspaceSwitchPreferences";
 import { setContextRegionsPreference } from "@/lib/analysis/workspace-switch-preferences";
 import { zhCN } from "../i18n/zh-CN";
@@ -91,15 +92,6 @@ export type { IndicatorId } from "@/lib/analysis/indicator-registry";
 export interface ChartIndicatorConfiguration extends IndicatorConfiguration {
   contextPeriod?: 20 | 60 | 200;
 }
-
-export const CONTEXT_CHART_TABS = [
-  { key: "bias20", id: "biasContext", period: 20 },
-  { key: "bias60", id: "biasContext", period: 60 },
-  { key: "bias200", id: "biasContext", period: 200 },
-  { key: "slope20", id: "smaSlopeContext", period: 20 },
-  { key: "slope60", id: "smaSlopeContext", period: 60 },
-  { key: "slope200", id: "smaSlopeContext", period: 200 },
-] as const;
 
 export interface StrategyLineLabels {
   prefix: string;
@@ -119,6 +111,7 @@ interface PriceChartProps {
   interval: Extract<MarketInterval, "1d" | "1m">;
   trades?: BacktestTrade[];
   tradeMarkers?: TradeMarkers;
+  dayDiagnostics?: readonly StrategyCycleDayDiagnostic[];
   dataKey: string;
   focusRange?: { startTime: string; endTime: string } | null;
   chartType: "candlestick" | "line";
@@ -137,6 +130,8 @@ interface PriceChartProps {
     openPosition: string;
     carryPosition: string;
     closePosition: string;
+    earlyStop?: string;
+    atrShock?: string;
     shortBuy: string;
     shortSell: string;
     increasePosition?: string;
@@ -265,6 +260,122 @@ export function formatPriceChartTooltipValue(value: unknown): string {
     : "—";
 }
 
+interface PriceTooltipItem {
+  axisValue?: string;
+  seriesName?: string;
+  seriesType?: string;
+  value?: unknown;
+}
+
+function candleRuleSummary(day: StrategyCycleDayDiagnostic) {
+  const copy = zhCN.chart.candleTooltip;
+  const checks = new Map(day.checks);
+  const matched: string[] = [];
+  const blocked: string[] = [];
+  const note = (name: string, reasons: string[]) => {
+    matched.push(name);
+    if (reasons.length) blocked.push(`${name}：${reasons.join("、")}`);
+  };
+  const epsilon = 1e-10;
+  if (day.before <= epsilon) {
+    const waiting = checks.get("wait") === false;
+    const wmaBlocked = checks.get("wma-entry") === false;
+    if (day.signal === "increase") {
+      note(copy.strategyBuy, day.target > epsilon ? [] : [
+        ...(waiting ? [copy.blockers.wait] : []),
+        ...(wmaBlocked ? [copy.blockers.wma] : []),
+        ...(checks.get("sma200-first-entry") === false ? [copy.blockers.weakFirstEntry] : []),
+      ]);
+    }
+    for (const key of ["engulf", "ema-turn", "rebound", "recovery", "shape-e"] as const) {
+      if (!checks.get(key) && day.entry !== key) continue;
+      if (day.entry === key) {
+        note(copy.entry[key], []);
+        continue;
+      }
+      const reasons = [];
+      if (waiting && (key !== "engulf" || !checks.get("engulf-wait"))) reasons.push(copy.blockers.wait);
+      if (wmaBlocked && (key === "ema-turn" || key === "rebound" || key === "shape-e")) reasons.push(copy.blockers.wma);
+      if (checks.get("no-pending") === false && (key === "engulf" || key === "rebound" || key === "shape-e")) {
+        reasons.push(copy.blockers.pending);
+      }
+      if (day.signal !== "none" && (key !== "engulf" || day.signal !== "reduce")) reasons.push(copy.blockers.original);
+      if (!reasons.length && day.entry) reasons.push(copy.blockers.otherEntry);
+      note(copy.entry[key], reasons);
+    }
+    return { matched, blocked, label: copy.entryMatches };
+  }
+
+  if (day.exit === "early-stop" || checks.get("stop-window") && checks.get("stop-loss")) {
+    note(zhCN.positionOverlay.earlyStop, []);
+  }
+  if (day.exit === "atr-shock" || checks.get("atr-shock")) note(zhCN.positionOverlay.atrShock, []);
+  const ordinary = (name: string, target: number, veto?: string) => {
+    const reasons = [];
+    if (!day.exit && day.target > target + epsilon) {
+      if (veto) reasons.push(veto);
+      else {
+        if (checks.get("hold-clear") === false) reasons.push(copy.blockers.hold);
+        if (target <= epsilon) {
+          if (checks.get("slope-clear") === false) reasons.push(copy.blockers.clearSlope);
+          if (checks.get("range-clear") === false) reasons.push(copy.blockers.range);
+        } else if (checks.get("slope-reduce") === false) reasons.push(copy.blockers.reduceSlope);
+      }
+    }
+    note(name, reasons);
+  };
+  const strategyExit = day.signal === "reduce" && day.signalTarget !== undefined && day.signalTarget < day.before - epsilon;
+  if (strategyExit) {
+    const target = day.signalTarget!;
+    ordinary(target <= epsilon ? copy.strategyClear : copy.strategyReduce, target);
+  }
+  const shapeExit = checks.get("shape-exit") === true;
+  if (shapeExit) ordinary(copy.checks["shape-exit"], 0, day.signal === "increase" ? copy.blockers.original : undefined);
+  const pending = day.pendingBefore ?? (!strategyExit && !shapeExit ? day.pending : null);
+  if (pending !== null && pending < day.before - epsilon &&
+    !(strategyExit && day.signalTarget === pending) && !(shapeExit && pending <= epsilon)) {
+    ordinary(pending <= epsilon ? copy.pendingClear : copy.pendingReduce, pending,
+      day.signal === "increase" ? copy.blockers.canceled : undefined);
+  }
+  return { matched, blocked, label: copy.exitMatches };
+}
+
+export function formatCandleTooltip(
+  date: string, bar: Pick<MarketBar, "open" | "close">, items: readonly PriceTooltipItem[],
+  labels: Pick<PriceChartProps["labels"], "close" | "volume">, day?: StrategyCycleDayDiagnostic,
+  hasDiagnostics = false,
+): string {
+  const copy = zhCN.chart.candleTooltip;
+  const escape = (value: string) => value.replace(/[&<>"']/g, character =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
+  const row = (label: string, value: string) => `<div><strong>${escape(label)}</strong> ${escape(value)}</div>`;
+  const rows = [`<div><strong>${escape(date)}</strong></div>`,
+    row(copy.open, formatPriceChartTooltipValue(bar.open)), row(labels.close, formatPriceChartTooltipValue(bar.close))];
+  for (const item of items) {
+    if (!item.seriesName || item.seriesName === labels.volume || item.seriesName === labels.close ||
+      item.seriesType === "candlestick" || item.seriesType === "scatter" || item.value == null) continue;
+    rows.push(row(item.seriesName, formatPriceChartTooltipValue(item.value)));
+  }
+  if (day) {
+    const percent = (allocation: number) => `${Math.round(allocation * 100)}%`;
+    const reason = day.exit === "early-stop" ? zhCN.positionOverlay.earlyStop : day.exit === "atr-shock"
+      ? zhCN.positionOverlay.atrShock : day.entry ? copy.entry[day.entry] : "";
+    const allocation = day.before === day.target ? percent(day.target) : `${percent(day.before)} → ${percent(day.target)}`;
+    rows.push(
+      row(copy.screen, day.winner === undefined ? copy.skipped : `${copy.screened} · ${day.winner}`),
+    );
+    if (day.winner !== undefined || day.signal !== "none") {
+      rows.push(row(copy.signal, `${copy.signals[day.signal]}${day.signalTarget === undefined ? "" : ` · ${percent(day.signalTarget)}`}`));
+    }
+    rows.push(row(copy.outcome, reason ? `${allocation} · ${reason}` : allocation));
+    if (day.before > 1e-10 && day.pending !== null) rows.push(row(copy.pending, percent(day.pending)));
+    const rules = candleRuleSummary(day);
+    if (rules.matched.length) rows.push(row(rules.label, rules.matched.join("、")));
+    if (rules.blocked.length) rows.push(row(copy.blocked, rules.blocked.join("；")));
+  } else if (hasDiagnostics) rows.push(row(copy.screen, copy.noDiagnostic));
+  return rows.join("");
+}
+
 function formatVolumeTooltipValue(value: unknown): string {
   const numericValue = Number(value);
   return Number.isFinite(numericValue)
@@ -276,6 +387,8 @@ interface TradeMarkerLabels {
   openPosition: string;
   carryPosition: string;
   closePosition: string;
+  earlyStop?: string;
+  atrShock?: string;
   rangeExit: string;
   shortBuy: string;
   shortSell: string;
@@ -288,6 +401,9 @@ function allocationMarkerLabel(
   labels: TradeMarkerLabels,
   fallback: string,
 ): string {
+  if (marker.riskExitReason) {
+    return (marker.riskExitReason === "early-stop" ? labels.earlyStop : labels.atrShock) ?? labels.closePosition;
+  }
   const actionLabels = {
     open: labels.openPosition,
     carry: labels.carryPosition,
@@ -492,6 +608,33 @@ export function buildIndicatorSeries(
     return (indicator === "sma" || indicator === "ema" || indicator === "wma") && bollingerVisible
       ? { ...series, lineStyle: { width: 2, color, type: "dashed" } }
       : series;
+  };
+  const indicatorWithQuantiles = (
+    name: string,
+    data: NumericSeries,
+    color: string,
+  ): SeriesOption[] => {
+    const lines: SeriesOption[] = [indicatorLine(name, data, color)];
+    if (
+      bars.length >= 253 &&
+      bars.length <= 10_000 &&
+      bars.every((bar, index) => /^\d{4}-\d{2}-\d{2}$/.test(bar.time) && (index === 0 || bar.time > bars[index - 1]!.time))
+    ) {
+      const quantiles = buildContextQuantiles(bars.map((bar) => bar.time), data);
+      const masked = quantiles.map((series) =>
+        series.map((value, index) => (data[index] === null ? null : value)),
+      );
+      if (masked.some((series) => series.some((value) => value !== null))) {
+        masked.forEach((quantile, slot) => {
+          const qColor = slot === 0 || slot === 3 ? "#e78383" : "#bfa26a";
+          lines.push({
+            ...lineSeries(`${name} P${Math.round(CONTEXT_QUANTILES[slot] * 100)}`, quantile, qColor, xAxisIndex, yAxisIndex),
+            lineStyle: { width: 1, color: qColor, type: slot === 0 || slot === 3 ? "dashed" : "dotted" },
+          });
+        });
+      }
+    }
+    return lines;
   };
   const configuredName = (
     name: string,
@@ -1009,13 +1152,11 @@ export function buildIndicatorSeries(
     ];
   }
   if (indicator === "rsi") {
-    return [
-      indicatorLine(
-        configuredName(labels.rsi, parameters.period),
-        rsi(closes, parameters.period),
-        colors.violet,
-      ),
-    ];
+    return indicatorWithQuantiles(
+      configuredName(labels.rsi, parameters.period),
+      rsi(closes, parameters.period),
+      colors.violet,
+    );
   }
   if (indicator === "macd") {
     const values = macd(
@@ -1117,22 +1258,18 @@ export function buildIndicatorSeries(
     ];
   }
   if (indicator === "cci") {
-    return [
-      indicatorLine(
-        configuredName(labels.cci, parameters.period),
-        cci(bars, parameters.period),
-        colors.violet,
-      ),
-    ];
+    return indicatorWithQuantiles(
+      configuredName(labels.cci, parameters.period),
+      cci(bars, parameters.period),
+      colors.violet,
+    );
   }
   if (indicator === "williamsR") {
-    return [
-      indicatorLine(
-        configuredName(labels.williamsR, parameters.period),
-        williamsR(bars, parameters.period),
-        colors.cyan,
-      ),
-    ];
+    return indicatorWithQuantiles(
+      configuredName(labels.williamsR, parameters.period),
+      williamsR(bars, parameters.period),
+      colors.cyan,
+    );
   }
   if (indicator === "adx") {
     const values = adx(bars, parameters.period);
@@ -1155,40 +1292,32 @@ export function buildIndicatorSeries(
     ];
   }
   if (indicator === "roc") {
-    return [
-      indicatorLine(
-        configuredName(labels.roc, parameters.period),
-        roc(closes, parameters.period),
-        colors.amber,
-      ),
-    ];
+    return indicatorWithQuantiles(
+      configuredName(labels.roc, parameters.period),
+      roc(closes, parameters.period),
+      colors.amber,
+    );
   }
   if (indicator === "mfi") {
-    return [
-      indicatorLine(
-        configuredName(labels.mfi, parameters.period),
-        mfi(bars, parameters.period),
-        colors.violet,
-      ),
-    ];
+    return indicatorWithQuantiles(
+      configuredName(labels.mfi, parameters.period),
+      mfi(bars, parameters.period),
+      colors.violet,
+    );
   }
   if (indicator === "cmf") {
-    return [
-      indicatorLine(
-        configuredName(labels.cmf, parameters.period),
-        cmf(bars, parameters.period),
-        colors.cyan,
-      ),
-    ];
+    return indicatorWithQuantiles(
+      configuredName(labels.cmf, parameters.period),
+      cmf(bars, parameters.period),
+      colors.cyan,
+    );
   }
   if (indicator === "atr") {
-    return [
-      indicatorLine(
-        configuredName(labels.atr, parameters.period),
-        atr(bars, parameters.period),
-        colors.amber,
-      ),
-    ];
+    return indicatorWithQuantiles(
+      configuredName(labels.atr, parameters.period),
+      atr(bars, parameters.period),
+      colors.amber,
+    );
   }
   if (indicator === "obv") {
     return [indicatorLine(labels.obv, obv(bars), colors.cyan)];
@@ -1439,19 +1568,7 @@ export function buildPriceDataZoom(
   ];
 }
 
-export function defaultPriceDataZoomWindow(
-  barsLength: number,
-): DataZoomWindow {
-  const defaultVisibleBars = 60;
-  return {
-    start: Math.max(
-      0,
-      100 -
-        (defaultVisibleBars / Math.max(barsLength, defaultVisibleBars)) * 100,
-    ),
-    end: 100,
-  };
-}
+export { defaultPriceDataZoomWindow };
 
 export function priceDataZoomWindowForTimeRange(
   bars: readonly MarketBar[],
@@ -1471,6 +1588,9 @@ export function priceDataZoomWindowForTimeRange(
   }
   if (startIndex < 0 || endIndex < startIndex) {
     return defaultPriceDataZoomWindow(bars.length);
+  }
+  if (endIndex === bars.length - 1) {
+    return defaultPriceDataZoomWindow(bars.length, bars.length - startIndex);
   }
   return {
     start: (startIndex / bars.length) * 100,
@@ -1546,6 +1666,7 @@ export function PriceChart({
   interval,
   trades = [],
   tradeMarkers,
+  dayDiagnostics,
   dataKey,
   focusRange,
   chartType,
@@ -1560,9 +1681,9 @@ export function PriceChart({
   labels,
 }: PriceChartProps) {
   const showContextRegions = useWorkspaceSwitchPreferences().contextRegions;
-  const context = useMemo(() => contextSeries ? buildWeeklyMarketContext(completedContextSeries(contextSeries).bars).observations : [], [contextSeries]);
-  const contextAreas = useMemo(() => buildContextChartAreas(context, bars.map(bar => bar.time)), [context, bars]);
-  const [contextTab, setContextTab] = useState<"indicators" | typeof CONTEXT_CHART_TABS[number]["key"]>("indicators");
+  const contextBars = useMemo(() => contextSeries ? completedContextSeries(contextSeries).bars : undefined, [contextSeries]);
+  const { observations } = useV5OptContext(contextBars);
+  const contextAreas = useMemo(() => buildV5OptChartAreas(observations, bars.map(bar => bar.time)), [observations, bars]);
   const zoomDataKey = `${dataKey}:${
     focusRange?.startTime ?? "latest"
   }:${focusRange?.endTime ?? "latest"}`;
@@ -1596,15 +1717,8 @@ export function PriceChart({
     [zoomDataKey],
   );
   const chartIndicators = useMemo<readonly ChartIndicatorConfiguration[]>(
-    () => {
-      const configured = visibleIndicators ?? (indicator ? [{ id: indicator, parameters: indicatorParameters ?? {} }] : []);
-      const selected = CONTEXT_CHART_TABS.find(({ key }) => key === contextTab);
-      return !selected ? configured : [
-        ...configured.filter(({ id }) => getIndicator(id).placement === "overlay"),
-        { id: selected.id, parameters: {}, contextPeriod: selected.period },
-      ];
-    },
-    [indicator, indicatorParameters, visibleIndicators, contextTab],
+    () => visibleIndicators ?? (indicator ? [{ id: indicator, parameters: indicatorParameters ?? {} }] : []),
+    [indicator, indicatorParameters, visibleIndicators],
   );
 
   const chart = useMemo(() => {
@@ -1686,7 +1800,6 @@ export function PriceChart({
       } as SeriesOption);
     }
 
-    if (series[0]) series[0] = { ...series[0], markArea: { silent: true, label: { show: false }, data: showContextRegions ? contextAreas : [] } } as SeriesOption;
     series.push(
       ...buildTradeMarkerSeriesFromMarkers(
         tradeMarkers ?? buildTradeMarkers(trades),
@@ -1741,6 +1854,8 @@ export function PriceChart({
       );
     }
 
+    const barByAxisTime = new Map(times.map((time, index) => [time, bars[index]!]));
+    const diagnosticsByTime = new Map(dayDiagnostics?.map(day => [day.time, day]));
     const option: EChartsOption = {
       animation: false,
       backgroundColor: "transparent",
@@ -1751,11 +1866,18 @@ export function PriceChart({
       },
       tooltip: {
         trigger: "axis",
+        confine: true,
+        formatter: (params) => {
+          const items: PriceTooltipItem[] = Array.isArray(params) ? params : [params];
+          const axisTime = items[0]?.axisValue;
+          const bar = axisTime === undefined ? undefined : barByAxisTime.get(String(axisTime));
+          return bar ? formatCandleTooltip(String(axisTime), bar, items, labels, diagnosticsByTime.get(bar.time), !!dayDiagnostics) : "";
+        },
         axisPointer: { type: "cross" },
         backgroundColor: "rgba(11,17,15,.96)",
         borderColor: "#33443e",
         textStyle: { color: "#dfe8e4", fontSize: 11 },
-        extraCssText: "box-shadow:0 14px 38px rgba(0,0,0,.35);",
+        extraCssText: "box-shadow:0 14px 38px rgba(0,0,0,.35);max-width:380px;white-space:normal;",
       },
       grid: layout.grids,
       xAxis: layout.xAxes,
@@ -1766,7 +1888,7 @@ export function PriceChart({
         interval,
         activeZoomWindow,
       ),
-      series,
+      series: [...series, ...buildContextBandSeries(showContextRegions ? contextAreas : [])],
     };
     return { option, height: layout.height };
   }, [
@@ -1783,6 +1905,7 @@ export function PriceChart({
     strategyLineLabels,
     strategyParameters,
     tradeMarkers,
+    dayDiagnostics,
     trades,
   ]);
 
@@ -1805,10 +1928,6 @@ export function PriceChart({
         "price-zoom-slider",
       ]}
     />
-    <div className="market-context-tabs" title={zhCN.marketContext.quantileBasis}>
-      <IndicatorTabs tabs={(["indicators", ...CONTEXT_CHART_TABS.map(({ key }) => key)] as const).map(key => ({ key, label: zhCN.marketContext.tabs[key] }))}
-        value={contextTab} onChange={value => setContextTab(value as typeof contextTab)} label={zhCN.marketContext.title} />
-    </div>
     </div>
   );
 }

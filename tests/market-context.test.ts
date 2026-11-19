@@ -4,11 +4,11 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { buildContextCurves, buildRawContextCurves, buildContextQuantiles, buildNikkeiContextMonitor, replayContextDirections, smoothContext } from "../lib/analysis/market-context";
-import { MarketContextMonitor, ValidatedCycleShortcuts, contextObservationLabel } from "../app/components/ValidatedCycleShortcuts";
+import { MarketContextMonitor, ValidatedCycleShortcuts } from "../app/components/ValidatedCycleShortcuts";
 import { createValidatedCycleStrategy } from "../lib/analysis/validated-cycle-strategy";
 import { buildStrategyCycleRollingSchedule } from "../lib/analysis/strategy-cycle-validation";
 import { DEFAULT_POSITION_OVERLAY_OPTIONS } from "../lib/analysis/sma-position-overlay";
-import { buildIndicatorSeries, buildPriceChartLayout, buildPriceChartLegends, PriceChart, CONTEXT_CHART_TABS } from "../app/components/PriceChart";
+import { buildIndicatorSeries, buildPriceChartLayout, buildPriceChartLegends, PriceChart } from "../app/components/PriceChart";
 import { zhCN } from "../app/i18n/zh-CN";
 import type { MarketSeries } from "../lib/market/types";
 
@@ -66,7 +66,6 @@ test("six daily directions reset on flat/mixed, preserve confirmation and revers
   assert.equal(rows[4].direction, "mixed");
   assert.equal(rows[4].consecutive, 0);
   assert.equal(rows[4].confirmed, "down");
-  assert.equal(contextObservationLabel(rows[4]), `${zhCN.marketContext.previous.down}，${zhCN.marketContext.disagreement}`);
   assert.equal(rows[8].direction, "up");
   assert.equal(rows[8].consecutive, 1);
   assert.equal(rows[9].confirmed, "down");
@@ -116,7 +115,7 @@ test("bounded 10000-bar replay is deterministic and rejects invalid or oversized
   assert.throws(() => buildContextCurves(input.bars), /finite/);
 });
 
-test("registered context charts share pane axes, and UI exposes tabs and dated monitoring", () => {
+test("registered context charts share pane axes, and V5-Opt replaces standalone context tabs", () => {
   const input = market();
   for (const id of ["biasContext", "smaSlopeContext"] as const) {
     const series = buildIndicatorSeries(input.bars, id, {}, zhCN.chart.series, 2, 2);
@@ -131,20 +130,18 @@ test("registered context charts share pane axes, and UI exposes tabs and dated m
     assert.ok(Number(legends[1].top) >= 489);
     assert.ok(Number(legends[1].top) < Number(layout.grids[2].top));
   }
-  for (const tab of CONTEXT_CHART_TABS) {
-    const series = buildIndicatorSeries(input.bars, tab.id, {}, zhCN.chart.series, 2, 2, false, tab.period);
-    assert.equal(series.length, tab.id === "biasContext" ? 6 : 2);
+  for (const [index, period] of ([20, 60, 200] as const).entries()) for (const id of ["biasContext", "smaSlopeContext"] as const) {
+    const series = buildIndicatorSeries(input.bars, id, {}, zhCN.chart.series, 2, 2, false, period);
+    assert.equal(series.length, id === "biasContext" ? 6 : 2);
     assert.ok(series.every((item) => "xAxisIndex" in item && item.xAxisIndex === 2 && item.yAxisIndex === 2));
-    assert.ok(series.every((item) => String(item.name).includes(String(WEEKLY_CONTEXT_PERIODS[[20,60,200].indexOf(tab.period)]))));
+    assert.ok(series.every((item) => String(item.name).includes(String(WEEKLY_CONTEXT_PERIODS[index]))));
   }
   const html = renderToStaticMarkup(createElement(MarketContextMonitor, { series: input }));
   assert.ok(html.includes(zhCN.marketContext.title));
   assert.ok(html.includes(input.bars.at(-1)!.time));
   const chart = renderToStaticMarkup(createElement(PriceChart, { bars: input.bars, interval: "1d", chartType: "candlestick", dataKey: "context-test", ariaLabel: "Chart",
     labels: { price: "Price", close: "Close", volume: "Volume", openPosition: "Buy", carryPosition: "Carry", closePosition: "Sell", shortBuy: "Add", shortSell: "Reduce", rangeExit: "Range", series: zhCN.chart.series } }));
-  assert.equal(CONTEXT_CHART_TABS.length, 6);
-  for (const tab of CONTEXT_CHART_TABS) assert.ok(chart.includes(zhCN.marketContext.tabs[tab.key]));
-  assert.equal((chart.match(/aria-selected="true"/g) ?? []).length, 1);
+  assert.doesNotMatch(chart, /class="market-context-tabs"/);
 });
 
 test("raw context and three-year percentiles exclude today's value and preserve leap-day boundaries", () => {
@@ -190,10 +187,17 @@ test("one independent market-context card precedes multiple validation windows f
     })), 14, screeningWindow, { interval: "1d", initialCash: 100000, commissionRate: 0, slippageRate: 0,
       executionPolicy: "hybrid", positionOverlay: DEFAULT_POSITION_OVERLAY_OPTIONS });
   });
-  const html = renderToStaticMarkup(createElement(ValidatedCycleShortcuts, { records, error: false, embedded: true, onOpen: () => {} }));
-  assert.equal((html.match(/class="market-context-card"/g) ?? []).length, 1);
-  assert.ok(html.indexOf('class="market-context-card"') < html.indexOf("<button"));
-  assert.ok(html.includes(`10${zhCN.validatedCycle.nameSuffix}`));
-  assert.ok(html.includes(`20${zhCN.validatedCycle.nameSuffix}`));
-  assert.ok(!/<button[^>]*>[\s\S]*?market-context-monitor[\s\S]*?<\/button>/.test(html));
+  for (const embedded of [true, false]) {
+    const html = renderToStaticMarkup(createElement(ValidatedCycleShortcuts, { records, error: false, embedded, onOpen: () => {} }));
+    assert.equal((html.match(/class="market-context-card"/g) ?? []).length, 1);
+    const cardStart = html.indexOf('class="market-context-card"');
+    assert.ok(cardStart < html.indexOf("<button"));
+    const card = html.slice(cardStart, html.indexOf("</div>", cardStart));
+    assert.equal((card.match(/<strong>|<span[ >]/g) ?? []).length, 4); // One wrapper and three rows.
+    assert.ok(card.includes(zhCN.marketContext.title));
+    assert.ok(card.includes(zhCN.marketContext.basis));
+    assert.ok(html.includes(`10${zhCN.validatedCycle.nameSuffix}`));
+    assert.ok(html.includes(`20${zhCN.validatedCycle.nameSuffix}`));
+    assert.ok(!/<button[^>]*>[\s\S]*?market-context-monitor[\s\S]*?<\/button>/.test(html));
+  }
 });

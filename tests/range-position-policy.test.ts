@@ -6,7 +6,7 @@ import { SmaPositionOverlay, RANGE_POSITION_OVERLAY_OPTIONS as DEFAULT_POSITION_
 import { buildStrategyCycleRollingReport, runStrategyCycleCloseBacktest, strategyCycleSignalDirection,
   type StrategyCycleRecentSignal, type StrategyCycleSelectionSnapshot } from "../lib/analysis/strategy-cycle-validation";
 import { rebalanceAllocationAccount, runAllocationBacktest, runBacktest, type BacktestSettings, type AllocationRebalance } from "../lib/analysis/backtest";
-import { replay as researchReplay, policies, RiskFeatures } from "../research/nikkei-small-move-exit/model";
+import { replay as researchReplay, policies, RiskFeatures } from "./helpers/small-move-exit-model";
 import type { MarketBar } from "../lib/market/types";
 
 const sample: MarketBar[] = Array.from({ length: 320 }, (_, i) => {

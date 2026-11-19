@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { buildNikkeiContextMonitor, type ContextObservation } from "@/lib/analysis/market-context";
+import { completedContextSeries } from "@/lib/analysis/market-context";
 import type { MarketSeries } from "@/lib/market/types";
 import { resolveCanonicalMarketProfile } from "@/lib/market/canonical";
 import { readValidatedCycles, subscribeValidatedCycles, promoteValidatedCycleRules } from "@/lib/analysis/validated-cycle-strategy-store";
 import { requestValidatedCyclePreview } from "@/lib/analysis/validated-cycle-preview-client";
 import { validatedCycleRulesMatch } from "@/lib/analysis/validated-cycle-preview";
-import { DEFAULT_POSITION_OVERLAY_OPTIONS } from "@/lib/analysis/sma-position-overlay";
+import { CYCLE_POSITION_OVERLAY_OPTIONS } from "@/lib/analysis/sma-position-overlay";
 import type { ValidatedCycleStrategy } from "@/lib/analysis/validated-cycle-strategy";
 import { zhCN } from "../i18n/zh-CN";
-import { useWorkspaceMarket } from "./WorkspaceMarketProvider";
+import { useV5OptContext, useWorkspaceMarket } from "./WorkspaceMarketProvider";
 
 export function useValidatedCycles() {
   const [records, setRecords] = useState<ValidatedCycleStrategy[]>([]);
@@ -29,10 +29,10 @@ export function useValidatedCycles() {
         if (!disposed && request === current) { setRecords(value); setError(false); setReady(true); }
         for (const record of value) {
           if (disposed || request !== current || controller.signal.aborted) return;
-          if (validatedCycleRulesMatch(record, DEFAULT_POSITION_OVERLAY_OPTIONS)) continue;
-          const preview = await requestValidatedCyclePreview(record, DEFAULT_POSITION_OVERLAY_OPTIONS, controller.signal);
+          if (validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) continue;
+          const preview = await requestValidatedCyclePreview(record, CYCLE_POSITION_OVERLAY_OPTIONS, controller.signal);
           if (disposed || request !== current || controller.signal.aborted) return;
-          const updated = await promoteValidatedCycleRules(record, DEFAULT_POSITION_OVERLAY_OPTIONS, preview);
+          const updated = await promoteValidatedCycleRules(record, CYCLE_POSITION_OVERLAY_OPTIONS, preview);
           if (!updated && request === current) { refresh(); return; }
         }
       }).catch(() => { if (!disposed && request === current) { setError(true); setReady(true); } });
@@ -41,37 +41,39 @@ export function useValidatedCycles() {
     const unsubscribe = subscribeValidatedCycles(refresh);
     return () => { disposed = true; upgrade?.abort(); unsubscribe(); };
   }, []);
-  return { records, error, ready, upgrading: records.some((record) => !validatedCycleRulesMatch(record, DEFAULT_POSITION_OVERLAY_OPTIONS)) };
+  return { records, error, ready, upgrading: records.some((record) => !validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) };
 }
 
-export function contextObservationLabel(observation: ContextObservation): string {
-  const text = zhCN.marketContext;
-  if (observation.direction === "warmup") return text.warmup;
-  if (observation.direction === "mixed") return observation.confirmed
-    ? `${text.previous[observation.confirmed]}，${text.disagreement}` : text.mixed;
-  const current = text[observation.direction][Math.min(observation.consecutive, 3) - 1];
-  return observation.confirmed && observation.confirmed !== observation.direction
-    ? `${text.previous[observation.confirmed]} · ${current}` : current;
-}
-
-export function MarketContextMonitor({ series }: { series: MarketSeries }) {
+export function MarketContextMonitor({ series, compact = false }: { series: MarketSeries; compact?: boolean }) {
   const text = zhCN.marketContext;
   const shared = useWorkspaceMarket();
   const matching = [shared.series, shared.nikkei].find(value => value && resolveCanonicalMarketProfile(value.instrument).key === resolveCanonicalMarketProfile(series.instrument).key);
   const basis = matching && (matching.bars.at(-1)?.time ?? "") >= (series.bars.at(-1)?.time ?? "") ? matching : series;
-  const result = useMemo(() => {
-    try { return { observation: buildNikkeiContextMonitor(basis), error: false }; }
-    catch { return { observation: null, error: true }; }
+  const completed = useMemo(() => {
+    try { return completedContextSeries(basis).bars; }
+    catch { return null; }
   }, [basis]);
-  const observation = result.observation;
-  return <span className="market-context-monitor" title={`${text.rule} ${text.note}`}>
+  const result = useV5OptContext(completed ?? undefined);
+  const observation = result.observations.at(-1);
+  const target = observation?.target ?? null;
+  const unavailable = !completed || result.error ? text.invalid : shared.auxiliaryLoading ? text.loading
+    : !shared.auxiliary ? text.auxiliaryUnavailable : completed.length ? text.warmup : text.unavailable;
+  const missingNotice = observation && (observation.vix === null || observation.credit === null)
+    ? [observation.vix === null ? text.vixMissing : "", observation.credit === null ? text.creditMissing : ""].filter(Boolean).join(" · ")
+    : "";
+  const title = missingNotice ? `${text.rule} ${text.note} ${missingNotice}` : `${text.rule} ${text.note}`;
+  return <span className="market-context-monitor" title={title}>
     <strong>{text.title}</strong>
-    <span className={`context-state ${observation?.direction === "up" ? "context-up" : observation?.direction === "down" ? "context-down" : ""} ${observation && observation.consecutive >= 3 ? "context-confirmed" : ""}`}>
-      {result.error ? text.invalid : observation ? contextObservationLabel(observation) : text.unavailable}
+    <span className={`context-state ${target === 100 ? "context-up" : target === 0 ? "context-down" : target === 40 ? "context-warning" : ""}`}>
+      {target === null ? unavailable : `${text.target} ${target}%`}
     </span>
-    <span>{text.basis} {observation?.time ?? "—"}</span>
-    {observation && observation.consecutive > 0 && <span>{text.consecutive.replace("{days}", String(observation.consecutive))}</span>}
-    {observation?.confirmedTime && <span>{text.previous[observation.confirmed!]} {observation.confirmedTime}</span>}
+    <span>{text.basis} {completed?.at(-1)?.time ?? "—"}</span>
+    {!compact && <>
+      {observation?.effective != null && <span>{text.effective} {observation.effective}%</span>}
+      {observation?.reason && <span>{text.reasons[observation.reason]}</span>}
+      {observation?.changedAt && <span>{text.changed} {observation.changedAt}</span>}
+      {missingNotice && <span>{missingNotice}</span>}
+    </>}
   </span>;
 }
 
@@ -96,18 +98,17 @@ export function ValidatedCycleShortcuts({ records, error, activeKey, onOpen, emb
   }
   return <div className="validated-cycle-shortcuts" aria-label={text.title}>
     {!embedded && <strong>{text.title}</strong>}
-    {error && <span role="alert">{records.some((record) => !validatedCycleRulesMatch(record, DEFAULT_POSITION_OVERLAY_OPTIONS)) ? text.errors.rules : text.errors.storage}</span>}
+    {error && <span role="alert">{records.some((record) => !validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) ? text.errors.rules : text.errors.storage}</span>}
     {[...contextSeries].map(([key, series]) => <div className="market-context-card" key={key}>
-      {!embedded && <strong>{series.instrument.name}</strong>}
-      <MarketContextMonitor series={series} />
+      <MarketContextMonitor series={series} compact />
     </div>)}
     {records.map((record) => <button type="button" key={record.key}
       className={record.key === activeKey ? "active" : ""}
-      onClick={() => onOpen?.(record)} disabled={!onOpen || !validatedCycleRulesMatch(record, DEFAULT_POSITION_OVERLAY_OPTIONS)}>
+      onClick={() => onOpen?.(record)} disabled={!onOpen || !validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)}>
       <strong>{record.screeningWindow}{text.nameSuffix}</strong>
       <span>{embedded ? "" : `${record.series.instrument.name} · `}{record.report.evaluationEndTime}</span>
       <span>{text.rulesVersion} {record.settings.positionOverlay?.model?.split("-").at(-1) ?? "legacy"}
-        {!validatedCycleRulesMatch(record, DEFAULT_POSITION_OVERLAY_OPTIONS) ? ` · ${text.rulesUpdating}` : ""}</span>
+        {!validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS) ? ` · ${text.rulesUpdating}` : ""}</span>
       <span>{text.position} {Math.round((record.report.rebalances.at(-1)?.targetAllocation ?? 0) * 100)}%
         {record.pending ? ` · ${text.pending}` : ""}</span>
     </button>)}

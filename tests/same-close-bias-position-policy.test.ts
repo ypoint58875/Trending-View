@@ -7,7 +7,7 @@ import {buildCheckpointIdentity} from "../lib/analysis/screening-worker-client";
 import {parseStrategyAllocationPlan} from "../lib/analysis/saved-backtests";
 import {runAllocationBacktest,type BacktestSettings} from "../lib/analysis/backtest";
 import {buildStrategyCycleRollingReport,runStrategyCycleCloseBacktest,type StrategyCycleSelectionSnapshot,type StrategyCycleRecentSignal} from "../lib/analysis/strategy-cycle-validation";
-import {Features,nativeReplay} from "../research/nikkei-bias-six-sizing/model";
+import {Features,nativeReplay} from "./helpers/bias-six-sizing-model";
 import type {MarketBar} from "../lib/market/types";
 const sample=Array.from({length:110},(_,i)=>{
   const close=i<40?100+i:i<65?140-(i-40)*1.2:110+(i-65)*3,timestamp=Date.UTC(2024,0,i+1);

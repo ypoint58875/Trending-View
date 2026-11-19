@@ -3,6 +3,7 @@
 import {
   BarChart,
   CandlestickChart,
+  CustomChart,
   LineChart,
   ScatterChart,
 } from "echarts/charts";
@@ -26,6 +27,7 @@ import { useEffect, useRef } from "react";
 registerEChartsModules([
   BarChart,
   CandlestickChart,
+  CustomChart,
   LineChart,
   ScatterChart,
   AxisPointerComponent,
@@ -52,6 +54,18 @@ interface EChartProps {
 export interface DataZoomWindow {
   start: number;
   end: number;
+}
+
+export const DEFAULT_CHART_VISIBLE_SESSIONS = 128;
+
+export function defaultPriceDataZoomWindow(
+  barCount: number,
+  visibleBars = DEFAULT_CHART_VISIBLE_SESSIONS,
+): DataZoomWindow {
+  return {
+    start: barCount <= visibleBars ? 0 : ((barCount - visibleBars) / (barCount - 1)) * 100,
+    end: 100,
+  };
 }
 
 export const ECHART_REPLACE_MERGE_COMPONENTS = [

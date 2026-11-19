@@ -39,6 +39,20 @@
 - Update `docs/CODEX_STATE.md` and `docs/FEATURE_MAP.md` when feature status or
   linkage changes.
 
+## Research workspace isolation and handoff
+
+- Exploratory studies, parameter sweeps, ablation checks, and backtest
+  experiments for newly proposed rules may be developed and executed under
+  `research/<topic>/`.
+- Once a researched rule or feature is adopted and integrated into the main
+  application (`lib/`, `app/`, `scripts/`, `tests/`), it must be completely
+  decoupled from `research/`: production code, scripts, and tests must contain
+  zero imports or runtime dependencies pointing into `research/`.
+- Keep any test-only parity comparators needed for regression tests under
+  `tests/helpers/` rather than importing from `research/`, so `research/` can
+  be archived or removed at any time without affecting runtime, builds, or
+  `npm test`.
+
 ## Screening-engine protocol linkage
 
 - Treat the local screening-engine protocol as one linked feature boundary.

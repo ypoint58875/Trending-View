@@ -10,7 +10,6 @@ import { publishValidatedCycle, readValidatedCycles } from "@/lib/analysis/valid
 import { validatedCycleRulesMatch } from "@/lib/analysis/validated-cycle-preview";
 
 import {
-  Activity,
   LoaderCircle,
   Pause,
   Play,
@@ -35,8 +34,6 @@ import {
   barsAvailableAtCycleDecision,
   buildCycleScreeningWindows,
   buildStrategyCycleRollingSchedule,
-  isHoldingCycleRescreenCandidate,
-  selectHoldingCycleWinners,
   type StrategyCycleRollingReport,
   type StrategyCycleSelectionSnapshot,
 } from "@/lib/analysis/strategy-cycle-validation";
@@ -187,7 +184,7 @@ function taskSignature(input: {
 }
 
 export function StrategyValidationWorkspace() {
-  const { publish } = useWorkspaceMarket();
+  const { nikkei, publish } = useWorkspaceMarket();
   const c = copy.cycleValidation;
   const validatedCycles = useValidatedCycles();
   const [records, setRecords] = useState<SavedBacktestRecord[]>([]);
@@ -200,7 +197,7 @@ export function StrategyValidationWorkspace() {
   const [screeningWindowMaximum, setScreeningWindowMaximum] = useState(CYCLE_DAILY_SCREENING_WINDOW);
   const [screeningWindowStep, setScreeningWindowStep] = useState(2);
   const maxCombinationStrategies = CYCLE_MAX_COMBINATION_STRATEGIES;
-  const smaOverlay = useSmaPositionOverlayPreferences();
+  const smaOverlay = useSmaPositionOverlayPreferences(true);
   const lastReportCalculationRef = useRef<string | null>(null);
   const reportInputsRef = useRef<{
     series: MarketSeries; snapshots: StrategyCycleSelectionSnapshot[]; sessions: number; windows: readonly number[];
@@ -315,6 +312,14 @@ export function StrategyValidationWorkspace() {
       setAvailableBarCount(null);
       return;
     }
+    if (nikkei && isNikkeiCycleInstrument(selectedGroup.instrument)) {
+      const completed = completedNikkeiCycleSeries(nikkei);
+      setAvailableBarCount(completed.bars.length);
+      setContextHistoryBars((current) =>
+        completed.bars.length >= current.length ? completedContextSeries(nikkei).bars : current,
+      );
+      return;
+    }
     const controller = new AbortController();
     let active = true;
     setAvailableBarCount(null);
@@ -334,7 +339,7 @@ export function StrategyValidationWorkspace() {
       active = false;
       controller.abort();
     };
-  }, [c.marketError, selectedGroup, publish]);
+  }, [c.marketError, selectedGroup, nikkei, publish]);
 
   useEffect(() => {
     if (availableBarCount === null) return;
@@ -559,23 +564,13 @@ export function StrategyValidationWorkspace() {
         !firstChangedTime || snapshot.decisionTime < firstChangedTime));
       const evaluationIndexes = new Map(series.bars.slice(schedule.evaluationStartIndex)
         .map((bar, offset) => [bar.time, schedule.evaluationStartIndex + offset]));
-      const published = new Set(publishedSnapshots);
-      const profilesByWindow = new Map(profiles.map((profile) => [profile.screeningWindow, profile]));
-      const isFrozen = (window: number, time: string) => {
-        const profile = profilesByWindow.get(window);
-        return !!profile && time >= profile.startTime && time <= profile.report.evaluationEndTime &&
-          (!firstChangedTime || time < firstChangedTime);
-      };
       for (const snapshot of [...taskSnapshots, ...publishedSnapshots]) {
         const decisionIndex = evaluationIndexes.get(snapshot.decisionTime);
         if (decisionIndex === undefined || !selectedWindows.has(snapshot.screeningWindow)) continue;
-        if (!decisionByTime.has(snapshot.decisionTime) && !published.has(snapshot) &&
-          (isFrozen(snapshot.screeningWindow, snapshot.decisionTime) ||
-            !isHoldingCycleRescreenCandidate(series.bars, decisionIndex))) continue;
+        if (!decisionByTime.has(snapshot.decisionTime)) continue;
         reusable.set(`${snapshot.screeningWindow}:${decisionIndex}`, { ...snapshot, decisionIndex });
       }
       let snapshots = [...reusable.values()];
-      optimizationUnits += snapshots.filter((snapshot) => !decisionByTime.has(snapshot.decisionTime)).length;
       const completed = new Set(reusable.keys());
       const pendingUnits = optimizationUnits - completed.size;
       if (pendingUnits > MAX_CYCLE_OPTIMIZATION_UNITS) {
@@ -806,21 +801,13 @@ export function StrategyValidationWorkspace() {
         }
       }
       const accepted: StrategyCycleSelectionSnapshot[] = [];
-      let newUnits = pendingUnits;
       for (const window of screeningWindows) {
-        const profile = profilesByWindow.get(window);
-        const anchorStart = profile ? evaluationIndexes.get(profile.startTime) : undefined;
         const cached = new Map(snapshots.filter((item) => item.screeningWindow === window)
           .map((item) => [item.decisionIndex, item]));
-        accepted.push(...await selectHoldingCycleWinners(series.bars, schedule, window,
-          { ...settings, positionOverlay: smaOverlay.settings }, cached, async (index) => {
-            if (++newUnits > MAX_CYCLE_OPTIMIZATION_UNITS) {
-              throw new Error(c.tooManyUnits.replace("{count}", String(newUnits)));
-            }
-            optimizationUnits++;
-            return screenUnit(index, window);
-          }, (time) => isFrozen(window, time), controller.signal,
-          profile && anchorStart !== undefined ? { startIndex: anchorStart, settings: profile.settings } : undefined));
+        for (const index of schedule.decisionIndexes) {
+          const item = cached.get(index);
+          if (item) accepted.push(item);
+        }
       }
       snapshots = accepted;
       currentTask = { ...currentTask, completedUnits: snapshots.length, totalUnits: snapshots.length,
@@ -932,12 +919,7 @@ export function StrategyValidationWorkspace() {
     availableBarCount ?? Math.max(DEFAULT_CYCLE_EVALUATION_SESSIONS, evaluationSessions);
 
   return (
-    <main className="cycle-validation-shell">
-      <header className="cycle-validation-topbar">
-        <div className="cycle-brand"><Activity size={18} /><div><strong>{c.title}</strong><small>{c.subtitle}</small></div></div>
-        <span className="cycle-local-badge">{c.localOnly}</span>
-      </header>
-
+    <main className="cycle-validation-shell" aria-label={c.title}>
       <section className="cycle-validation-layout">
         <aside className="cycle-settings panel">
           <ValidatedCycleShortcuts records={validatedCycles.records} error={validatedCycles.error}
@@ -969,7 +951,7 @@ export function StrategyValidationWorkspace() {
                 <button type="button" disabled={!running} onClick={pause}><Pause size={15} />{c.pause}</button>
                 <button type="button" disabled={running} onClick={() => void reset()}><RotateCcw size={15} />{c.reset}</button>
               </div>
-              <SmaPositionOverlayControls />
+              <SmaPositionOverlayControls cycle />
             </div>
         </aside>
 
@@ -1010,6 +992,8 @@ export function StrategyValidationWorkspace() {
                     increase: c.rollingIncrease,
                     reduce: c.rollingReduce,
                     clear: c.rollingClear,
+                    earlyStop: copy.positionOverlay.earlyStop,
+                    atrShock: copy.positionOverlay.atrShock,
                     targetAllocation: c.targetAllocation,
                     fillPrice: c.rollingFillPrice,
                   }}

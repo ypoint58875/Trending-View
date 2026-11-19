@@ -11,9 +11,23 @@ test("three integrated pages share bottom navigation and native trend tabs", asy
     assert.doesNotMatch(html, /class="cycle-validation-link"|class="cycle-back-link"/);
     for (const label of ["研究台", "周期验证", "走势分析"]) assert.ok(html.includes(label));
     if (path === "/trend-analysis") {
+      assert.doesNotMatch(html, /class="trend-analysis-header"/);
+      assert.match(html, /class="trend-refresh"[^>]*>[\s\S]*?刷新行情<\/button>/);
+      assert.match(html, /aria-pressed="true">128交易日<\/button>/);
+      assert.doesNotMatch(html, />125交易日<\/button>/);
       assert.match(html, /trend-analysis-layout/);assert.match(html, /trend-monitor-panel/);assert.match(html, /图表显示方式/);
-      assert.match(html, /BIAS4周/);assert.doesNotMatch(html, /role="tab"[^>]*>MACD12\/26\/9/);
+      assert.match(html, /role="tab"[^>]*>目标仓位<\/button>/);
+      assert.doesNotMatch(html, /六线总览/);assert.doesNotMatch(html, /role="tab"[^>]*>MACD12\/26\/9/);
+      assert.match(html, /aria-selected="true">日K线<\/button>/);
+      assert.doesNotMatch(html, /周K线<\/button>/);
+      for (const days of [20, 60, 200]) {
+        assert.ok(html.includes(`BIAS${days}日`));
+        assert.ok(html.includes(`${days}日均线斜率`));
+      }
       assert.match(html, /日本10年−2年利差/);assert.doesNotMatch(html, /<iframe/i);
+    }
+    if (path === "/strategy-validation") {
+      assert.doesNotMatch(html, /cycle-validation-topbar|本机长期任务/);
     }
   }
   const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -43,6 +57,16 @@ async function render(path = "/") {
     },
   );
 }
+
+test("served trend auxiliary snapshot includes the bounded V5-Opt inputs", async () => {
+  const response = await render("/api/trend-auxiliary");
+  assert.equal(response.status, 200);
+  const { vix, credit } = await response.json();
+  assert.ok(vix.length > 0 && vix.length <= 10_000);
+  assert.ok(credit.length > 0 && credit.length <= 10_000);
+  assert.ok(credit.every((row, i) => row.value > 0 && (!i || credit[i - 1].date < row.date)));
+  assert.match(response.headers.get("X-Trend-Auxiliary-Identity") ?? "", /^[a-f0-9]{64}:[a-f0-9]{64}$/);
+});
 
 test("server-renders the QuantScope research workspace", async () => {
   const response = await render();
@@ -80,7 +104,7 @@ test("server-renders the QuantScope research workspace", async () => {
   assert.match(entryGroup, /当日解除限制/);
   assert.match(entryGroup, /不叠加20日斜率条件/);
   assert.match(entryGroup, /建仓 E/);
-  assert.match(entryGroup, /RSI7 曾 ≤ 25/);
+  assert.match(entryGroup, /前 5 日 RSI10 曾 ≤ 25、今日 RSI10 上升/);
   assert.match(entryGroup, /RSI10 &lt; 35/);
   assert.match(entryGroup, /不绕过持有期或均线保护/);
   assert.doesNotMatch(entryGroup, /<input/);
@@ -358,17 +382,17 @@ test("server-renders the strategy cycle validation route", async () => {
   assert.match(workspace, /validatedCycleRulesMatch\(record, smaOverlay\.settings\)/);
   assert.match(workspace, /setRollingReports\(synchronized \? \[record\.report\] : \[\]\)/);
   const validatedShortcuts = await readFile(new URL("../app/components/ValidatedCycleShortcuts.tsx", import.meta.url), "utf8");
-  assert.match(validatedShortcuts, /requestValidatedCyclePreview\(record, DEFAULT_POSITION_OVERLAY_OPTIONS, controller\.signal\)/);
-  assert.match(validatedShortcuts, /promoteValidatedCycleRules\(record, DEFAULT_POSITION_OVERLAY_OPTIONS, preview\)/);
+  assert.match(validatedShortcuts, /requestValidatedCyclePreview\(record, CYCLE_POSITION_OVERLAY_OPTIONS, controller\.signal\)/);
+  assert.match(validatedShortcuts, /promoteValidatedCycleRules\(record, CYCLE_POSITION_OVERLAY_OPTIONS, preview\)/);
   assert.match(validatedShortcuts, /text\.rulesUpdating/);
   const cycleChart = await readFile(new URL("../app/components/StrategyCycleRollingChart.tsx", import.meta.url), "utf8");
   assert.match(cycleChart, /horizontalPanDirection="content"/);
   assert.match(locale, /图内 K 线随鼠标同向移动/);
   assert.match(workspace, /c\.initialCash[\s\S]*c\.reset[\s\S]*<SmaPositionOverlayControls/);
-  assert.match(workspace, /<SmaPositionOverlayControls \/>/);
+  assert.match(workspace, /<SmaPositionOverlayControls cycle \/>/);
   assert.doesNotMatch(workspace, /quickScreening|screening-parameter/);
-  assert.match(html, /<strong>周期验证<\/strong>/);
-  assert.match(html, /\u65e5\u7ecf\u5b8c\u6574\u65e5\u7ebf\u7b5b\u9009\u4e0e\u5f53\u65e5\u6536\u76d8\u4ef7\u6a21\u62df\u6210\u4ea4/);
+  assert.match(html, /<main class="cycle-validation-shell" aria-label="周期验证">/);
+  assert.doesNotMatch(html, /\u65e5\u7ecf\u5b8c\u6574\u65e5\u7ebf\u7b5b\u9009\u4e0e\u5f53\u65e5\u6536\u76d8\u4ef7\u6a21\u62df\u6210\u4ea4/);
   assert.match(html, /\u6bcf\u6b21\u66f4\u65b0\u4e0e\u6536\u76ca\u57fa\u51c6/);
   assert.doesNotMatch(html, /class="cycle-back-link"/);
   assert.match(

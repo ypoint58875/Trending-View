@@ -1,5 +1,0 @@
-data/raw/
-data/state/
-output/playwright/
-.playwright-cli/
-*.tmp

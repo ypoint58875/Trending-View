@@ -1,18 +1,20 @@
 import { adx, atr, rsi, roc, macd, type NumericSeries } from "./indicators";
-import { buildWeeklyMarketContext } from "./weekly-market-context";
+import { buildContextCurves, buildContextQuantiles, CONTEXT_PERIODS, CONTEXT_QUANTILES } from "./market-context";
 import { DAILY_HISTORY_LIMIT } from "@/lib/market/history";
 import type { MarketBar } from "@/lib/market/types";
 
-export const SIX_TREND_TABS = ["six", "bias4", "bias12", "bias40", "slope4", "slope12", "slope40"] as const;
 export const OTHER_TREND_TABS = ["strength", "atr", "breadth", "vi", "vix", "spread", "rate", "rateChange", "roc", "macd", "dmi"] as const;
-export const VISIBLE_TREND_TABS = [...SIX_TREND_TABS, "atr", "breadth", "vix", "spread"] as const;
-export type TrendTab = typeof SIX_TREND_TABS[number] | typeof OTHER_TREND_TABS[number];
-export interface TrendPanelLine { key: string; values: NumericSeries; axis?: number }
+const BIAS_TREND_TABS = CONTEXT_PERIODS.map(period => `bias${period}` as const);
+const SLOPE_TREND_TABS = CONTEXT_PERIODS.map(period => `slope${period}` as const);
+export const VISIBLE_TREND_TABS = ["v5", ...BIAS_TREND_TABS, ...SLOPE_TREND_TABS, "atr", "breadth", "vix", "spread"] as const;
+export type TrendTab = typeof VISIBLE_TREND_TABS[number] | typeof OTHER_TREND_TABS[number];
+export interface TrendPanelLine { key: string; values: NumericSeries }
+export interface TrendPanelQuantileLine { key: string; percentile: number; extreme: boolean; values: NumericSeries }
 interface Observation { date: string; value: number }
 export interface TrendAuxiliary {
   metadata: { model: string; identity: string; candidateHash: string; ratesHash: string };
   breadth: Array<{ date: string; above50: number | null; above200: number | null; above200YoY: number | null; coverage50: number; coverage200: number }>;
-  vi: Observation[]; vix: Observation[];
+  vi: Observation[]; vix: Observation[]; credit: Observation[];
   rates: Array<{date: string; yield2: number; yield10: number}>;
 }
 /** No same-source-day use, bounded age, no forward draw through stale inputs. */
@@ -27,11 +29,15 @@ export function alignPriorTrendSeries(dates: readonly string[], input: readonly 
   });
 }
 export function buildTrendPanels(bars: readonly MarketBar[], auxiliary: TrendAuxiliary | null = null) {
-  const context=buildWeeklyMarketContext(bars),close=bars.map(b=>b.close),volatility=atr([...bars],14),strength=adx([...bars],14);
-  const panels={} as Record<TrendTab,TrendPanelLine[]>;
-  const curveNames=["bias4","bias12","bias40","slope4","slope12","slope40"] as const;
-  curveNames.forEach((key,i)=>panels[key]=[{key,values:[...context.curves.bias,...context.curves.slope][i]}]);
-  panels.six=curveNames.flatMap((key,i)=>panels[key].map(line=>({...line,axis:i>=3?2:1})));
+  const close=bars.map(b=>b.close),volatility=atr([...bars],14),strength=adx([...bars],14);
+  const panels={} as Record<Exclude<TrendTab,"v5">,TrendPanelLine[]>;
+  const { bias, slope } = buildContextCurves(bars);
+  BIAS_TREND_TABS.forEach((key, index) => {
+    panels[key] = [{ key, values: bias[index] }];
+  });
+  SLOPE_TREND_TABS.forEach((key, index) => {
+    panels[key] = [{ key, values: slope[index] }];
+  });
   const efficiency=close.map((v,i)=>{if(i<20)return null;let path=0;for(let j=i-19;j<=i;j++)path+=Math.abs(close[j]-close[j-1]);return path?100*Math.abs(v-close[i-20])/path:0;});
   panels.strength=[{key:"adx",values:strength.adx},{key:"rsi",values:rsi(close,14)},{key:"efficiency",values:efficiency}];
   panels.atr=[{key:"atr",values:volatility.map((v,i)=>v===null?null:100*v/close[i])}];
@@ -46,12 +52,35 @@ export function buildTrendPanels(bars: readonly MarketBar[], auxiliary: TrendAux
   panels.spread=[{key:"spread",values:auxiliary?prior(auxiliary.rates.map(r=>({date:r.date,value:r.yield10-r.yield2}))):empty()}];
   panels.rate=[{key:"rate",values:auxiliary?prior(auxiliary.rates.map(r=>({date:r.date,value:r.yield10}))):empty()}];
   panels.rateChange=["rise20","curve20"].map(key=>({key,values:auxiliary?prior(auxiliary.rates.flatMap((r,i)=>i<20?[]:[{date:r.date,value:100*(key==="rise20"?r.yield10-auxiliary.rates[i-20].yield10:(r.yield10-r.yield2)-(auxiliary.rates[i-20].yield10-auxiliary.rates[i-20].yield2))}])):empty()}));
-  return {context,panels};
+  return {panels};
 }
 
-/** Display-only weekly OHLC on the final observed session, never signal input. */
-export function weeklyTrendCandles(bars: readonly MarketBar[]) {
-  const values: Array<[number,number,number,number]|[string,string,string,string]>=bars.map(()=>["-","-","-","-"]);
-  for(let start=0;start<bars.length;){const date=new Date(bars[start].time+"T00:00:00Z");date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);const until=date.getTime()+7*86400000;let end=start;while(end+1<bars.length&&Date.parse(bars[end+1].time)<until)end++;const group=bars.slice(start,end+1);values[end]=[bars[start].open,bars[end].close,Math.min(...group.map(b=>b.low)),Math.max(...group.map(b=>b.high))];start=end+1;}
-  return values;
+/** Rolling three-year P5/P10/P90/P95 bands for single-line continuous trend panels. */
+export function buildTrendPanelQuantiles(
+  dates: readonly string[],
+  tab: TrendTab,
+  rows: readonly TrendPanelLine[],
+): TrendPanelQuantileLine[] {
+  if (tab === "v5" || tab === "macd" || rows.length !== 1 || dates.length > DAILY_HISTORY_LIMIT) return [];
+  const source = rows[0]!;
+  if (source.values.length !== dates.length) return [];
+  const quantiles = buildContextQuantiles(dates, source.values);
+  const masked = quantiles.map((series) =>
+    series.map((value, index) => (source.values[index] === null ? null : value)),
+  );
+  if (!masked.some((series) => series.some((value) => value !== null))) return [];
+  return masked.map((values, slot) => {
+    const percentile = Math.round(CONTEXT_QUANTILES[slot] * 100);
+    return {
+      key: `${source.key}-p${percentile}`,
+      percentile,
+      extreme: slot === 0 || slot === 3,
+      values,
+    };
+  });
+}
+
+/** ECharts OHLC tuples aligned to every daily session on the shared time axis. */
+export function dailyTrendCandles(bars: readonly MarketBar[]): [number, number, number, number][] {
+  return bars.map(({ open, close, low, high }) => [open, close, low, high]);
 }

@@ -5,6 +5,7 @@ import { readWorkspaceSwitchPreferences, setEntrySwitchPreference } from "@/lib/
 import { SmaPositionOverlayControls, useSmaPositionOverlayPreferences } from "./components/SmaPositionOverlayControls";
 import { ValidatedCycleShortcuts, useValidatedCycles } from "./components/ValidatedCycleShortcuts";
 import { appendValidatedCycle, seedCompletedValidatedCycles } from "@/lib/analysis/validated-cycle-strategy-store";
+import { CYCLE_POSITION_OVERLAY_OPTIONS } from "@/lib/analysis/sma-position-overlay";
 import { validatedCycleFocusRange, ValidatedCycleError, type ValidatedCycleStrategy } from "@/lib/analysis/validated-cycle-strategy";
 import { isNikkeiCycleInstrument } from "@/lib/analysis/strategy-cycle-validation";
 
@@ -286,6 +287,8 @@ const priceChartLabels = {
   openPosition: copy.chart.open,
   carryPosition: copy.chart.carryPosition,
   closePosition: copy.chart.closePosition,
+  earlyStop: copy.positionOverlay.earlyStop,
+  atrShock: copy.positionOverlay.atrShock,
   shortBuy: copy.chart.shortBuy,
   shortSell: copy.chart.shortSell,
   increasePosition: copy.chart.increasePosition,
@@ -1190,12 +1193,12 @@ export function MarketWorkspace() {
   useEffect(() => {
     if (!series || !smaOverlay.ready) return;
     let disposed = false;
-    void seedCompletedValidatedCycles(series, smaOverlay.settings).catch((error) => {
+    void seedCompletedValidatedCycles(series, CYCLE_POSITION_OVERLAY_OPTIONS).catch((error) => {
       if (!disposed) setCycleSyncNotice(error instanceof ValidatedCycleError
         ? validatedCycleErrorMessage(error) : copy.validatedCycle.errors.storage);
     });
     return () => { disposed = true; };
-  }, [series, smaOverlay.ready, smaOverlay.settings]);
+  }, [series, smaOverlay.ready]);
   const [screeningError, setScreeningError] = useState<
     ScreeningValidationErrorCode | "volume-unavailable" | "run" | ""
   >("");
@@ -5069,7 +5072,7 @@ export function MarketWorkspace() {
     best: ReturnType<typeof selectBestShortcutScreeningResult>, objective: ScreeningObjective) => {
     if (!best || marketSeries.interval !== DAILY_INTERVAL || !isNikkeiCycleInstrument(marketSeries.instrument)) return;
     try {
-      await seedCompletedValidatedCycles(marketSeries, smaOverlay.settings);
+      await seedCompletedValidatedCycles(marketSeries, CYCLE_POSITION_OVERLAY_OPTIONS);
       const status = await appendValidatedCycle(marketSeries, {
         decisionIndex: marketSeries.bars.length - 1,
         decisionTime: marketSeries.bars.at(-1)!.time,
@@ -6406,6 +6409,7 @@ export function MarketWorkspace() {
                     : EMPTY_PRICE_CHART_TRADES
                 }
                 tradeMarkers={activeValidated ? buildAllocationTradeMarkers(activeValidated.report.rebalances) : appliedTradeMarkers}
+                dayDiagnostics={activeValidated?.report.dayDiagnostics}
                 dataKey={activeValidated ? `validated:${activeValidated.key}:${validatedChartOpenRevision}` : `${activeInstrument.provider}:${activeInstrument.secid}:${researchInterval}${appliedChartRange.kind === "saved-recent" ? `:shortcut:${savedChartOpenRevision}` : ""}`}
                 focusRange={appliedChartFocusRange}
                 chartType={chartType}

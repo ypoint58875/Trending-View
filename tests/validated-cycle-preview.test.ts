@@ -4,8 +4,10 @@ import { buildValidatedCyclePreview, cachedValidatedCyclePreview, validatedCycle
   promoteValidatedCycleProfile, validatedCycleRulesMatch } from "../lib/analysis/validated-cycle-preview";
 import { requestValidatedCyclePreview } from "../lib/analysis/validated-cycle-preview-client";
 import { createValidatedCycleStrategy } from "../lib/analysis/validated-cycle-strategy";
-import { buildStrategyCycleRollingSchedule } from "../lib/analysis/strategy-cycle-validation";
-import { ATR_POSITION_OVERLAY_OPTIONS, DEFAULT_POSITION_OVERLAY_OPTIONS } from "../lib/analysis/sma-position-overlay";
+import { buildStrategyCycleRollingSchedule, isHoldingCycleRescreenCandidate } from "../lib/analysis/strategy-cycle-validation";
+import { ATR_POSITION_OVERLAY_OPTIONS, CYCLE_POSITION_OVERLAY_OPTIONS as DEFAULT_POSITION_OVERLAY_OPTIONS,
+  WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS,
+  DEFAULT_POSITION_OVERLAY_OPTIONS as ARCHIVED_V15_OPTIONS } from "../lib/analysis/sma-position-overlay";
 import type { MarketSeries } from "../lib/market/types";
 
 function fixture() {
@@ -39,6 +41,8 @@ test("current-rule preview changes signals using the same winners without rewrit
   const upgraded = promoteValidatedCycleProfile(profile, DEFAULT_POSITION_OVERLAY_OPTIONS, preview);
   assert.equal(validatedCycleRulesMatch(upgraded, DEFAULT_POSITION_OVERLAY_OPTIONS), true);
   assert.deepEqual(upgraded.report, preview.report);
+  assert.equal(upgraded.report.dayDiagnostics?.length, 20);
+  assert.equal(upgraded.report.dayDiagnostics?.filter(day => day.winner !== undefined).length, upgraded.report.decisionCount);
   assert.deepEqual(upgraded.ruleBackup?.report, profile.report);
   assert.deepEqual(upgraded.ruleBackup?.settings, profile.settings);
   assert.deepEqual(upgraded.series, profile.series);
@@ -55,6 +59,69 @@ test("current-rule preview changes signals using the same winners without rewrit
   assert.equal(cachedValidatedCyclePreview({ ...profile, settings: { ...profile.settings, commissionRate: 0.2 } }, DEFAULT_POSITION_OVERLAY_OPTIONS), null);
   const controller = new AbortController(); controller.abort();
   await assert.rejects(requestValidatedCyclePreview(profile, DEFAULT_POSITION_OVERLAY_OPTIONS, controller.signal), { name: "AbortError" });
+});
+
+test("backfills missing diagnostics on a current account and retains its previous-rule backup", () => {
+  const profile = fixture();
+  const overlay = DEFAULT_POSITION_OVERLAY_OPTIONS;
+  const upgraded = promoteValidatedCycleProfile(profile, overlay, buildValidatedCyclePreview(profile, overlay));
+  const incomplete = { ...upgraded, report: { ...upgraded.report, dayDiagnostics: undefined } };
+  assert.equal(validatedCycleRulesMatch(incomplete, overlay), false);
+  const repaired = promoteValidatedCycleProfile(incomplete, overlay, buildValidatedCyclePreview(incomplete, overlay));
+  assert.deepEqual(repaired.report, upgraded.report);
+  assert.deepEqual(repaired.ruleBackup, upgraded.ruleBackup);
+});
+
+test("archived v16 replays v15 saved winners and retains the previous rule backup", () => {
+  const older = fixture();
+  const original = promoteValidatedCycleProfile(older, ARCHIVED_V15_OPTIONS,
+    buildValidatedCyclePreview(older, ARCHIVED_V15_OPTIONS));
+  assert.equal(validatedCycleRulesMatch(original, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS), false);
+  const preview = buildValidatedCyclePreview(original, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS);
+  const upgraded = promoteValidatedCycleProfile(original, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS, preview);
+  assert.deepEqual(upgraded.snapshots, original.snapshots);
+  assert.deepEqual(upgraded.ruleBackup?.report, original.report);
+  assert.equal(upgraded.ruleBackup?.settings.positionOverlay?.model, ARCHIVED_V15_OPTIONS.model);
+  assert.ok(upgraded.report.dayDiagnostics?.some(day => day.checks.some(([key]) => key === "sma200-first-entry")));
+});
+
+test("v17 replays v16 saved winners, prunes extra holding-rescreen snapshots and retains rule backup", () => {
+  const base = fixture();
+  const bearishBars = base.series.bars.map((bar, index) =>
+    index >= 41 && index <= 45 ? { ...bar, open: bar.close + 1, high: bar.close + 2 } : bar);
+  const series = { ...base.series, bars: bearishBars };
+  const schedule = buildStrategyCycleRollingSchedule(series.bars, 20, 10)!;
+  const baseSnapshots = schedule.decisionIndexes.map((decisionIndex) => ({
+    ...base.snapshots[0]!,
+    decisionIndex,
+    decisionTime: series.bars[decisionIndex]!.time,
+  }));
+  const older = createValidatedCycleStrategy(series, baseSnapshots, 20, 10, base.settings);
+  const start = older.series.bars.findIndex((bar) => bar.time === older.startTime);
+  const extraIndex = older.series.bars.findIndex((_, index) =>
+    index > start && isHoldingCycleRescreenCandidate(older.series.bars, index));
+  assert.ok(extraIndex > start);
+  const withExtra = {
+    ...older,
+    snapshots: [
+      ...older.snapshots,
+      {
+        ...older.snapshots[0]!,
+        decisionIndex: extraIndex,
+        decisionTime: older.series.bars[extraIndex]!.time,
+      },
+    ].sort((left, right) => left.decisionIndex - right.decisionIndex),
+  };
+  const v16 = promoteValidatedCycleProfile(withExtra, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS,
+    buildValidatedCyclePreview(withExtra, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS));
+  assert.equal(validatedCycleRulesMatch(v16, DEFAULT_POSITION_OVERLAY_OPTIONS), false);
+  const preview = buildValidatedCyclePreview(v16, DEFAULT_POSITION_OVERLAY_OPTIONS);
+  const upgraded = promoteValidatedCycleProfile(v16, DEFAULT_POSITION_OVERLAY_OPTIONS, preview);
+  assert.equal(upgraded.snapshots.length, older.snapshots.length);
+  assert.equal(upgraded.report.decisionCount, older.snapshots.length);
+  assert.equal(upgraded.ruleBackup?.settings.positionOverlay?.model, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS.model);
+  assert.ok(upgraded.report.dayDiagnostics?.every(day =>
+    !day.checks.some(([key]) => key === "sma200-first-entry" || key === "rebound")));
 });
 
 test("preview workers terminate on completion, cancellation and invalid replies", async () => {

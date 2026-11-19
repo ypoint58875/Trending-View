@@ -19,9 +19,11 @@ import {
   formatPriceAxisValue,
   formatPriceChartTime,
   formatPriceChartTooltipValue,
+  formatCandleTooltip,
   priceDataZoomWindowForTimeRange,
 } from "../app/components/PriceChart";
 import type { MarketBar } from "../lib/market/types";
+import type { StrategyCycleDayDiagnostic } from "../lib/analysis/strategy-cycle-validation";
 import { SAVED_BACKTEST_ROLLING_SESSIONS } from "../lib/analysis/saved-backtests";
 import { resolveTrailingTradingSessionRange } from "../lib/analysis/screening-validation";
 import type {
@@ -47,6 +49,52 @@ type ZoomEntry = {
   throttle?: number;
   minValueSpan?: number;
 };
+
+test("candle tooltip shows one date and the stored screening and rule outcomes", () => {
+  const time = "2026-08-19";
+  const html = formatCandleTooltip(time, { open: 66_812.8, close: 65_326.4 }, [
+    { seriesName: zhCN.chart.price, seriesType: "candlestick", value: [66_812.8, 65_326.4, 65_134, 66_833.5] },
+    { seriesName: zhCN.chart.volume, seriesType: "bar", value: 180_000_000 },
+    { seriesName: "RSI (7)", seriesType: "line", value: 40.2 },
+  ], zhCN.chart, { time, checks: [["shape-e", true], ["wait", false], ["engulf", false]], winner: "<winner>",
+    signal: "none", before: 0, target: 0, pending: null });
+  assert.equal(html.split(time).length - 1, 1);
+  assert.doesNotMatch(html, /65,134|66,833|180,000,000/);
+  assert.ok(!html.includes(zhCN.chart.volume));
+  assert.match(html, /RSI \(7\).*40\.2/);
+  assert.match(html, /&lt;winner&gt;/);
+  assert.ok(html.includes(zhCN.chart.candleTooltip.entry["shape-e"]));
+  assert.ok(html.includes(zhCN.chart.candleTooltip.blockers.wait));
+  assert.ok(!html.includes(zhCN.chart.candleTooltip.entry.engulf));
+});
+
+test("candle tooltip shows exit blockers only when a held position has a reduction or clear signal", () => {
+  const time = "2026-08-19";
+  const day = { time, checks: [["hold-clear", false], ["slope-reduce", false], ["shape-exit", false],
+    ["range-clear", false]] as const, signal: "none" as const, before: 1, target: 1, pending: null };
+  const checks = day.checks.map(([key, pass]): [typeof key, boolean] => [key, pass]);
+  const quiet = formatCandleTooltip(time, { open: 100, close: 98 }, [], zhCN.chart, { ...day, checks });
+  const copy = zhCN.chart.candleTooltip;
+  assert.ok(!quiet.includes(copy.blocked));
+  assert.ok(!quiet.includes(copy.exitMatches));
+  const partial = formatCandleTooltip(time, { open: 100, close: 98 }, [], zhCN.chart,
+    { ...day, checks, signal: "reduce", signalTarget: .5, pending: .5 });
+  assert.ok(partial.includes(copy.strategyReduce));
+  assert.ok(partial.includes(copy.blockers.hold));
+  assert.ok(partial.includes(copy.blockers.reduceSlope));
+  assert.ok(!partial.includes(copy.blockers.range));
+});
+
+test("candle tooltip shows the SMA200 veto only for an ordinary flat buy", () => {
+  const time = "2026-08-19";
+  const checks: StrategyCycleDayDiagnostic["checks"] = [["sma200-first-entry", false]];
+  const day: StrategyCycleDayDiagnostic = { time, checks, signal: "increase", before: 0, target: 0, pending: null };
+  const bar = { open: 100, close: 98 };
+  const label = zhCN.chart.candleTooltip.blockers.weakFirstEntry;
+  assert.ok(formatCandleTooltip(time, bar, [], zhCN.chart, day).includes(label));
+  assert.ok(!formatCandleTooltip(time, bar, [], zhCN.chart, { ...day, signal: "none" }).includes(label));
+  assert.ok(!formatCandleTooltip(time, bar, [], zhCN.chart, { ...day, before: .4, target: .4 }).includes(label));
+});
 
 type MarkerSeries = {
   symbol?: string;
@@ -557,15 +605,15 @@ test("links price zoom across every requested grid and starts with recent bars",
   const overlayOnlyZoom = entries(1_000, [0, 1]);
 
   for (const entry of multiplePaneZoom) {
-    assert.equal(entry.start, 94);
+    assert.equal(Math.round(entry.start! / 100 * 999), 872);
     assert.equal(entry.end, 100);
     assert.deepEqual(entry.xAxisIndex, [0, 1, 2, 3, 4]);
   }
   for (const entry of overlayOnlyZoom) {
     assert.deepEqual(entry.xAxisIndex, [0, 1]);
   }
-  for (const entry of entries(80, [0, 1, 2])) {
-    assert.equal(entry.start, 25);
+  for (const entry of entries(180, [0, 1, 2])) {
+    assert.equal(Math.round(entry.start! / 100 * 179), 52);
     assert.equal(entry.end, 100);
   }
   for (const entry of entries(40, [0, 1, 2])) {
@@ -835,7 +883,7 @@ test("restores a dragged zoom window after chart options change", () => {
     assert.equal(entry.end, 68);
   }
   for (const entry of original.dataZoom as ZoomEntry[]) {
-    assert.equal(entry.start, 94);
+    assert.equal(Math.round(entry.start! / 100 * 999), 872);
     assert.equal(entry.end, 100);
   }
 });
@@ -876,7 +924,8 @@ test("saved shortcut focus uses the latest128 observations without trimming hist
   assert.equal(SAVED_BACKTEST_ROLLING_SESSIONS, 128);
   assert.equal(range.startTime, bars.at(-128)!.time);
   assert.equal(range.endTime, bars.at(-1)!.time);
-  assert.ok(Math.abs(length * (window.end - window.start) / 100 - 128) < 1e-9);
+  assert.equal(Math.round((length - 1) * window.start / 100), length - 128);
+  assert.equal(window.end, 100);
   assert.equal(bars.length, length);
   const short = bars.slice(-60), shortRange = resolveTrailingTradingSessionRange(short, 128)!;
   assert.deepEqual(priceDataZoomWindowForTimeRange(short, shortRange.startTime, shortRange.endTime), { start: 0, end: 100 });
@@ -982,4 +1031,40 @@ test("replaces variable chart components without recreating interaction state", 
     chartReplaceMergeComponents(false, false, { start: 42, end: 68 }),
     ECHART_REPLACE_MERGE_COMPONENTS,
   );
+});
+
+test("adds rolling three-year P5/P10/P90/P95 quantiles to daily research RSI and ATR", () => {
+  const dailyBars: MarketBar[] = Array.from({ length: 320 }, (_, i) => {
+    const timestamp = Date.UTC(2024, 0, 1 + i + Math.floor(i / 5) * 2);
+    const close = 100 + Math.sin(i / 7) * 8 + i * 0.05;
+    return {
+      time: new Date(timestamp).toISOString().slice(0, 10),
+      timestamp,
+      open: close - 0.5,
+      high: close + 2,
+      low: close - 2,
+      close,
+      volume: 1000,
+      amount: 100000,
+      amplitude: 4,
+      change: 0,
+      changePercent: 0,
+      turnoverRate: 0,
+    };
+  });
+  for (const [id, params, baseName] of [
+    ["rsi", { period: 14 }, "RSI (14)"],
+    ["atr", { period: 14 }, "ATR (14)"],
+  ] as const) {
+    const series = buildIndicatorSeries(dailyBars, id, params, indicatorLabels, 2, 2) as unknown as IndicatorSeries[];
+    assert.deepEqual(series.map((item) => item.name), [
+      baseName,
+      `${baseName} P5`,
+      `${baseName} P10`,
+      `${baseName} P90`,
+      `${baseName} P95`,
+    ]);
+    assert.ok(series[1]!.data!.at(-1) !== null && series[4]!.data!.at(-1) !== null);
+    assert.ok(series[1]!.data!.at(-1)! <= series[4]!.data!.at(-1)!);
+  }
 });

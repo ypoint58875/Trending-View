@@ -1,5 +1,94 @@
 # Technical Research
 
+## 2026-11-19 Cycle v17 and V5-Opt ablation and leave-best-episode-out validation
+
+Evaluated Cycle Validation (`2018-08-09..2026-10-26`, 2,000 sessions, 10-day
+rolling window preserved) and Trend Analysis (`V5-Opt`, `2007-07-20..2026-11-05`,
+4,715 daily bars) using full counterfactual path replay (True Leave-Best-Episode-Out,
+where removing the single strongest episode also removes its downstream compounding
+and state shifts), next-open execution sensitivity, and 20 bp per-side transaction
+cost stress tests:
+
+1. **Cycle Validation**:
+   - Archived `v16` improved headline return (`444.56% -> 461.66%`) solely via one
+     historical date (`2022-10-07`); under True LBO its return (`442.92%`) falls
+     below `v15` (`444.56%`).
+   - Removing `v16`'s 3-condition weak-first-entry gate, removing the flat `rebound`
+     supplemental branch (`0%` post-stop win rate in cycle mode), and reverting from
+     dynamic holding-day bearish rescreening (`1,425` screens) to the regular
+     screening calendar (`1,293` screens) yields `495.05%` net return (`v17`),
+     True LBO `478.69%`, maximum drawdown `8.84%`, Sharpe `1.64`, Calmar `2.85`,
+     next-open execution return `502.49%`, and 20 bp cost stress return `398.51%`.
+2. **Trend Analysis (`V5-Opt`)**:
+   - Removing the seven-condition `severe` 0%-allocation branch while retaining
+     `atr-shock`, `vix-spike`, `realized-volatility`, `elevated`, and the
+     `BIAS200 ±6%` increase cap improves 19-year net return from `735.5%` to
+     `819.7%` (True LBO `801.9%`, winning 9 of 11 divergent episodes and improving
+     every 5-year subperiod: `2007-2012`, `2012-2017`, `2017-2022`, `2022-2026`).
+   - Adding a stale-VIX guard (`currentVix !== null || !below20` on the weekly-up
+     branch of `normal-recovery`) prevents expired VIX snapshots (`vix === null`)
+     from prematurely restoring 100% target allocation while price remains below
+     SMA20 (fixing the `2026-11-13` transition when VIX expired past 7 calendar days).
+
+## 2026-11-18 SMA200 rule adoption
+
+The user selected two independently researched rules. Cycle validation uses
+v16 to skip only an ordinary first entry when the three SMA200 and SMA20
+conditions agree. The prior retrospective gain was concentrated in one 2022
+entry, and the fixed-winner upgrade can have a different result than the
+dynamic-calendar research study. The symmetric 6% V5-Opt limiter preserves
+all reductions and uses the original 0/40/100 state machine independently.
+The limited and reference paths remain separately available for comparison.
+See the sibling PE cycle entry and asymmetric threshold reports for the frozen
+inputs, tested alternatives, and measured outcomes.
+
+## 2026-11-16 Allocation backgrounds at the chart edge
+
+Date-based MarkArea endpoints sit at candle centers and collapse when an
+interval starts on the latest date. A custom series can use each candle's
+category width to fill every covered session. Its dimensions can be excluded
+from axis extent and data zoom filtering, so an interval crossing the zoom
+window can be clipped to the plot without losing the interval. This
+projection is shared by all three charts.
+[Apache ECharts custom series options](https://github.com/apache/echarts-doc/blob/master/en/option/series/custom.md)
+
+## 2026-11-16 shared V5-Opt visualization
+
+Compared embedding the report and porting its risk replay. Embedding would
+preserve the frozen chart and its benchmark statistics, but would create a
+second price history and could not consistently replace the research and cycle
+backgrounds. The native replay uses the existing price and auxiliary
+boundaries and shares one set of states across all three views.
+[ECharts step lines](https://echarts.apache.org/handbook/en/how-to/chart-types/line/step-line/)
+can show the next-open allocation transition without interpolating an
+intermediate position. The
+[Cboe VIX history](https://www.cboe.com/tradable_products/vix/vix_historical_data)
+describes the US daily closing series; the port uses the report's existing
+snapshot and strictly prior source dates, without plugging in a new provider.
+The tradeoff is that snapshot coverage must be disclosed and expired VIX
+values cannot support VIX-dependent signals.
+
+## 2026-11-11 v12 entry and exit precedence
+
+Compared a fully independent priority simulator with bounded probes of
+the existing v12 Stepper. The former can express unrestricted orders but
+would duplicate stop, hold, range, pending, fee, and fill semantics.
+The chosen approach evaluates explicit conflicts against the same native
+checkpoint and isolates the changed decision. A fixed-calendar pass
+exposes the rule mechanism. A second pass recalculates holding-dependent
+screening to capture later eligibility changes. All 103 cases had the
+required cached winners.
+
+TradingView's strategy documentation distinguishes order timing and
+position effects. The study preserves the existing Nikkei completed-close
+proxy. The multiple-testing paper motivates retaining control and
+single-factor outcomes and reporting the chronologically later segment.
+The frozen history has been studied repeatedly. The current November 11
+account is a point-in-time mechanism check with no evaluated future return.
+
+- [TradingView strategy documentation](https://www.tradingview.com/pine-script-docs/concepts/strategies/)
+- [The Probability of Backtest Overfitting](https://escholarship.org/uc/item/4w1110bb)
+
 ## 2026-11-10 bounded parallel holding-rescreen precomputation
 
 User requested higher CPU utilization during the running study. Compare splitting

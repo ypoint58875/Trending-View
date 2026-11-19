@@ -11,22 +11,34 @@ responsive branches have been removed by explicit user request.
 
 The bottom navigation contains Research (`/`), Cycle Validation
 (`/strategy-validation`) and Trend Analysis (`/trend-analysis`). Trend analysis
-is native React/ECharts, using the existing canonical Nikkei daily feed/cache,
-not the standalone HTML's frozen price payload. All displayed context monitors
-and context charts use developing4/12/40-week curves with3-session smoothing
-and3-session unanimous confirmation. Auxiliary panels never change that state.
+is native React/ECharts and replays V5-Opt (VIX exhaustion above SMA20) using
+the existing canonical Nikkei daily feed and cache. The trend, research, and
+cycle charts share the 0% / 40% / 100% risk bands. The Trend Analysis monitor distinguishes
+the last completed close's target from the allocation effective at that day's
+open. The research and cycle shortcut cards display the monitor title, close target and
+latest completed date. The weekly trend calculation remains an input to V5-Opt. The bands do
+not change backtest trades, screening scores, or cycle reports.
+At a completed close inside the inclusive BIAS200 ±6% band, V5-Opt
+holds its previous exposure ceiling while still applying reductions.
 
-Trend analysis currently exposes11 retained indicator tabs in one worksheet row. The shared-size worksheet strip occupies a reserved
+Trend Analysis defaults to daily candles over the latest 128 sessions and
+offers a daily close line.
+The lower chart offers the V5-Opt step chart, six 20/60/200-session BIAS and slope
+indicators, and four auxiliary tabs in one worksheet row. The worksheet strip occupies a reserved
 control band below the indicator plotting grid and above its date labels;
 only overflowing rows expose horizontal arrows. No curve is covered.
+Research and Cycle Validation use the same 128-session default. Drag or
+zoom to inspect the complete history.
 Start through the existing local launcher or `npm run local:dev`; the local
 market relay remains the existing source dependency. Run `npm test`.
 
 Historical auxiliary inputs are imported explicitly with:
 `node scripts/import-trend-auxiliary.mjs <candidate.json> <jgb-rates.json>`.
 The shared `/api/trend-auxiliary` endpoint exposes versioned inputs and hashes.
-Dates are shown individually; breadth/JGB end2026-10-30,VI2026-11-09 and
-VIX2026-11-05 in this snapshot. This does not silently refresh those sources.
+Dates are shown individually; breadth/JGB end 2026-10-30, VI 2026-11-09,
+VIX 2026-11-05, and HYG/IEF 2026-11-13 in these snapshots. Missing or stale
+inputs are identified in the monitor. The refresh button reloads the local
+snapshot and does not fetch new observations from the upstream auxiliary sources.
 
 
 The default position overlay is now v12. Ordinary full clears pass the
@@ -70,6 +82,10 @@ one previous-rule backup. First-time replay uses a cancellable worker and the
 same saved winners; successful account upgrades commit atomically. Later opens
 reuse the synchronized report. Shortcut charts open at the latest128 sessions,
 including repeated clicks, without discarding history or adding a chart banner.
+Cycle validation uses v17 (`nikkei-cycle-no-rebound-v17`) on the regular
+trend-filtered screening calendar, without the v16 flat first-entry SMA200 gate,
+the flat rebound entry, or extra holding-day bearish rescreening. Archived v16
+plans remain readable and replayable, and general Research calculations use v15.
 
 Completed Nikkei strategy-cycle validation now appears in the research shortcut
 bar as an X-day validated strategy, displaying its complete dynamic rebalance

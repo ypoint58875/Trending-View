@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildWeeklyMarketContext, buildRawWeeklyContext, smoothWeeklyContext } from "../lib/analysis/weekly-market-context";
-import { buildTrendPanels, alignPriorTrendSeries, weeklyTrendCandles, SIX_TREND_TABS, OTHER_TREND_TABS } from "../lib/analysis/trend-panels";
-import { preferWorkspaceSeries, WORKSPACE_DEFAULT_INSTRUMENT } from "../lib/market/workspace-series";
+import { buildTrendPanelQuantiles, buildTrendPanels, alignPriorTrendSeries, dailyTrendCandles, OTHER_TREND_TABS } from "../lib/analysis/trend-panels";
+import { buildContextCurves } from "../lib/analysis/market-context";
+import { isWorkspaceSeriesFresh, preferWorkspaceSeries, WORKSPACE_DEFAULT_INSTRUMENT } from "../lib/market/workspace-series";
 import type { MarketBar, MarketSeries } from "../lib/market/types";
 
 function bars(count=400):MarketBar[]{return Array.from({length:count},(_,i)=>{const timestamp=Date.UTC(2020,0,6+i+Math.floor(i/5)*2),close=20000+10*i+150*Math.sin(i/8);return {time:new Date(timestamp).toISOString().slice(0,10),timestamp,open:close-1,high:close+10,low:close-10,close,volume:100,amount:0,amplitude:0,change:0,changePercent:0,turnoverRate:0};});}
@@ -36,19 +37,23 @@ test("auxiliary joins exclude same date, expire, and retain signed yields",()=>{
  assert.deepEqual(alignPriorTrendSeries(["2020-01-06","2020-01-07","2020-01-08","2020-01-16"],rows),[null,-.1,0,null]);
  assert.throws(()=>alignPriorTrendSeries(["2020-01-08"],[rows[1],rows[0]]),/Invalid/);
 });
-test("all18 tabs align; absent auxiliary data never changes original state",()=>{
+test("auxiliary panels remain aligned and keep missing observations blank",()=>{
  const input=bars(),result=buildTrendPanels(input);
- assert.equal(SIX_TREND_TABS.length+OTHER_TREND_TABS.length,18);
+ assert.equal(OTHER_TREND_TABS.length,11);
  for(const lines of Object.values(result.panels))for(const line of lines)assert.equal(line.values.length,input.length);
  assert.ok(result.panels.breadth.every(line=>line.values.every(v=>v===null)));
- assert.deepEqual(result.context.observations,buildWeeklyMarketContext(input).observations);
  assert.equal(result.panels.roc[0].values[30],100*(input[30].close-input[20].close)/input[20].close);
+ const { bias, slope } = buildContextCurves(input);
+ const keys = ["bias20", "bias60", "bias200", "slope20", "slope60", "slope200"] as const;
+ assert.deepEqual(keys.map(key => result.panels[key][0].values), [...bias, ...slope]);
 });
-test("weekly candle OHLC uses observed sessions and preserves completed weeks",()=>{
- const input=bars(12),candles=weeklyTrendCandles(input);
- assert.deepEqual(candles[0],["-","-","-","-"]);
- assert.deepEqual(candles[4],[input[0].open,input[4].close,Math.min(...input.slice(0,5).map(b=>b.low)),Math.max(...input.slice(0,5).map(b=>b.high))]);
- assert.deepEqual(weeklyTrendCandles(input.slice(0,8)).slice(0,5),candles.slice(0,5));
+test("the trend price chart uses one unaggregated candle per observed session",()=>{
+ const input=bars(12),candles=dailyTrendCandles(input);
+ assert.equal(candles.length, input.length);
+ for (const [i, bar] of input.entries()) {
+   assert.deepEqual(candles[i], [bar.open, bar.close, bar.low, bar.high]);
+ }
+ assert.deepEqual(dailyTrendCandles(input.slice(0,8)),candles.slice(0,8));
 });
 test("shared feed refuses shortened or older snapshots and bounds memory",()=>{
  const current:MarketSeries={instrument:WORKSPACE_DEFAULT_INSTRUMENT,interval:"1d",priceAdjustment:"raw",previousClose:1,bars:bars(),source:"yahoo",latestBarStatus:"complete",fetchedAt:"2026-11-10T08:00:00Z"};
@@ -57,4 +62,40 @@ test("shared feed refuses shortened or older snapshots and bounds memory",()=>{
  assert.throws(()=>preferWorkspaceSeries(current,{...current,bars:bars(10001)}),/Invalid/);
  const input=bars(10000),before=process.memoryUsage().heapUsed,result=buildWeeklyMarketContext(input);assert.equal(result.observations.length,10000);assert.ok(process.memoryUsage().heapUsed-before<128*1024**2);
  assert.throws(()=>buildWeeklyMarketContext(bars(10001)),/limit/);
+});
+
+test("trend panel quantiles emit causal P5/P10/P90/P95 for single-line indicators and keep expired auxiliary blank",()=>{
+ const input=bars(500),dates=input.map(b=>b.time);
+ const vix=dates.slice(0,480).map((date,i)=>({date,value:15+(i%15)}));
+ const {panels}=buildTrendPanels(input,{metadata:{model:"trend-auxiliary-snapshot-v1",identity:"t",candidateHash:"c",ratesHash:"r"},breadth:[],vi:[],vix,credit:[],rates:[]});
+ for(const tab of ["bias20","bias60","bias200","atr","vix"] as const){
+  const q=buildTrendPanelQuantiles(dates,tab,panels[tab]);
+  assert.deepEqual(q.map(item=>item.percentile),[5,10,90,95]);
+  assert.equal(q[0].values.length,input.length);
+  if(tab==="vix"){
+   assert.ok(q[0].values[479]!==null);
+   assert.equal(q[0].values[499],null);
+  } else {
+   assert.ok(q[0].values[499]!==null && q[0].values[499]!<=q[3].values[499]!);
+  }
+ }
+ assert.deepEqual(buildTrendPanelQuantiles(dates,"v5",[{key:"effective",values:input.map(()=>100)}]),[]);
+ assert.deepEqual(buildTrendPanelQuantiles(dates,"breadth",panels.breadth),[]);
+ assert.deepEqual(buildTrendPanelQuantiles(dates,"macd",panels.macd),[]);
+});
+
+test("workspace series freshness avoids redundant fetches after sync and triggers refresh when stale",()=>{
+ const seriesBars=bars(10).map((b,i)=>({...b,time:`2026-11-${String(10+i).padStart(2,"0")}`}));
+ const make=(lastTime:string,fetchedAt:string,latestBarStatus:"complete"|"in-progress"="complete"):MarketSeries=>({
+  instrument:WORKSPACE_DEFAULT_INSTRUMENT,interval:"1d",priceAdjustment:"raw",previousClose:1,
+  bars:[...seriesBars.slice(0,9),{...seriesBars[9],time:lastTime}],source:"yahoo",latestBarStatus,fetchedAt,
+ });
+ // During JPX open (10:30 JST = 01:30 UTC): fetched 2 min ago is fresh, 10 min ago is stale
+ const duringOpen=new Date("2026-11-19T01:30:00Z");
+ assert.equal(isWorkspaceSeriesFresh(make("2026-11-19","2026-11-19T01:28:00Z","in-progress"),duringOpen),true);
+ assert.equal(isWorkspaceSeriesFresh(make("2026-11-19","2026-11-19T01:20:00Z","in-progress"),duringOpen),false);
+ // After JPX close & grace (18:00 JST = 09:00 UTC): completed today bar is fresh, yesterday bar is stale
+ const afterClose=new Date("2026-11-19T09:00:00Z");
+ assert.equal(isWorkspaceSeriesFresh(make("2026-11-19","2026-11-19T07:00:00Z","complete"),afterClose),true);
+ assert.equal(isWorkspaceSeriesFresh(make("2026-11-18","2026-11-18T07:00:00Z","complete"),afterClose),false);
 });

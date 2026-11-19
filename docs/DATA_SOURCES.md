@@ -1,5 +1,25 @@
 # Data Sources
 
+## 2026-11-16 V5-Opt credit snapshot
+
+The HYG/IEF input is a local normalization of
+`research/nikkei-vix-atr-tactics/data/hyg_ief_full.csv`. Its source ledger
+records Yahoo Finance via yfinance for
+[HYG](https://finance.yahoo.com/quote/HYG/history/) and
+[IEF](https://finance.yahoo.com/quote/IEF/history/), accessed
+2026-11-16T02:35:39.302296Z, with 4,932 common observations from 2007-04-11
+through 2026-11-13. The source hash and parameters are retained in the
+processed file's machine-readable `source` entry. Normalize by dividing the
+numeric HYG column by the numeric IEF column on each common date; no
+rounding is applied. The research CSV remains the local raw backup. This
+change made no new upstream price or auxiliary request.
+
+V5-Opt consumes this input and the existing VIX snapshot through the local
+auxiliary API, never same-date US closes. Both sources expire after seven
+calendar days. VIX currently ends 2026-11-05. A missing VIX value is not low
+volatility and cannot qualify as VIX exhaustion. Missing credit preserves
+the reference's permissive filter.
+
 ## 2026-11-10 holding-dependent full-rescreen source
 
 research/nikkei-holding-rescreen uses the existing hash-pinned

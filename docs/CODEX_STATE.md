@@ -1,5 +1,376 @@
 # Codex State
 
+## 2026-11-19: Shared Nikkei auto-refresh sync and P5/P10/P90/P95 indicator quantiles
+
+1. **Shared Nikkei auto-sync across Research, Cycle Validation, and Trend Analysis**:
+   - Added `isWorkspaceSeriesFresh` in `lib/market/workspace-series.ts` using `resolveMarketAutoRefreshPolicy`.
+   - Updated `WorkspaceMarketProvider.tsx` to hydrate Nikkei from canonical cache once and run a single session-aware auto-refresh loop (5-minute interval during JPX open and 30-minute post-close grace period, plus `focus`/`visibilitychange` and exponential failure backoff).
+   - Updated `TrendAnalysisWorkspace.tsx` and `StrategyValidationWorkspace.tsx` to consume the shared `nikkei` stream immediately without showing `"正在读取共享行情…"` over already-loaded charts.
+2. **Rolling 3-year causal `P5 / P10 / P90 / P95` quantile lines**:
+   - Added `buildTrendPanelQuantiles` in `lib/analysis/trend-panels.ts` and rendered P5/P10/P90/P95 lines in `TrendAnalysisChart.tsx` for single-line continuous panels (`bias20/60/200`, `slope20/60/200`, `atr`, `vix`, `spread`, `vi`, `rate`, `roc`, `dmi`), keeping missing/expired auxiliary intervals blank.
+   - Added rolling 3-year P5/P10/P90/P95 quantile lines in `PriceChart.tsx` for Research daily single-line lower-pane indicators (`rsi`, `atr`, `cci`, `williamsR`, `roc`, `mfi`, `cmf`) when `>= 252` prior daily observations are available.
+
+## 2026-11-19: Codify `research/` decoupling rule and evaluate V5-Opt SMA200 band variants
+
+Added the research-workspace lifecycle rule to `AGENTS.md` and
+`docs/MODULE_PATTERNS.md`: exploratory studies may run under `research/<topic>/`,
+and once adopted into production, all runtime code and regression helpers must
+be completely decoupled from `research/` (zero imports into `research/` from
+`app/`, `lib/`, `scripts/`, or `tests/`).
+
+Added an exploratory study in `research/v5-opt-sma200-band/study.ts` comparing
+`[-6,+6]`, `[-6,+8]`, `[-8,+6]`, `[-8,+8]`, `[-10,+10]`, and 3-close SMA20 /
+3-close outside-band variants on top of the updated `V5-Opt` (no `severe`,
+stale-VIX guard). Production `V5-Opt` (`±6%`) was not changed.
+
+## 2026-11-19: Decouple test helpers from `research/` and remove unused research/output artifacts
+
+Moved the four small test-only comparator helpers (`context-disagreement-study.ts`,
+`chop-filter-model.ts`, `small-move-exit-model.ts`, `bias-six-sizing-model.ts`)
+into `tests/helpers/` and updated imports in `tests/market-context-research.test.ts`,
+`tests/range-position-policy.test.ts`, and `tests/same-close-bias-position-policy.test.ts`.
+With user approval, deleted `research/` (~1.43 GB), `outputs/` (~14.5 MB), and
+legacy files in `output/` (preserving `output/QuantScope_周期验证与走势分析规则说明.docx`).
+`npm test` passed type checking, 537 active unit tests (0 failures; 3 optional
+frozen-JSON fixture checks skipped gracefully), `vinext build`, and all 6
+rendered-HTML checks.
+
+## 2026-11-19: Cycle v17 no-rebound regular calendar and V5-Opt stale-VIX guard
+
+Cycle Validation now uses `nikkei-cycle-no-rebound-v17` (`CYCLE_POSITION_OVERLAY_OPTIONS`).
+It removes the v16 three-condition SMA200 weak-first-entry gate and the flat
+rebound supplemental entry from active cycle accounts while preserving archived
+v16 (`WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS`) and general Research default
+v15 (`DEFAULT_POSITION_OVERLAY_OPTIONS`). Cycle Validation runs on the regular
+trend-filtered screening calendar without extra holding-day bearish rescreening,
+and auto-upgrading a saved cycle account to v17 prunes extra holding-rescreen
+snapshots while retaining a backup of the prior rule and report. On the
+2,000-session Nikkei evaluation (`2018-08-09..2026-10-26`, 5 bp per side),
+v17 on the 1,293-decision regular calendar returns 495.05% (true
+leave-best-episode-out 478.69%, max drawdown 8.84%, Sharpe 1.64, Calmar 2.85,
+next-open sensitivity 502.49%, 20 bp stress 398.51%).
+
+V5-Opt retains the inclusive BIAS200 [-6%, +6%] increase cap (`sma200-hold`),
+removes the seven-condition `severe` branch, and blocks `normal-recovery`
+from jumping to 100% below SMA20 when VIX is missing or expired (`vix === null`).
+Compact `MarketContextMonitor` cards expose missing/stale auxiliary notices in
+their tooltip title while preserving the four-element compact DOM structure.
+Across the 4,715-bar Nikkei sample (`2007-07-20..2026-11-05`), V5-Opt net return
+improves from 735.5% to 819.7% (true leave-best-episode-out 801.9%, positive across
+all four 5-year subperiods) and keeps the stale-VIX tail (`2026-11-13..2026-11-17`)
+at 0% instead of prematurely recovering below SMA20.
+
+## 2026-11-18: Shorten the trend target allocation tab
+
+The trend chart's target allocation tab uses the localized target allocation
+label without the model version. The rendered-page check covers the exact
+visible tab label. The tab key and V5-Opt calculations are unchanged.
+
+## 2026-11-18: Cycle v16 first-entry gate and V5-Opt SMA200 cap
+
+The cycle workspace now uses `nikkei-cycle-weak-first-entry-sma200-v16`.
+It skips an ordinary flat-account entry when BIAS200 is in [-6%, 0%],
+the close is below SMA20, and SMA200 is lower than 20 sessions earlier.
+On reopening, the existing saved-cycle upgrade replays the original
+winners and retains a backup of the previous account. The 2,000-session
+comparison matched the archived research trades exactly. General SMA
+position-overlay research continues to use v15.
+
+V5-Opt carries forward its last published target as a cap whenever
+BIAS200 is in [-6%, +6%]. Cuts still pass through, and the published target
+takes effect at the next open. The underlying V5-Opt state continues to
+advance each close. The published target matched an independent check over
+6,581 daily bars, and the sibling PE research reproduces its six archived
+outputs using the original V5-Opt reference.
+
+`npm test` passed type checking, 537 tests, the production build, and all
+six rendered-page checks.
+
+## 2026-11-18: Narrow cycle entry filtering near SMA200
+
+The sibling `../PE/cycle-sma200-entry.html` compares seven policy variants
+and six sensitivity and attribution checks on the existing 2,000-session
+dynamic calendar. Guarding only a native flat-account entry within -6% to
+0% BIAS200 when the close is below SMA20 and SMA200 is below its level
+20 sessions earlier yields 461.66% net versus 444.56% original. Downside
+protection leaves supplements, normal adds, and exits under current v15.
+The 2022-10-07 case accounts for the entire improvement. Allowing that
+entry in the counterfactual yields 442.92%; no tested refinement passes
+both the original pre-2022 selection screen and late return comparison.
+Reproduce using `node --import tsx ../PE/cycle-sma200.mjs --cache-only
+--refine`. Production and stored user accounts were not modified.
+
+## 2026-11-18: Cycle validation with the asymmetric SMA200 entry gate
+
+The sibling `../PE/cycle-sma200.html` compares the inclusive -6% to +8%
+no-increase gate on the archived 2,000-session, 10-day v15 cycle. With
+holding-dependent dates recalculated, original net return is 444.56% and
+the gate returns 173.51%, while maximum drawdown changes from 8.95% to
+8.84%. The fixed 1,293-winner comparison returns 484.34% and 176.21%,
+respectively. The original dynamic calendar has 1,425 selections and the
+filtered calendar 1,369. Exact archive winners cover all required dates.
+The control, independent economic ledger, repeat-run hashes and 40
+focused tests passed. Reproduce with `node --import tsx
+../PE/cycle-sma200.mjs --cache-only`. No production or saved account changes.
+
+## 2026-11-18: Asymmetric SMA200 threshold and drawdown research
+
+The sibling `../PE/sma200-asymmetric.html` compares 338 bounds and nine
+fixed-width condition controls. With the lower bound held at -6%, both
+pre-2022 training families select an 8% upper bound. The no-increase variant
+returns 459.17% overall and 153.71% from 2022 at 10 bp. The symmetric 6%
+control returns 392.23% and 164.51%. The deepest full-period drawdown for
+the unequal band is 25.23%, from 2015-11-27 to 2016-07-08, and its deepest
+post-2021 drawdown is 10.16%, from 2026-06-23 to 2026-07-30. The report
+and JSON preserve independent peak, trough and recovery dates and the
+original archive is unchanged. Reproduce with `node --import tsx
+../PE/analyze-sma200.mjs`. The production strategy is unchanged.
+
+## 2026-11-18: Engulfing exception on the staged SMA200 restore
+
+The sibling dual-return study tested 1.25- and 1.50-ATR same-close
+engulfing exceptions on the 8% three-close SMA20 restore path. No extra
+entry qualified. Two screened signals already had 40% exposure, and
+one arrived with an original V5 zero target. Both costs and realized
+trading paths reproduce the staged control across the three cost scenarios.
+The report and JSON include each screened date. Production is unchanged.
+
+## 2026-11-18: Dual-return SMA200 threshold sweep
+
+The sibling `../PE/sma200-dual-return.html` compares 30 rules across symmetric
+1% to 15% BIAS200 bands using the prior annual-validation interval. Only
+the 8% three-close SMA20 restore to 40% improved original V5 cumulative
+returns and drawdowns in both periods at all three costs. At the central
+cost it returned 433.65% overall and 142.68% from 2022, versus 391.07% and
+139.36% for original V5. The training-only 9% winners failed the late
+return hurdle, and no swept threshold beat both strict 8% return measures.
+The separate research outputs regenerate with `node --import tsx
+../PE/analyze-sma200.mjs`. The production strategy is unchanged.
+
+## 2026-11-18: Forward validation of SMA200 overlays
+
+The sibling `../PE/sma200-validation.html` records 14 annual forward folds
+and 3,387 next-open intervals. Prior five-year selection reduced drawdown
+from 31.66% to 26.19% with similar net annualized return. Expanding history
+selected the same +/-10% no-increase rule in each fold and reduced drawdown
+to 17.56%. The +/-8% rule was selected by the rolling model from 2020 onward.
+The 1.25-ATR 40%-capped exception qualified only two evaluation entries.
+The validation report includes explicit calibration cutoffs, frozen cost
+sensitivity, uncertainty ranges and an unmodified production baseline.
+Research command: `node --import tsx ../PE/analyze-sma200.mjs`.
+
+## 2026-11-18: SMA200 distance and engulfing research
+
+The sibling `../PE/sma200.html` studies absolute and signed BIAS200 bands
+using 4,611 next-open V5-Opt intervals. The retrospective +/-8% no-increase
+overlay reduced allocation changes from 227 to 143 and maximum drawdown
+from 31.66% to 21.05%. A strict 1.25-ATR engulfing exception with a 40%
+entry cap qualified three additional entries. Removing the 2012 event
+removed almost all of the exception's full-period return improvement.
+The comparison uses the previously frozen input archive. Run
+`node --import tsx ../PE/analyze-sma200.mjs` for the event and trade ledger.
+Prefix, interrupted-output recovery, report links and 12 existing focused
+tests passed. The production strategy and feature linkage are unchanged.
+
+## 2026-11-18: Nikkei valuation and V5-Opt risk research
+
+The separate sibling `../PE` study uses FY guidance, financial filings, and
+Japanese Ministry of Finance ordinary profits as independent earnings evidence.
+The 12-month walk-forward model improves forecasts of the P/E multiple itself
+against a no-change benchmark. P/E alone and broad corporate profits alone do
+not improve index direction accuracy over the always-up baseline. A full
+point-in-time Nikkei constituent earnings history remains unavailable in the
+study.
+
+The read-only V5-Opt comparison keeps all rules fixed except the direction
+input. Over 4,611 open-to-open observations, the weekly version had a 31.66%
+maximum drawdown against 36.58% for the 20/60/200-session daily variant. The
+November 17 weekly and daily close targets were 100% and 0%, respectively.
+The production risk logic and feature linkage received no changes. The HTML
+report, source ledger, scripts, outputs, and restart instructions are in
+`../PE`. The existing `npm test` passed 533 unit tests and six rendered-page
+and API tests, including type checking and the production build.
+
+## 2026-11-16 Shared 128-session chart default
+
+The saved research shortcut uses a 128-session view. Research, Cycle
+Validation and Trend Analysis now initialize at the same count. The
+terminal date focus in Research uses inclusive category indices so the
+shortcut displays exactly 128 candles. Earlier history remains available
+through pan and zoom. Trend Analysis exposes 128 as the first preset,
+followed by 250, 500, 1,000 and full history.
+
+The ECharts render counted 128 bars in the research default, the saved
+shortcut focus and the cycle report, and all 90 bars in a shorter report.
+The browser confirmed Trend Analysis starts at 128, expands to 250, and
+returns to 128 via the preset. All 54 focused tests passed.
+`npm test` passed type checking, 533 unit tests, the production build,
+and all six rendered-page and API tests.
+
+## 2026-11-16 Daily trend chart and compact shortcut monitors
+
+Trend Analysis defaults to daily OHLC and offers a daily close line. Its
+default price and indicator window is the latest 125 trading sessions. The
+lower chart defaults to V5-Opt and offers the restored BIAS and slope
+panels at 20, 60 and 200 trading sessions, using the shared trailing
+three-session smoothing. ATR, breadth, VIX and the yield spread remain
+available in the same tab row. The V5-Opt calculation uses its established
+weekly trend input with completed daily bars.
+
+Research and Cycle Validation shortcut monitors show three rows: the
+V5-Opt heading, close target and latest completed session date. Trend
+Analysis shows the full decision details and auxiliary-data status.
+
+All 44 focused tests passed. A browser check against the local app with the
+report price fixture rendered daily candles and switched from V5-Opt to the
+200-session slope panel. The browser reported two local favicon HTTPS
+errors. Run the usual local launcher and open Trend Analysis.
+
+The November 16 target was checked at 07:21 UTC using 6,580 Nikkei daily
+bars from the local `/api/market` Yahoo history route (N225, daily, strict
+provider, 10,000-bar limit) and the served auxiliary snapshot. On November
+13, the third consecutive up observation confirmed the weekly trend input.
+The normal trend recovery branch set 100% at the close and it became
+effective November 16 at the open. The November 16 close was below SMA20
+and the existing target carried forward. Substituting the screenshot's
+November 16 open and close produced the same result.
+
+The background renderer now fills each complete candle band and clips at
+the zoom viewport. The former date-to-date renderer gave a one-session
+interval at the last candle zero width. ECharts SVG regression tests
+verified the two adjacent colors at the right edge, and the local browser
+confirmed a green November 16 band next to the previous red band.
+The 4,711 post-initialization allocations still match the original HTML
+report day by day. Missing VIX remains excluded from VIX-dependent rules.
+
+Research and the Cycle Validation report share the latest 60-session
+default price-chart window, with complete histories retained for zooming.
+Both Trend Analysis and Cycle Validation now open directly into their main
+panels. The browser confirmed both title bars were removed and the refresh
+button is in the Trend Analysis chart toolbar. Type checking and all 56
+focused tests passed for these edits. An ECharts render checked 60 visible
+points for both price charts with different input lengths and all 30
+points for a shorter cycle report. The live Trend Analysis response
+confirmed the selected 125-session preset.
+
+The latest production build and all six rendered-page and API tests passed.
+The broader `npm test` run reported one timeout in the Windows launcher
+migration exit-code test under parallel load. All 19 launcher tests,
+including that case, passed when the launcher suite ran separately.
+
+## 2026-11-16: V5-Opt replaces the standalone six-line trend display
+
+Trend Analysis defaults to the V5-Opt (VIX exhaustion above SMA20) step
+chart. The research chart switch, validated shortcut monitor and rolling
+cycle chart reference the same 0/40/100 risk context. Its close target is
+visible in the monitor; historical bands use the next-open state. The weekly
+trend remains an input, and no trading or screening rules changed.
+
+On the original report inputs, all 4,711 post-initialization trading dates
+matched the opening-effective allocations in `v5_vs_six.html`. The joined
+auxiliary snapshots end on 2026-11-05 (VIX) and 2026-11-13 (HYG/IEF).
+The monitor marks unavailable values after seven calendar days. VIX-only
+predicates are disabled for missing values; the historical snapshot is not
+automatically extended.
+
+The browser smoke check used the local auxiliary endpoint and report-price
+fixture. It verified the three bands, step chart, monitor, and switching to
+ATR and back. An isolated development port emitted favicon-only HTTPS
+console errors; there were no chart errors. Restarting reloads the bounded
+source snapshots and replays complete bars without a checkpoint or account
+migration. Run the existing local launcher and open `/trend-analysis`.
+`npm test` passed type checking, 531 unit tests, the production build, and
+six rendered-page and API tests. The build reported a bundle-size warning.
+
+## 2026-11-11: v15 uses RSI10 for entry E
+
+Entry E checks the previous five sessions for RSI10 at or below 25
+and compares today's RSI10 with yesterday's. Shape liquidation shares
+the same RSI10 series. Archived v14 preserves the RSI7 entry.
+
+Replaying the saved 1,297 winners through November 11 matched the
+RSI10 lookback research for total return, rebalance count, and all five
+entry E dates. The account finishes at 484.05% net return and a 100%
+target with 129 rebalances. The upgrade retains a v14 rollback copy.
+
+The candle tooltip now shows detected entry conditions while flat and
+detected reduction or liquidation conditions while invested. It lists only
+blockers relevant to those signals. Browser verification showed November 2
+without rule rows and November 11 showing entry E despite skipped screening.
+
+## 2026-11-11: v14 removes the two-session reversal and adds chart diagnostics
+
+The default removes the greater-than-5% rebound from the recent low-open
+entry. Bullish engulfing retains its flat-sell priority and the day-four
+or day-five stop-wait exception. v13 remains available for archived
+plans. The saved 10-day account upgrades with its existing 1,297 winners
+and ends on November 11 flat, with 473.72% net return.
+
+The validated chart tooltip shows one date, open, close, indicators,
+screening result, resolved original signal, target, and satisfied or
+unsatisfied rule checks. The report records each day during its normal
+replay and backfills missing diagnostics through the preview worker. The
+browser verification observed the new tooltip and the v14 shortcut.
+
+The read-only audit found zero missed eligible 4% close stops across 60
+holding episodes. Four positions crossed only intraday, including three
+in their first five sessions. Another first crossed at the close on
+session 25. The October 28 entry exited on its fifth session. The E RSI10 lookback variant returned
+484.05% net, with 92.59% over the final 500 and 36.79% over the final
+250 sessions. Research used the saved decision calendar and production
+RSI7 remains active. Full period tables and cases are in
+`output/v14-stop-rsi-comparison.md`.
+
+## 2026-11-11: v13 hard-risk precedence and flat reversal entry
+
+Default v13 evaluates hard exits before same-close ordinary signals. Risk
+fills record the 4% or ATR reason. Simultaneous signals retain the 4%
+stop's recovery target and wait. The flat reversal entry includes strict
+engulfing or a rebound greater than 5% on session one or two after the
+recent low open, after a decline of at least 5%. A resolved sell can yield
+to the flat reversal entry. Reversal alone can enter on stop-wait days four
+and five. Archived v12 remains available to saved plans and research.
+
+The saved 10-day account's 1,297 winners replay through 2026-11-11 under
+v13 with the existing v12 rollback backup. It stays flat on November 10,
+records a 100% entry at the November 11 close, and labels the November 5
+clear as a 4% stop. A read-only replay verified the result first. The local
+validation page then completed its normal upgrade and displayed v13 at
+100% allocation. See ARCHITECTURE and FEATURE_MAP.
+
+## v12 entry and exit priority matrix
+
+The research-only `priority-study.ts` completes 103 fixed and 103
+holding-dependent calendar replays with exact cached winners. Seven
+economic paths result. Shortening the early-stop wait to zero, one, or two
+sessions lowers net return to 401.23% and raises drawdown to 12.51% versus
+434.03%/8.95% for v12. Qualified E/recovery wait exceptions have no economic
+effect in the frozen sample. Risk-first attribution restores six masked
+ATR reasons without changing fills. Broad pending-clear priority loses
+return. The isolated engulfing gain comes from one 2022 conflict.
+See `research/nikkei-holding-rescreen/PRIORITY_RESULTS.md` for the actual
+November 11 checkpoint, metrics, and reproduction.
+
+## Flat-account rising-candle screening study
+
+Run `node --import tsx research/nikkei-holding-rescreen/flat-rise.ts` to
+compare v12 against full screening on normally skipped flat dates with
+two bullish candles and a higher close. The completed 2,000-session replay
+restored 85 screens. Net return fell from 434.03% to 345.17%, maximum
+drawdown rose from 8.95% to 9.82%, and fills fell from 135 to 131.
+The candle condition identifies 260 possible dates, 78 on the baseline
+flat path. New winners are optimized and checkpointed in isolated jobs,
+then accepted only according to each replay's actual prior-close units.
+The study design, five rebound examples, command and outputs are in
+`research/nikkei-holding-rescreen/FLAT_RISE_RESULTS.md`.
+
+The independent engulfing-priority replay finished all 2,000 sessions
+using exact cached winners with account-dependent eligibility. Moving
+engulfing ahead of reductions or all original signals produced identical
+paths: 460.39% net versus 434.03% for v12, 8.95% drawdown on both, and
+unchanged trailing windows. The only priority conflict was 2022-02-04.
+See `research/nikkei-holding-rescreen/ENGULFING_PRIORITY_RESULTS.md`.
+
 ## 2026-11-11: adopt SMA11-only full-clear confirmation
 
 The user selected default overlay v12. Only ordinary full-clear requests
