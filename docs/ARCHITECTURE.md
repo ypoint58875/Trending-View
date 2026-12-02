@@ -13,11 +13,12 @@ retains the reference's permissive filter.
 
 The published V5-Opt target overlays a symmetric, inclusive 6% BIAS200
 band on the reference state machine. Within the band, the previous
-published target caps an increase. Reductions and clears still follow the
+published target caps an increase, and the 40% warning tier never increases
+a 0% published cap even outside the band. Reductions and clears still follow the
 reference target. The reference timers continue running independently and
-the current reference target applies once the close leaves the band. The
+a 100% recovery reference target applies once the close leaves the band. The
 published allocation and its last change date are derived daily from the
-full history; no additional state is persisted.
+full history and cached by input identity; no additional trading state is persisted.
 
 WorkspaceMarketProvider loads one local auxiliary response for all pages.
 The same completed Nikkei history feeds the chart projection and monitoring;
@@ -37,10 +38,10 @@ from contributing to the price extent.
 ## Shared chart regions and remembered switches
 
 context-chart.ts is the common visual projection for all three Nikkei price
-surfaces. The V5-Opt projection uses the effective allocation. Cycle UI
-holds full completed history separately from its evaluation bars;fresh reports
-and cached validated profiles both initialize it. PriceChart accepts the exact
-full MarketSeries used for its candles and uses the same completed-close gate.
+surfaces. Research, Cycle Validation, and Trend Analysis project the same
+completed-close target from shared Nikkei history onto their visible candle
+dates. Research and Cycle Validation can use their own completed context
+history before the shared series loads.
 The background is optional visual state,not a strategy gate or new account rule.
 
 workspace-switch-preferences owns a version1 localStorage document with four
@@ -87,6 +88,17 @@ strict bullish engulfing, EMA7>SMA20 slope entry, 7-session supplemental minimum
 hold, 4% early stop, ATR shock exit, 3% post-entry range protection, and
 same-close BIAS20 holding-add gate. Cycle Validation screens on the regular
 trend-filtered decision calendar without extra holding-day bearish rescreening.
+In addition, `SmaPositionOverlay.cycleDecisionRuleLockAt` and
+`resolveRuleLockedCycleSnapshots` detect scheduled decision dates where the
+post-bar allocation and entire overlay state are mathematically invariant to the
+screening signal (`wma-gate` when flat with declining WMA7 and no engulfing or
+recovery, `stop-wait` when flat inside the 5-session post-stop cooldown without
+an eligible day 4-5 engulfing, `early-stop` when invested within 1-5 sessions
+with >=4% cumulative close loss, and `atr-shock` when invested with close < EMA7
+and daily drop >= 2 * prevATR14). Those rule-locked decision dates emit an inert
+`RULE_LOCKED_CYCLE_PLAN` snapshot (`ruleLockReason`) without running the
+1.4M-candidate screening optimizer, and `advanceRuleLockedValidatedCycle` fast-
+forwards daily continuation across rule-locked and non-decision sessions.
 When a saved cycle account upgrades to v17, `validated-cycle-preview.ts` prunes
 extra holding-rescreen snapshots (`isHoldingCycleRescreenCandidate`), replays
 the regular calendar under v17, and retains the previous report and settings in
@@ -300,7 +312,9 @@ future continuation/repair uses its upgraded settings. Static plans stay archive
 
 The research chart has no validated-account banner. Every validated shortcut
 click changes a view-only open revision in the chart reset key, restoring the
-latest128-session focus without changing the stored history or trading state.
+latest focus of up to 128 sessions on the current Research market series.
+The chart and V5-Opt monitor use that same series, with the completed-close
+gate for V5-Opt. The saved report supplies trade markers and daily diagnostics.
 
 ## RSI shape overlay version boundary
 
@@ -424,11 +438,13 @@ protocol remain compatible; no existing jobs or caches need invalidation.
 
 ## Active strategy catalog and historical lookup
 
-The active `STRATEGIES` registry excludes IDs in `LEGACY_STRATEGY_ALIASES`.
+The active `STRATEGIES` registry excludes retired IDs and IDs in
+`LEGACY_STRATEGY_ALIASES`.
 MACD and Supertrend retain their common built-in entries, while the original
 57-definition lookup remains internal to `getStrategy` for historical plans.
 Do not migrate archived IDs or reinterpret their execution semantics. New menus,
-horizon lists and default screening grids share the 55-entry active registry.
+horizon lists and default screening grids share the 54-entry active registry.
+OutSide Bar is retained in historical lookup for saved plan replay.
 Supertrend stop-order execution is distinct and remains active.
 
 ## Independent account overlays
@@ -852,7 +868,7 @@ optimizer ranks every unordered pair of non-equivalent eligible
 single results
 and compares 50/50, 60/40, 40/60, 70/30, and 30/70 allocations under both
 base-then-add and full-then-reduce tactical modes. The current
-catalog contributes all55 eligible families and at most1,485 unordered pairs before
+catalog contributes up to 54 eligible families and at most 1,431 unordered pairs before
 declared-equivalence exclusions. Final
 combination output keeps only the best parameter/allocation result for each
 unique unordered strategy-ID set within each strategy-count category. Pair

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CURRENT_POSITION_OVERLAY_MODEL, DEFAULT_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_MODEL,
-  CYCLE_POSITION_OVERLAY_OPTIONS, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_OPTIONS,
+  CYCLE_POSITION_OVERLAY_OPTIONS, NO_REBOUND_POSITION_OVERLAY_OPTIONS, SKEW_IG_POSITION_OVERLAY_OPTIONS,
+  WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_OPTIONS,
   ATR_POSITION_OVERLAY_OPTIONS, POSITION_OVERLAY_MODELS, SmaPositionOverlay, normalizeSmaPositionOverlay } from "../lib/analysis/sma-position-overlay";
 import { ema, sma, wma } from "../lib/analysis/indicators";
 import { runAllocationBacktest } from "../lib/analysis/backtest";
@@ -24,8 +25,8 @@ function replay(source: MarketBar[], end = 50, start = 20, options = DEFAULT_POS
 
 test("current defaults are versioned separately and archived v5 remains fixed and parseable", () => {
   assert.notEqual(CURRENT_POSITION_OVERLAY_MODEL, ENGULF_POSITION_OVERLAY_MODEL);
-  assert.equal(POSITION_OVERLAY_MODELS.length, 17);
-  for (const options of [DEFAULT_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_OPTIONS, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS, CYCLE_POSITION_OVERLAY_OPTIONS]) {
+  assert.equal(POSITION_OVERLAY_MODELS.length, 19);
+  for (const options of [DEFAULT_POSITION_OVERLAY_OPTIONS, ENGULF_POSITION_OVERLAY_OPTIONS, WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS, NO_REBOUND_POSITION_OVERLAY_OPTIONS, SKEW_IG_POSITION_OVERLAY_OPTIONS, CYCLE_POSITION_OVERLAY_OPTIONS]) {
     assert.deepEqual(normalizeSmaPositionOverlay({ ...options, supplementalEntry: false, exitGuard: false, entrySlopeGate: false }), options);
     const plan = { strategyA: { strategyId: "sma-cross", parameters: { fast: 10, slow: 30 } }, strategyB: null,
       strategyAAllocation: 1, strategyBAllocation: 0, positionOverlay: options };
@@ -71,7 +72,7 @@ test("v17 removes v16 weak-first-entry gate and rebound while retaining hold7", 
   assert.equal(noRebound.close(51, false), 0);
 
   const slopeSource = bars([...Array(25).fill(100), 99, 98, 97, 101, 102, 102, 102, 102, 102, 102, 100, 99]);
-  const holdAccount = new SmaPositionOverlay(slopeSource, CYCLE_POSITION_OVERLAY_OPTIONS);
+  const holdAccount = new SmaPositionOverlay(slopeSource, NO_REBOUND_POSITION_OVERLAY_OPTIONS);
   for (let i = 20; i <= 27; i++) assert.equal(holdAccount.close(i, false), 0);
   assert.equal(holdAccount.close(28, false), 1);
   assert.equal(holdAccount.request("reduce", 0.3, 29), 1);

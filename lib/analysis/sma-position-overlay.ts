@@ -1,6 +1,13 @@
 import type { MarketBar } from "../market/types";
 import { sma, ema, wma, atr, rsi } from "./indicators";
 import { buildSma200RiskSeries, isInsideSma200RiskBand, SMA200_SLOPE_LOOKBACK } from "./sma200-risk";
+import {
+  buildSkewIgCreditStressMask,
+  getActiveIgCreditObservations,
+  getActiveSkewIgVersion,
+  getActiveSkewObservations,
+  getActiveVvixObservations,
+} from "./vol-derivatives-risk";
 
 export const MIXED_POSITION_OVERLAY_MODEL = "ema7-sma11-wma14-v1" as const;
 export const PREVIOUS_POSITION_OVERLAY_MODEL = "ema7-sma11-wma7-v2" as const;
@@ -18,7 +25,9 @@ export const TWO_DAY_REVERSAL_POSITION_OVERLAY_MODEL = "ema7-sma11-wma7-sma20-ho
 export const RSI7_ENTRY_POSITION_OVERLAY_MODEL = "ema7-sma11-wma7-sma20-hold7-stop4-engulf5-rebound4-ema3-atr2-rsi7-shape9-rsi10-bias20s3down3-range3-sameclose-sma11clear-riskfirst-engulf-v14" as const;
 export const CURRENT_POSITION_OVERLAY_MODEL = "ema7-sma11-wma7-sma20-hold7-stop4-engulf5-rebound4-ema3-atr2-shape9-rsi10-bias20s3down3-range3-sameclose-sma11clear-riskfirst-engulf-v15" as const;
 export const WEAK_FIRST_ENTRY_POSITION_OVERLAY_MODEL = "nikkei-cycle-weak-first-entry-sma200-v16" as const;
-export const CYCLE_POSITION_OVERLAY_MODEL = "nikkei-cycle-no-rebound-v17" as const;
+export const NO_REBOUND_POSITION_OVERLAY_MODEL = "nikkei-cycle-no-rebound-v17" as const;
+export const SKEW_IG_POSITION_OVERLAY_MODEL = "nikkei-cycle-skew-ig-v18" as const;
+export const CYCLE_POSITION_OVERLAY_MODEL = "nikkei-cycle-defer-cut-v19" as const;
 export const POSITION_SHAPE_RSI_PERIOD = 10;
 export const POSITION_SHAPE_ENTRY_RSI_LOOKBACK = 5;
 export const POSITION_SHAPE_ENTRY_RSI_THRESHOLD = 25;
@@ -35,7 +44,7 @@ export const POSITION_OVERLAY_MODELS = [MIXED_POSITION_OVERLAY_MODEL, PREVIOUS_P
   ATR_POSITION_OVERLAY_MODEL, RSI_SHAPE_POSITION_OVERLAY_MODEL, BIAS_ADD_POSITION_OVERLAY_MODEL, RANGE_POSITION_OVERLAY_MODEL,
   SAME_CLOSE_POSITION_OVERLAY_MODEL, SMA11_CLEAR_POSITION_OVERLAY_MODEL, TWO_DAY_REVERSAL_POSITION_OVERLAY_MODEL,
   RSI7_ENTRY_POSITION_OVERLAY_MODEL, CURRENT_POSITION_OVERLAY_MODEL, WEAK_FIRST_ENTRY_POSITION_OVERLAY_MODEL,
-  CYCLE_POSITION_OVERLAY_MODEL] as const;
+  NO_REBOUND_POSITION_OVERLAY_MODEL, SKEW_IG_POSITION_OVERLAY_MODEL, CYCLE_POSITION_OVERLAY_MODEL] as const;
 
 export interface SmaPositionOverlayOptions {
   model?: (typeof POSITION_OVERLAY_MODELS)[number];
@@ -49,6 +58,12 @@ export const DEFAULT_POSITION_OVERLAY_OPTIONS: Readonly<SmaPositionOverlayOption
 });
 export const WEAK_FIRST_ENTRY_POSITION_OVERLAY_OPTIONS: Readonly<SmaPositionOverlayOptions> = Object.freeze({
   ...DEFAULT_POSITION_OVERLAY_OPTIONS, model: WEAK_FIRST_ENTRY_POSITION_OVERLAY_MODEL,
+});
+export const NO_REBOUND_POSITION_OVERLAY_OPTIONS: Readonly<SmaPositionOverlayOptions> = Object.freeze({
+  ...DEFAULT_POSITION_OVERLAY_OPTIONS, model: NO_REBOUND_POSITION_OVERLAY_MODEL,
+});
+export const SKEW_IG_POSITION_OVERLAY_OPTIONS: Readonly<SmaPositionOverlayOptions> = Object.freeze({
+  ...DEFAULT_POSITION_OVERLAY_OPTIONS, model: SKEW_IG_POSITION_OVERLAY_MODEL,
 });
 export const CYCLE_POSITION_OVERLAY_OPTIONS: Readonly<SmaPositionOverlayOptions> = Object.freeze({
   ...DEFAULT_POSITION_OVERLAY_OPTIONS, model: CYCLE_POSITION_OVERLAY_MODEL,
@@ -85,8 +100,17 @@ function hasRiskFirst(model: SmaPositionOverlayOptions["model"]): boolean {
   return hasCycleDayDiagnostics(model) || model === TWO_DAY_REVERSAL_POSITION_OVERLAY_MODEL;
 }
 
+function hasSkewIgMacroPause(model: SmaPositionOverlayOptions["model"]): boolean {
+  return model === CYCLE_POSITION_OVERLAY_MODEL || model === SKEW_IG_POSITION_OVERLAY_MODEL;
+}
+
+function hasDecoupledCutBuffer(model: SmaPositionOverlayOptions["model"]): boolean {
+  return model === CYCLE_POSITION_OVERLAY_MODEL;
+}
+
 export function hasCycleDayDiagnostics(model: SmaPositionOverlayOptions["model"]): boolean {
-  return model === CYCLE_POSITION_OVERLAY_MODEL || model === WEAK_FIRST_ENTRY_POSITION_OVERLAY_MODEL ||
+  return hasSkewIgMacroPause(model) || model === NO_REBOUND_POSITION_OVERLAY_MODEL ||
+    model === WEAK_FIRST_ENTRY_POSITION_OVERLAY_MODEL ||
     model === CURRENT_POSITION_OVERLAY_MODEL || model === RSI7_ENTRY_POSITION_OVERLAY_MODEL;
 }
 
@@ -95,13 +119,13 @@ function hasSameCloseBias(model: SmaPositionOverlayOptions["model"]): boolean {
 }
 
 function hasReboundEntry(model: SmaPositionOverlayOptions["model"]): boolean {
-  return (hasSameCloseBias(model) && model !== CYCLE_POSITION_OVERLAY_MODEL) ||
+  return (hasSameCloseBias(model) && !hasSkewIgMacroPause(model) && model !== NO_REBOUND_POSITION_OVERLAY_MODEL) ||
     model === RANGE_POSITION_OVERLAY_MODEL || model === BIAS_ADD_POSITION_OVERLAY_MODEL ||
     model === RSI_SHAPE_POSITION_OVERLAY_MODEL || model === ATR_POSITION_OVERLAY_MODEL ||
     model === REBOUND_POSITION_OVERLAY_MODEL;
 }
 function hasAtrExit(model: SmaPositionOverlayOptions["model"]): boolean {
-  return hasSameCloseBias(model) || model === RANGE_POSITION_OVERLAY_MODEL || model === BIAS_ADD_POSITION_OVERLAY_MODEL || model === RSI_SHAPE_POSITION_OVERLAY_MODEL || model === ATR_POSITION_OVERLAY_MODEL;
+  return (hasSameCloseBias(model) && !hasSkewIgMacroPause(model)) || model === RANGE_POSITION_OVERLAY_MODEL || model === BIAS_ADD_POSITION_OVERLAY_MODEL || model === RSI_SHAPE_POSITION_OVERLAY_MODEL || model === ATR_POSITION_OVERLAY_MODEL;
 }
 
 function isFixedPolicy(model: SmaPositionOverlayOptions["model"]): boolean {
@@ -122,7 +146,7 @@ interface Features {
   turns: boolean[]; protected: boolean[]; fullClearProtected?: boolean[]; entryAllowed: boolean[];
   policy?: { closes: number[]; supplementalAllowed: boolean[]; wmaNegative: boolean[]; recoveryAllowed: boolean[];
     reversalEntry: boolean[]; reboundAllowed: boolean[]; shockExit: boolean[];
-    shapeEntry: boolean[]; shapeExit: boolean[]; holdingAddBlocked: boolean[]; weakFirstEntryBlocked?: boolean[] };
+    shapeEntry: boolean[]; shapeExit: boolean[]; holdingAddBlocked: boolean[]; weakFirstEntryBlocked?: boolean[]; skewIgExitStress?: boolean[] };
 }
 
 export function buildPositionShapeEntryFlags(bars: MarketBar[], period: 7 | 10 = 7): boolean[] {
@@ -151,7 +175,9 @@ const featuresByBars = new WeakMap<MarketBar[], Map<string, Features>>();
 function features(bars: MarketBar[], model?: SmaPositionOverlayOptions["model"]): Features {
   let byModel = featuresByBars.get(bars);
   if (!byModel) { byModel = new Map(); featuresByBars.set(bars, byModel); }
-  const key = model ?? "legacy-sma12-sma12-sma11";
+  const key = hasSkewIgMacroPause(model)
+    ? `${model}:skew-ig-${getActiveSkewIgVersion()}`
+    : (model ?? "legacy-sma12-sma12-sma11");
   const cached = byModel.get(key);
   if (cached) return cached;
   if (model !== undefined) {
@@ -182,7 +208,7 @@ function features(bars: MarketBar[], model?: SmaPositionOverlayOptions["model"])
           close < entry[index]! && volatility[index - 1] != null && volatility[index - 1]! > 0 &&
           closes[index - 1]! - close >= 2 * volatility[index - 1]!),
         shapeEntry: shapePolicy ? shapeEntryFlags(bars, closes,
-          model === CURRENT_POSITION_OVERLAY_MODEL || model === WEAK_FIRST_ENTRY_POSITION_OVERLAY_MODEL || model === CYCLE_POSITION_OVERLAY_MODEL ? shapeRsi : rsi(closes, 7)) : [],
+          model === CURRENT_POSITION_OVERLAY_MODEL || model === WEAK_FIRST_ENTRY_POSITION_OVERLAY_MODEL || model === NO_REBOUND_POSITION_OVERLAY_MODEL || hasSkewIgMacroPause(model) ? shapeRsi : rsi(closes, 7)) : [],
         shapeExit: bars.map((bar, index) => shapePolicy && index >= 3 && shapeRsi[index] != null &&
           shapeRsi[index]! < 35 && bars[index - 3]!.high > bars[index - 2]!.high &&
           bars[index - 2]!.high > bars[index - 1]!.high && bars[index - 1]!.high > bar.high),
@@ -219,6 +245,14 @@ function features(bars: MarketBar[], model?: SmaPositionOverlayOptions["model"])
             current200 < older200 && average20[index] != null && closes[index]! < average20[index]!;
         });
       }
+      if (hasSkewIgMacroPause(model)) {
+        result.policy.skewIgExitStress = buildSkewIgCreditStressMask(
+          bars.map(bar => bar.time),
+          getActiveSkewObservations(),
+          getActiveIgCreditObservations(),
+          getActiveVvixObservations(),
+        ).mask;
+      }
     }
     byModel.set(key, result);
     return result;
@@ -233,12 +267,13 @@ function features(bars: MarketBar[], model?: SmaPositionOverlayOptions["model"])
   return result;
 }
 
-export type PositionRiskExitReason = "early-stop" | "atr-shock";
+export type PositionRiskExitReason = "early-stop" | "atr-shock" | "skew-ig-exit";
 export type PositionEntryReason = "engulf" | "ema-turn" | "rebound" | "recovery" | "shape-e";
+export type CycleDecisionRuleLockReason = "wma-gate" | "stop-wait" | "early-stop" | "atr-shock" | "skew-ig-exit";
 export type PositionRuleCheck = [
   "wait" | "engulf-wait" | "no-pending" | "wma-entry" | "engulf" | "ema-turn" | "rebound" |
   "recovery" | "shape-e" | "stop-window" | "stop-loss" | "atr-shock" | "shape-exit" |
-  "range-clear" | "hold-clear" | "slope-clear" | "slope-reduce" | "holding-add" | "sma200-first-entry",
+  "range-clear" | "hold-clear" | "slope-clear" | "slope-reduce" | "holding-add" | "sma200-first-entry" | "skew-ig-stress",
   boolean,
 ];
 
@@ -260,6 +295,9 @@ export interface SmaPositionOverlayState {
   rangeRequestStart?: SmaPositionOverlayState;
   rangeRequestIndex?: number;
   rangePartialAllocation?: number;
+  decoupledRawAllocation?: number;
+  decoupledExecutedAllocation?: number;
+  decoupledDeferred?: boolean;
 }
 
 export interface PositionRangeEpisode { index: number; cost: number; high: number; low: number; includeEntryBar: boolean }
@@ -293,12 +331,19 @@ export class SmaPositionOverlay {
   private rangeRequestStart: SmaPositionOverlayState | null = null;
   private rangeRequestIndex = -1;
   private rangePartialAllocation: number | null = null;
+  private readonly decoupledCutBufferEnabled: boolean;
+  private decoupledRawAllocation: number;
+  private decoupledExecutedAllocation: number;
+  private decoupledDeferred = false;
   constructor(private readonly bars: MarketBar[], private readonly options: SmaPositionOverlayOptions, initialAllocation = 0,
     private readonly holdingAddDecisionLag: 0 | 1 = 0) {
     this.options = normalizeSmaPositionOverlay(options) ?? options;
     this.features = features(bars, options.model);
     this.allocation = initialAllocation;
     this.previousCloseAllocation = initialAllocation;
+    this.decoupledCutBufferEnabled = hasDecoupledCutBuffer(this.options.model);
+    this.decoupledRawAllocation = initialAllocation;
+    this.decoupledExecutedAllocation = initialAllocation;
     this.fixedPolicy = isFixedPolicy(options.model);
     this.minimumHoldBars = hasSameCloseBias(options.model) || hasReboundEntry(options.model) || options.model === ENGULF_POSITION_OVERLAY_MODEL
       ? SUPPLEMENTAL_MINIMUM_HOLD_BARS : 5;
@@ -327,6 +372,11 @@ export class SmaPositionOverlay {
       ...(this.rangeEnabled ? { rangeEpisode: this.rangeEpisode ? { ...this.rangeEpisode } : null,
         ...(this.rangeRequestStart ? { rangeRequestStart: structuredClone(this.rangeRequestStart), rangeRequestIndex: this.rangeRequestIndex,
           ...(this.rangePartialAllocation !== null ? { rangePartialAllocation: this.rangePartialAllocation } : {}) } : {}) } : {}),
+      ...(this.decoupledCutBufferEnabled ? {
+        decoupledRawAllocation: this.decoupledRawAllocation,
+        decoupledExecutedAllocation: this.decoupledExecutedAllocation,
+        decoupledDeferred: this.decoupledDeferred,
+      } : {}),
     };
   }
 
@@ -360,12 +410,52 @@ export class SmaPositionOverlay {
     this.rangeRequestStart = state.rangeRequestStart ? structuredClone(state.rangeRequestStart) : null;
     this.rangeRequestIndex = state.rangeRequestIndex ?? -1;
     this.rangePartialAllocation = state.rangePartialAllocation ?? null;
+    this.decoupledRawAllocation = state.decoupledRawAllocation ?? state.allocation;
+    this.decoupledExecutedAllocation = state.decoupledExecutedAllocation ?? state.allocation;
+    this.decoupledDeferred = state.decoupledDeferred ?? false;
   }
 
   private get rangeEnabled(): boolean { return hasSameCloseBias(this.options.model) || this.options.model === RANGE_POSITION_OVERLAY_MODEL; }
 
   riskExitReasonAt(index: number): PositionRiskExitReason | undefined {
-    return this.stoppedAt === index ? this.lastRiskExitReason : undefined;
+    if (this.stoppedAt === index) return this.lastRiskExitReason;
+    return this.features.policy?.skewIgExitStress?.[index] ? "skew-ig-exit" : undefined;
+  }
+
+  /**
+   * Returns a non-null lock reason when the post-bar allocation and entire
+   * overlay state at `index` are mathematically invariant to the screening
+   * signal (`none`, `neutral`, `increase`, or `reduce`).
+   */
+  cycleDecisionRuleLockAt(index: number): CycleDecisionRuleLockReason | null {
+    if (
+      !this.fixedPolicy ||
+      !hasRiskFirst(this.options.model) ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= this.bars.length ||
+      this.lastClosedIndex >= index
+    ) {
+      return null;
+    }
+    const hardRisk = this.hardRiskAt(index);
+    if (hardRisk) return hardRisk;
+    if (this.previousCloseAllocation <= 1e-10 && this.allocation <= 1e-10 && this.pending === null) {
+      if (
+        index < this.blockedUntil &&
+        !(this.reversalEntry[index] === true && index - this.stoppedAt >= POST_STOP_WAIT_BARS - 1)
+      ) {
+        return "stop-wait";
+      }
+      if (
+        !this.entryAllowed(index) &&
+        this.reversalEntry[index] !== true &&
+        this.recoveryAllowed[index] !== true
+      ) {
+        return "wma-gate";
+      }
+    }
+    return null;
   }
 
   private inEarlyStopWindow(index: number): boolean {
@@ -388,13 +478,14 @@ export class SmaPositionOverlay {
         ["shape-e", policy?.shapeEntry[index] === true],
       ];
       if (policy?.weakFirstEntryBlocked) checks.push(["sma200-first-entry", !policy.weakFirstEntryBlocked[index]]);
+      if (policy?.skewIgExitStress) checks.push(["skew-ig-stress", !policy.skewIgExitStress[index]]);
       return checks;
     }
     const range = this.rangeEpisode;
-    return [
+    const holdingChecks: PositionRuleCheck[] = [
       ["stop-window", this.inEarlyStopWindow(index)],
       ["stop-loss", this.entryClose > 0 && bar.close <= this.entryClose * (1 - EARLY_POSITION_STOP_FRACTION)],
-      ["atr-shock", policy?.shockExit[index] === true],
+      ...(hasAtrExit(this.options.model) ? [["atr-shock", policy?.shockExit[index] === true] as PositionRuleCheck] : []),
       ["shape-exit", policy?.shapeExit[index] === true],
       ["hold-clear", this.lastSupplement === null || index - this.lastSupplement >= this.minimumHoldBars],
       ["slope-clear", this.features.fullClearProtected?.[index] === false],
@@ -403,6 +494,8 @@ export class SmaPositionOverlay {
         ORDINARY_EXIT_RANGE_FRACTION - 1e-12],
       ["holding-add", policy?.holdingAddBlocked[index] !== true],
     ];
+    if (policy?.skewIgExitStress) holdingChecks.push(["skew-ig-stress", !policy.skewIgExitStress[index]]);
+    return holdingChecks;
   }
 
   private hardRiskAt(index: number): PositionRiskExitReason | undefined {
@@ -520,7 +613,11 @@ export class SmaPositionOverlay {
   close(index: number, hasOriginalSignal: boolean, originalIncrease = false, originalReduction = false): number {
     this.entryReason = undefined;
     if (!this.rangeEnabled) return this.closeNative(index, hasOriginalSignal, originalIncrease);
-    if (this.lastClosedIndex === index) return this.allocation;
+    if (this.lastClosedIndex === index) {
+      return this.decoupledCutBufferEnabled
+        ? this.decoupledExecutedAllocation
+        : (this.features.policy?.skewIgExitStress?.[index] ? 0 : this.allocation);
+    }
     this.beginRangeDay(index);
     const before = this.rangeRequestStart!;
     const hardRisk = this.hardRiskAt(index);
@@ -529,7 +626,30 @@ export class SmaPositionOverlay {
     if (this.rangeBlocksExit(before, index)) this.retainRangePosition(before, index, true);
     this.rangeRequestStart = null; this.rangeRequestIndex = -1;
     this.rangePartialAllocation = null;
-    return this.allocation;
+    const macroStress = Boolean(this.features.policy?.skewIgExitStress?.[index]);
+    const rawTarget = macroStress ? 0 : this.allocation;
+    if (!this.decoupledCutBufferEnabled) return rawTarget;
+    const prevRaw = this.decoupledRawAllocation;
+    const prevExec = this.decoupledExecutedAllocation;
+    if (prevRaw > 1e-10 && rawTarget <= 1e-10) {
+      this.rangeEpisode = null;
+    } else if (prevRaw <= 1e-10 && rawTarget > 1e-10 && prevExec > 1e-10 && !this.rangeEpisode && this.bars[index]) {
+      const closePrice = this.bars[index]!.close;
+      this.rangeEpisode = { index, cost: closePrice, high: closePrice, low: closePrice, includeEntryBar: false };
+    }
+    const isHardExit = this.stoppedAt === index || macroStress;
+    const isFreshOrdinaryCut = !isHardExit && rawTarget < prevRaw - 1e-10 && rawTarget < prevExec - 1e-10;
+    let executedTarget: number;
+    if (isFreshOrdinaryCut && !this.decoupledDeferred) {
+      executedTarget = prevExec;
+      this.decoupledDeferred = true;
+    } else {
+      executedTarget = rawTarget;
+      this.decoupledDeferred = false;
+    }
+    this.decoupledRawAllocation = rawTarget;
+    this.decoupledExecutedAllocation = executedTarget;
+    return executedTarget;
   }
   private closeNative(index: number, hasOriginalSignal: boolean, originalIncrease = false, originalReduction = false): number {
     if (this.fixedPolicy && this.lastClosedIndex === index) return this.allocation;

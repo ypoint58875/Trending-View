@@ -1,7 +1,10 @@
 import {
   hasCycleDayDiagnostics, normalizeSmaPositionOverlay, SmaPositionOverlay,
-  type PositionEntryReason, type PositionRiskExitReason, type PositionRuleCheck, type SmaPositionOverlayState,
+  type CycleDecisionRuleLockReason, type PositionEntryReason, type PositionRiskExitReason,
+  type PositionRuleCheck, type SmaPositionOverlayState,
 } from "./sma-position-overlay";
+
+export type { CycleDecisionRuleLockReason };
 import {
   runAllocationBacktest,
   rebalanceAllocationAccount,
@@ -276,6 +279,7 @@ export function strategyCycleRecentSignals(
   snapshot: StrategyCycleSelectionSnapshot,
   decisionIndex: number,
 ): StrategyCycleRecentSignal[] {
+  if (snapshot.ruleLockReason) return [];
   const timeline = buildStrategyPlanTimeline(
     barsAvailableAtCycleDecision(bars, decisionIndex), snapshot.plan, undefined,
     snapshot.fixedRelativeLongStrategy ?? undefined,
@@ -581,6 +585,103 @@ export interface StrategyCycleSelectionSnapshot {
   plan: StrategyAllocationPlan;
   fixedRelativeLongStrategy: StrategySlot | null;
   label: string;
+  ruleLockReason?: CycleDecisionRuleLockReason;
+}
+
+export const RULE_LOCKED_CYCLE_PLAN: StrategyAllocationPlan = {
+  strategyA: null,
+  strategyB: null,
+  strategyAAllocation: 0,
+  strategyBAllocation: 0,
+};
+
+export const DEFAULT_CYCLE_RULE_LOCK_LABELS: Record<CycleDecisionRuleLockReason, string> = {
+  "wma-gate": "Rule-locked (Flat WMA7 declining)",
+  "stop-wait": "Rule-locked (Stop cooldown)",
+  "early-stop": "Rule-locked (4% early stop)",
+  "atr-shock": "Rule-locked (ATR shock exit)",
+  "skew-ig-exit": "Rule-locked (SKEW >= 145 & LQD/IEF < SMA63 exit)",
+};
+
+export function createRuleLockedCycleSnapshot(
+  decisionIndex: number,
+  decisionTime: string,
+  screeningWindow: number,
+  ruleLockReason: CycleDecisionRuleLockReason,
+  label = DEFAULT_CYCLE_RULE_LOCK_LABELS[ruleLockReason],
+): StrategyCycleSelectionSnapshot {
+  return {
+    decisionIndex,
+    decisionTime,
+    screeningWindow,
+    plan: structuredClone(RULE_LOCKED_CYCLE_PLAN),
+    fixedRelativeLongStrategy: null,
+    label,
+    ruleLockReason,
+  };
+}
+
+/**
+ * Resolves consecutive scheduled decision dates whose post-bar overlay state
+ * is invariant to screening (`wma-gate`, `stop-wait`, `early-stop`, `atr-shock`),
+ * inserting rule-locked snapshots into `reusable` without invoking the optimizer.
+ */
+export function resolveRuleLockedCycleSnapshots(
+  bars: MarketBar[],
+  schedule: StrategyCycleSchedule,
+  screeningWindows: readonly number[],
+  settings: Parameters<typeof buildStrategyCycleRollingReport>[4],
+  reusable: Map<string, StrategyCycleSelectionSnapshot>,
+  formatLabel: (reason: CycleDecisionRuleLockReason) => string = (reason) =>
+    DEFAULT_CYCLE_RULE_LOCK_LABELS[reason],
+  reportCache?: Map<number, StrategyCycleRollingReport>,
+): StrategyCycleSelectionSnapshot[] {
+  const overlayOptions = normalizeSmaPositionOverlay(settings.positionOverlay);
+  if (!overlayOptions) return [];
+  const evaluationSessions = bars.length - schedule.evaluationStartIndex;
+  const added: StrategyCycleSelectionSnapshot[] = [];
+  for (const screeningWindow of screeningWindows) {
+    const history: StrategyCycleSelectionSnapshot[] = [];
+    let prior = reportCache?.get(screeningWindow);
+    for (const decisionIndex of schedule.decisionIndexes) {
+      const unitKey = `${screeningWindow}:${decisionIndex}`;
+      const existing = reusable.get(unitKey);
+      if (existing) {
+        history.push(existing);
+        continue;
+      }
+      const probe = new SmaPositionOverlay(bars, overlayOptions, 0, 1);
+      if (history.length > 0) {
+        prior = buildStrategyCycleRollingReport(
+          bars,
+          history,
+          evaluationSessions,
+          screeningWindow,
+          settings,
+          history.map((item) => item.decisionIndex),
+          prior,
+          decisionIndex - 1,
+        );
+        reportCache?.set(screeningWindow, prior);
+        if (prior.checkpoint?.currentOverlay) {
+          probe.restore(prior.checkpoint.currentOverlay);
+        }
+      }
+      const reason = probe.cycleDecisionRuleLockAt(decisionIndex);
+      if (!reason) break;
+      const snapshot = createRuleLockedCycleSnapshot(
+        decisionIndex,
+        bars[decisionIndex]!.time,
+        screeningWindow,
+        reason,
+        formatLabel(reason),
+      );
+      reusable.set(unitKey, snapshot);
+      history.push(snapshot);
+      added.push(snapshot);
+    }
+  }
+  return added;
 }
 
 export interface StrategyCycleMatrixResult {

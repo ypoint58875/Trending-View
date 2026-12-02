@@ -23,6 +23,7 @@ import {
   priceDataZoomWindowForTimeRange,
 } from "../app/components/PriceChart";
 import type { MarketBar } from "../lib/market/types";
+import { roc, rsi, rsi10PriceSpeedRatio } from "../lib/analysis/indicators";
 import type { StrategyCycleDayDiagnostic } from "../lib/analysis/strategy-cycle-validation";
 import { SAVED_BACKTEST_ROLLING_SESSIONS } from "../lib/analysis/saved-backtests";
 import { resolveTrailingTradingSessionRange } from "../lib/analysis/screening-validation";
@@ -49,6 +50,54 @@ type ZoomEntry = {
   throttle?: number;
   minValueSpan?: number;
 };
+
+test("RSI10 price speed displays only same-direction completed moves against causal reference medians", () => {
+  const closes = Array.from({ length: 345 }, (_, index) => 100 + 2.8 * Math.sin(index / 3) + Math.sin(index / 9));
+  const oscillator = rsi(closes, 10);
+  const priceMoves = roc(closes, 5);
+  const moves = rsi10PriceSpeedRatio(closes);
+  assert.ok(moves.slice(0, 267).every((value) => value == null));
+  assert.ok(moves.some((value) => value !== null && value > 0));
+  assert.ok(moves.some((value) => value !== null && value < 0));
+  for (let index = 267; index < moves.length; index += 1) {
+    const price = priceMoves[index]!;
+    const momentum = oscillator[index]! - oscillator[index - 5]!;
+    if (Math.abs(price) < 0.5 || Math.sign(price) !== Math.sign(momentum)) {
+      assert.equal(moves[index], null);
+      continue;
+    }
+    const typical = (measure: (day: number) => number) => {
+      const values = Array.from({ length: 252 }, (_, offset) => Math.abs(measure(index - 252 + offset)))
+        .sort((left, right) => left - right);
+      return (values[125]! + values[126]!) / 2;
+    };
+    const ratio = Math.sign(price) * (momentum / price) *
+      typical((day) => priceMoves[day]!) / typical((day) => oscillator[day]! - oscillator[day - 5]!);
+    assert.ok(Math.abs(moves[index]! - ratio) < 1e-12);
+  }
+  assert.deepEqual(rsi10PriceSpeedRatio(closes.slice(0, 310)), moves.slice(0, 310));
+  const bars = closes.map((close, index) => ({
+    time: new Date(Date.UTC(2024, 0, index + 1)).toISOString().slice(0, 10),
+    timestamp: Date.UTC(2024, 0, index + 1),
+    open: close, high: close, low: close, close, volume: 0, amount: 0,
+    amplitude: 0, changePercent: 0, change: 0, turnoverRate: 0,
+  }));
+  const [closed] = buildIndicatorSeries(bars, "rsi10PriceSpeed", {}, zhCN.chart.series, 2, 2);
+  const [provisional] = buildIndicatorSeries(bars, "rsi10PriceSpeed", {}, zhCN.chart.series, 2, 2, false, undefined, false);
+  assert.equal(closed?.type, "bar");
+  assert.equal(provisional?.type, "bar");
+  assert.deepEqual(closed?.markLine?.data, [{ yAxis: -1 }, { yAxis: 1 }]);
+  assert.equal(closed?.data?.length, bars.length);
+  assert.notEqual(closed?.data?.at(-1), null);
+  assert.deepEqual(provisional?.data?.slice(0, -1), closed?.data?.slice(0, -1));
+  assert.equal(provisional?.data?.at(-1), null);
+  const html = formatCandleTooltip(bars.at(-1)!.time, bars.at(-1)!, [
+    { seriesId: closed?.id as string, seriesName: closed?.name as string, seriesType: "bar", value: -1.26 },
+  ], zhCN.chart);
+  assert.match(html, /-1\.26/);
+  assert.ok(html.includes(zhCN.chart.candleTooltip.rsi10PriceSpeed.falling));
+  assert.ok(html.includes(zhCN.chart.candleTooltip.rsi10PriceSpeed.rsiLeads));
+});
 
 test("candle tooltip shows one date and the stored screening and rule outcomes", () => {
   const time = "2026-08-19";

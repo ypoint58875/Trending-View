@@ -3,10 +3,22 @@
 ## V5-Opt trend context
 
 - `buildV5OptContext` replays completed, ordered Nikkei bars with causal
-  auxiliary joins and returns the next-open effective state, latest close
-  target, and decision reason per date. The published target caps increases
-  inside inclusive BIAS200 ±6%; `buildV5OptReferenceContext` keeps the
-  uncapped state machine available for historical comparisons.
+  auxiliary joins, memoizes by input series/auxiliary signature, and returns the
+  next-open effective state, latest close target, and decision reason per date.
+  The published target caps increases inside inclusive BIAS200 ±6% and prevents
+  the 40% warning tier from increasing a 0% published cap; `buildV5OptReferenceContext`
+  keeps the uncapped state machine available for historical comparisons.
+- `readPortableCycleState` / `writePortableCycleState` / `syncPortableValidatedCycles`
+  mirror browser IndexedDB cycle validation profiles and latest tasks with local
+  D1 storage (`trend_risk_cache`) so copying the project directory across machines
+  automatically restores recent validated sessions.
+- `SmaPositionOverlay.cycleDecisionRuleLockAt` / `resolveRuleLockedCycleSnapshots` /
+  `advanceRuleLockedValidatedCycle` identify scheduled cycle decision dates whose
+  post-bar allocation and entire overlay state are invariant to screening
+  (`wma-gate`, `stop-wait`, `early-stop`, `atr-shock`), emit lightweight
+  `RULE_LOCKED_CYCLE_PLAN` snapshots (`ruleLockReason`), skip timeline construction
+  in `strategyCycleRecentSignals`, and fast-forward daily continuation without
+  invoking the screening optimizer.
 - `buildSma200RiskSeries` supplies the unsmoothed bias and average for the
   V5-Opt band and the cycle v16 ordinary first-entry gate.
 - `useV5OptContext` consumes the shared auxiliary snapshot and publishes the
@@ -196,6 +208,13 @@ function names or runtime behavior change.
 
 ## Market context functions
 
+- `rsi10PriceSpeedRatio`: compares same-direction RSI10 and close changes
+  over a configurable window (default five sessions). Each absolute move
+  is scaled by its own preceding 252-session median absolute move.
+  The output is signed by the close change. It excludes insufficient
+  history, opposing moves, and price changes below
+  `0.5% * sqrt(window / 5)`. The chart masks an unconfirmed final candle.
+
 - smoothContext: trailing three valid observations, preserving null gaps.
 - buildContextCurves: bounded 20/60/200 BIAS percent and SMA first differences
   in points/session, both SMA3 smoothed; positive finite closes required.
@@ -291,7 +310,7 @@ without changing native single-strategy marker support or execution records.
 ## Canonical strategy catalog
 
 - `LEGACY_STRATEGY_ALIASES`: retired MACD and Supertrend IDs and active equivalents.
-- `STRATEGIES`: 55 active strategy definitions used for menus and full grids.
+- `STRATEGIES`: 54 active strategy definitions used for menus and full grids.
 - `KNOWN_STRATEGY_IDS`: active and archived IDs accepted by saved-plan and
   screening-history validation.
 - `getStrategy`: resolves active and historical definitions for unchanged replay.
@@ -1002,7 +1021,7 @@ a still-active US trading session. Unknown venues retain the existing fallback.
   primary and 30 total. Intermediate pools use cached unordered-set keys and
   stable binary insertion; this is result-equivalent to sorting the complete
   pool after every candidate but avoids that repeated allocation. The current
-  registry contributes 55 families and at most 1,485 unordered pairs before
+  registry contributes up to 54 families and at most 1,431 unordered pairs before
   declared-equivalence exclusions, so every eligible pair reaches allocation
   comparison. Each pair stores and replays
   independent `strategyAEntryFilter` and `strategyBEntryFilter` values. Targets

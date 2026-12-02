@@ -5,8 +5,8 @@ import type { EChartsOption } from "echarts";
 import type { AllocationRebalance } from "@/lib/analysis/backtest";
 import type { MarketBar } from "@/lib/market/types";
 import { defaultPriceDataZoomWindow, EChart } from "./EChart";
-import { buildContextBandSeries, buildV5OptChartAreas, type ContextChartArea } from "@/lib/analysis/context-chart";
-import { useV5OptContext } from "./WorkspaceMarketProvider";
+import { buildContextBandSeries, type ContextChartArea } from "@/lib/analysis/context-chart";
+import { useNikkeiCloseTargetChart } from "./WorkspaceMarketProvider";
 
 export interface StrategyCycleRollingChartLabels {
   price: string;
@@ -143,8 +143,7 @@ export function StrategyCycleRollingChart({
   ariaLabel,
   dataKey,
 }: StrategyCycleRollingChartProps) {
-  const { observations } = useV5OptContext(contextBars);
-  const areas = useMemo(() => buildV5OptChartAreas(observations, bars.map(bar => bar.time)), [observations, bars]);
+  const { areas } = useNikkeiCloseTargetChart(bars, contextBars);
   const option = useMemo(
     () => buildStrategyCycleRollingChartOption(bars, rebalances, labels, areas),
     [bars, rebalances, labels, areas],

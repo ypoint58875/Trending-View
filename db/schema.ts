@@ -146,3 +146,10 @@ export const screeningRuns = sqliteTable(
     ),
   ],
 );
+export const trendRiskCache = sqliteTable("trend_risk_cache", {
+  feed: text("feed").primaryKey(),
+  baseline: text("baseline").notNull(),
+  lastDate: text("last_date").notNull(),
+  observations: text("observations").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

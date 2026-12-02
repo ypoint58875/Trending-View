@@ -1,4 +1,5 @@
 import { normalizeSmaPositionOverlay } from "./sma-position-overlay";
+import { withinCycleParameterProfile, type CycleParameterProfile } from "./cycle-parameter-profile";
 import type {
   MarketBar,
   MarketInterval,
@@ -51,7 +52,7 @@ import {
 export const DEFAULT_STRATEGY_A_ALLOCATION = 0.6;
 export const DEFAULT_STRATEGY_B_ALLOCATION = 0.4;
 export const SCREENING_POSITIONING_MODEL_VERSION = 2;
-export const SCREENING_RESULT_MODEL_VERSION = 7;
+export const SCREENING_RESULT_MODEL_VERSION = 8;
 export const DEFAULT_TACTICAL_ALLOCATION_MODE = "add-on-short-entry" as const;
 export const MULTI_STRATEGY_CORE_ALLOCATION = 0.6;
 export const MULTI_STRATEGY_BALANCED_ALLOCATION = 0.8;
@@ -466,6 +467,7 @@ export interface CombinationOptimizationResult {
 }
 
 export interface OptimizeStrategyCombinationsOptions {
+  cycleParameterProfile?: CycleParameterProfile;
   candidates?: readonly ScreeningCandidate[];
   excludedStrategyIds?: readonly StrategyId[];
   objective?: ScreeningObjective;
@@ -1745,12 +1747,14 @@ function createStreamingCombinationTimeline(
         }
         // A forced zero erases older allocation hysteresis. Replay at least
         // one later transition to preserve the requested state's signals too.
-        // Two-leg order/layer state keeps its existing complete replay.
-        if (lastIndex === -1 && legs.length >= 3) {
+        // An inactive core closes the two-leg gate and clears the tactical
+        // layer. The next close stays flat or opens a fresh gate. Intrabar
+        // orders on the requested bar still run from its predecessor state.
+        if (lastIndex === -1) {
           for (let resetIndex = index - 1; resetIndex >= 0; resetIndex -= 1) {
             if (
               (coreLeg.execution.target?.[resetIndex] ?? 0) <= 0 ||
-              volatilityRiskCaps[resetIndex] === 0
+              (legs.length >= 3 && volatilityRiskCaps[resetIndex] === 0)
             ) {
               lastIndex = resetIndex;
               coreSatelliteTarget = 0;
@@ -3237,13 +3241,15 @@ export async function optimizeStrategyCombinations(
     ...settings,
     executionContext: createBacktestExecutionContext(bars, settings),
   };
-  const candidates = options.candidates
+  const grid = options.candidates
     ? [...options.candidates]
     : buildScreeningCandidates(
         ["long", "short"],
         options.excludedStrategyIds,
         settings.interval,
       );
+  const profile = options.cycleParameterProfile;
+  const candidates = profile === undefined ? grid : grid.filter(candidate => withinCycleParameterProfile(candidate, profile));
   const requestedEntryFilters = [
     ...new Map(
       (options.entryFilters ?? []).map((filter) => [

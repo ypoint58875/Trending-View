@@ -35,6 +35,9 @@ test("VIX recovery waits for a close above SMA20 and applies at the next open", 
   assert.equal(areas[0].color, V5_OPT_AREA_COLORS[0]);
   assert.equal(areas[1].firstIndex, 2);
   assert.equal(areas[1].color, V5_OPT_AREA_COLORS[100]);
+  const targetAreas = buildV5OptChartAreas(signals, history.slice(241).map(bar => bar.time), "target");
+  assert.equal(targetAreas[1].firstIndex, 1);
+  assert.equal(targetAreas[1].color, V5_OPT_AREA_COLORS[100]);
 });
 
 test("five-session warning hold and projected 40% band use strictly prior VIX", () => {
@@ -137,8 +140,37 @@ test("reloading after interruption reproduces the causal prefix and respects his
   const start = process.memoryUsage().heapUsed;
   const full = buildV5OptContext(history, { vix, credit: [] });
   assert.equal(full.length, 10_000);
+  assert.equal(buildV5OptContext(history, { vix, credit: [] }), full);
   assert.ok(process.memoryUsage().heapUsed - start < 128 * 1024 ** 2);
   const prefix = buildV5OptContext(structuredClone(history.slice(0, 411)), { vix, credit: [] });
   assert.deepEqual(prefix, full.slice(0, prefix.length));
   assert.throws(() => buildV5OptContext(bars(10_001), { vix, credit: [] }), /limit/);
+});
+
+test("breaking below BIAS200 -6% while reference is at 40% warning never triggers a 0% -> 40% increase", () => {
+  const closesByIndex: Record<number, number> = {
+    240: 85, // atr-shock -> 0%
+    241: 101, // vix-recovery -> ref 100%, BIAS200 inside [-6%, +6%] -> pub 0% (sma200-hold)
+    242: 99,
+    243: 97.5,
+    244: 96,
+    245: 94.5,
+    246: 93, // 5 sessions after 241 (wait=5), below SMA20, BIAS200 < -6%, step < 2*ATR18 (no atr-shock)
+  };
+  const history = bars(248, i => closesByIndex[i] ?? 100);
+  const vix = history.map(({ time }, i) => ({
+    date: time,
+    value: i < 239 ? 20 : i === 239 ? 32 : i === 240 ? 24 : i === 245 ? 27 : 20,
+  }));
+  const credit = history.map(({ time }) => ({ date: time, value: 1 }));
+  const ref = buildV5OptReferenceContext(history, { vix, credit });
+  const pub = buildV5OptContext(history, { vix, credit });
+  assert.equal(ref[240].target, 0);
+  assert.equal(ref[241].target, 100);
+  assert.equal(pub[241].target, 0);
+  assert.equal(pub[241].reason, "sma200-hold");
+  assert.equal(ref[246].target, 40);
+  assert.equal(ref[246].reason, "vix-spike");
+  assert.equal(pub[246].target, 0);
+  assert.equal(pub[246].reason, "sma200-hold");
 });

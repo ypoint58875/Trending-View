@@ -140,6 +140,44 @@ export function rsi(values: number[], period = 14): NumericSeries {
   return output;
 }
 
+const RSI_SPEED_BASELINE_SESSIONS = 252;
+const RSI_SPEED_PERIOD = 10;
+
+function medianAbsoluteWindow(values: NumericSeries, end: number): number {
+  const window = values.slice(end - RSI_SPEED_BASELINE_SESSIONS, end)
+    .map((value) => Math.abs(value!))
+    .sort((left, right) => left - right);
+  const middle = window.length / 2;
+  return (window[middle - 1]! + window[middle]!) / 2;
+}
+
+/** Signed ratio of normalized RSI(10) and close moves on same-direction bars. */
+export function rsi10PriceSpeedRatio(closes: number[], window = 5): NumericSeries {
+  const output: NumericSeries = new Array(closes.length).fill(null);
+  const first = RSI_SPEED_PERIOD + window + RSI_SPEED_BASELINE_SESSIONS;
+  if (!Number.isInteger(window) || window < 1 || first >= closes.length ||
+      closes.some((close) => !Number.isFinite(close) || close <= 0)) return output;
+
+  const oscillator = rsi(closes, RSI_SPEED_PERIOD);
+  const changes = oscillator.map((value, index) => {
+    const previous = oscillator[index - window];
+    return value == null || previous == null ? null : value - previous;
+  });
+  const priceMoves = roc(closes, window);
+  const priceFloor = 0.5 * Math.sqrt(window / 5);
+  for (let index = first; index < closes.length; index += 1) {
+    const move = priceMoves[index]!;
+    const change = changes[index]!;
+    if (Math.abs(move) < priceFloor || Math.sign(move) !== Math.sign(change)) continue;
+    const typicalPrice = medianAbsoluteWindow(priceMoves, index);
+    const typicalRsi = medianAbsoluteWindow(changes, index);
+    if (typicalPrice <= 0 || typicalRsi <= 0) continue;
+    const ratio = (Math.abs(change) * typicalPrice) / (Math.abs(move) * typicalRsi);
+    if (Number.isFinite(ratio)) output[index] = Math.sign(move) * ratio;
+  }
+  return output;
+}
+
 export function macd(
   values: number[],
   fastPeriod = 12,

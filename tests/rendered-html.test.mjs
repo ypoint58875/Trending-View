@@ -7,7 +7,11 @@ test("three integrated pages share bottom navigation and native trend tabs", asy
     const response = await render(path);
     assert.equal(response.status, 200);
     const html = await response.text();
-    assert.match(html, /app-bottom-navigation worksheet-tabs/);
+    const navigation = html.match(/<nav class="app-bottom-navigation worksheet-tabs"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(navigation, "workspace navigation must render");
+    const links = [...navigation.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/g)];
+    assert.deepEqual(links.map((link) => link[1]), ["/", "/strategy-validation", "/trend-analysis"]);
+    assert.deepEqual(links.filter((link) => link[0].includes('aria-current="page"')).map((link) => link[1]), [path]);
     assert.doesNotMatch(html, /class="cycle-validation-link"|class="cycle-back-link"/);
     for (const label of ["研究台", "周期验证", "走势分析"]) assert.ok(html.includes(label));
     if (path === "/trend-analysis") {
@@ -61,11 +65,20 @@ async function render(path = "/") {
 test("served trend auxiliary snapshot includes the bounded V5-Opt inputs", async () => {
   const response = await render("/api/trend-auxiliary");
   assert.equal(response.status, 200);
-  const { vix, credit } = await response.json();
+  const { vix, credit, vvix, vix3m, move } = await response.json();
   assert.ok(vix.length > 0 && vix.length <= 10_000);
   assert.ok(credit.length > 0 && credit.length <= 10_000);
+  assert.ok(vvix.length > 0 && vvix.length <= 10_000);
+  assert.ok(vix3m.length > 0 && vix3m.length <= 10_000);
+  assert.ok(move.length > 0 && move.length <= 10_000);
   assert.ok(credit.every((row, i) => row.value > 0 && (!i || credit[i - 1].date < row.date)));
-  assert.match(response.headers.get("X-Trend-Auxiliary-Identity") ?? "", /^[a-f0-9]{64}:[a-f0-9]{64}$/);
+  assert.ok(vix.every((row, i) => row.value > 0 && (!i || vix[i - 1].date < row.date)));
+  assert.ok(vvix.every((row, i) => row.value > 0 && (!i || vvix[i - 1].date < row.date)));
+  assert.ok(vix3m.every((row, i) => row.value > 0 && (!i || vix3m[i - 1].date < row.date)));
+  assert.ok(move.every((row, i) => row.value > 0 && (!i || move[i - 1].date < row.date)));
+  const identity = response.headers.get("X-Trend-Auxiliary-Identity") ?? "";
+  assert.match(identity, /^[a-f0-9]{64}:[a-f0-9]{64}:[a-f0-9]{64}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}$/);
+  assert.ok(identity.endsWith(`:${vix.at(-1).date}:${credit.at(-1).date}:${vvix.at(-1).date}:${vix3m.at(-1).date}:${move.at(-1).date}`));
 });
 
 test("server-renders the QuantScope research workspace", async () => {
@@ -371,8 +384,10 @@ test("server-renders the strategy cycle validation route", async () => {
   const html = await response.text();
   assert.match(html, /class="cycle-form"/);
   assert.doesNotMatch(html, /正在读取回测快捷栏/);
-  const localRestore = workspace.match(/useEffect\(\(\) => \{\s*let active = true;\s*void readLatestStrategyCycleValidationTask\(\)[\s\S]*?\}, \[c\.restoreError\]\);/)?.[0];
+  const localRestore = workspace.match(/useEffect\(\(\) => \{\s*let active = true;\s*let preferences = null;[\s\S]*?\}, \[c\.restoreError\]\);/)?.[0];
   assert.ok(localRestore);
+  assert.match(localRestore, /localStorage\.getItem\(CYCLE_VALIDATION_PREFERENCES_KEY\)/);
+  assert.match(localRestore, /readLatestStrategyCycleValidationTask\(\)/);
   assert.doesNotMatch(localRestore, /fetch\(|Promise\.all|setRecords/);
   assert.match(localRestore, /setLoading\(false\)/);
   assert.match(workspace, /localInstruments = \[storedTask\?\.instrument, \.\.\.validatedCycles\.records/);
@@ -429,7 +444,7 @@ test("server-renders the strategy cycle validation route", async () => {
     workspace,
     /calculateReports\([\s\S]*?storedTask\.snapshots[\s\S]*?storedTask\.evaluationSessions/,
   );
-  assert.match(workspace, /setAvailableBarCount\(series\.bars\.length\)/);
+  assert.match(workspace, /setAvailableBars\(series\.bars\)/);
   assert.match(
     workspace,
     /cycleScreeningPeriodStart[\s\S]{0,500}<CommittedNumberInput[\s\S]{0,500}setScreeningWindow/,
@@ -444,7 +459,7 @@ test("server-renders the strategy cycle validation route", async () => {
   assert.match(workspace, /storedTask\.maxCombinationStrategies \?\? CYCLE_MAX_COMBINATION_STRATEGIES\) !== maxCombinationStrategies/);
   assert.match(
     workspace,
-    /evaluationSessions[\s\S]{0,300}<CommittedNumberInput[\s\S]{0,300}onCommit=\{setEvaluationSessions\}/,
+    /c\.evaluationSessions[\s\S]{0,300}<CommittedNumberInput value=\{evaluationSessions\}[\s\S]{0,350}setEvaluationHistory\(\{ sessions: value, endTime: latestCompletedTime \}\)/,
   );
   assert.match(committedNumberInput, /event\.currentTarget\.select\(\)/);
   assert.match(committedNumberInput, /onChange=\{\(event\) => setDraft\(event\.target\.value\)\}/);
@@ -482,7 +497,8 @@ test("keeps daily refresh, evidence, and legacy shortcut provenance explicit in 
     "utf8",
   );
   assert.doesNotMatch(workspace, /copy\.validatedCycle\.(?:proxy|close)/);
-  assert.match(workspace, /activeValidated \? validatedCycleFocusRange\(activeValidated\)/);
+  assert.match(workspace, /validatedCycleFocusRange\(activeValidated, series\.bars\)/);
+  assert.match(workspace, /<PriceChart\s+bars=\{series\.bars\}/);
   assert.match(workspace, /setValidatedChartOpenRevision\(\(current\) => current \+ 1\)/);
   assert.match(workspace, /validated:\$\{activeValidated\.key\}:\$\{validatedChartOpenRevision\}/);
   assert.match(workspace, /appliedChartRange\.kind === "screening" \|\| appliedChartRange\.kind === "saved-recent"/);

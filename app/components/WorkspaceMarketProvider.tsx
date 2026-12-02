@@ -14,10 +14,67 @@ import {
   resolveMarketAutoRefreshPolicy,
 } from "@/lib/market/session";
 import type { TrendAuxiliary } from "@/lib/analysis/trend-panels";
+import { buildV5OptChartAreas } from "@/lib/analysis/context-chart";
+import { completedContextSeries } from "@/lib/analysis/market-context";
 import { buildV5OptContext } from "@/lib/analysis/v5-opt-context";
+import { setLiveSkewAndIgCreditObservations } from "@/lib/analysis/vol-derivatives-risk";
 import type { MarketBar } from "@/lib/market/types";
 
 const AUTO_REFRESH_CHECK_INTERVAL_MS = 60 * 1_000;
+const AUXILIARY_REFRESH_INTERVAL_MS = 15 * 60_000;
+const AUXILIARY_RISK_CACHE_KEY = "quantscope.trend-auxiliary-risk.v1";
+
+function readCachedAuxiliaryRisk(): TrendAuxiliary | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(AUXILIARY_RISK_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<TrendAuxiliary>;
+    if (
+      parsed?.metadata?.model !== "trend-auxiliary-snapshot-v1" ||
+      !Array.isArray(parsed.vix) ||
+      !Array.isArray(parsed.credit)
+    ) {
+      return null;
+    }
+    return {
+      metadata: parsed.metadata,
+      breadth: [],
+      vi: [],
+      rates: [],
+      vix: parsed.vix,
+      credit: parsed.credit,
+      ...(Array.isArray(parsed.vvix) ? { vvix: parsed.vvix } : {}),
+      ...(Array.isArray(parsed.vix3m) ? { vix3m: parsed.vix3m } : {}),
+      ...(Array.isArray(parsed.skew) ? { skew: parsed.skew } : {}),
+      ...(Array.isArray(parsed.igCredit) ? { igCredit: parsed.igCredit } : {}),
+      ...(Array.isArray(parsed.move) ? { move: parsed.move } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedAuxiliaryRisk(value: TrendAuxiliary): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      AUXILIARY_RISK_CACHE_KEY,
+      JSON.stringify({
+        metadata: value.metadata,
+        vix: value.vix,
+        credit: value.credit,
+        ...(Array.isArray(value.vvix) ? { vvix: value.vvix } : {}),
+        ...(Array.isArray(value.vix3m) ? { vix3m: value.vix3m } : {}),
+        ...(Array.isArray(value.skew) ? { skew: value.skew } : {}),
+        ...(Array.isArray(value.igCredit) ? { igCredit: value.igCredit } : {}),
+        ...(Array.isArray(value.move) ? { move: value.move } : {}),
+      }),
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 const Context = createContext<{
   series: MarketSeries | null; nikkei: MarketSeries | null;
@@ -49,26 +106,55 @@ export function WorkspaceMarketProvider({ children }: { children: ReactNode }) {
     nikkeiRef.current = nikkei;
   }, [nikkei]);
 
-  const reloadAuxiliary = useCallback(() => {
-    setAuxiliaryLoading(true);
-    setAuxiliaryRevision(value => value + 1);
-  }, []);
+  const reloadAuxiliary = useCallback(() => setAuxiliaryRevision(value => value + 1), []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void fetch("/api/trend-auxiliary", { signal: controller.signal, cache: "no-cache" })
+    let controller: AbortController | null = null;
+    let attemptedAt = 0;
+    const cachedRisk = readCachedAuxiliaryRisk();
+    if (cachedRisk) {
+      setLiveSkewAndIgCreditObservations(cachedRisk.skew, cachedRisk.igCredit, cachedRisk.vvix);
+      setAuxiliary(current => current ?? cachedRisk);
+    }
+    const refresh = (force = false) => {
+      if (controller || (!force && Date.now() - attemptedAt < AUXILIARY_REFRESH_INTERVAL_MS)) return;
+      const request = new AbortController();
+      controller = request;
+      attemptedAt = Date.now();
+      setAuxiliaryLoading(true);
+      void fetch(force ? "/api/trend-auxiliary?refresh=1" : "/api/trend-auxiliary", {
+        signal: request.signal, cache: "no-store",
+      })
       .then(async response => {
         if (!response.ok) throw new Error("Trend auxiliary data unavailable");
         const value = await response.json() as TrendAuxiliary;
         if (value.metadata?.model !== "trend-auxiliary-snapshot-v1" || !Array.isArray(value.credit))
           throw new Error("Invalid trend auxiliary data");
-        if (!controller.signal.aborted) setAuxiliary(value);
-      }).catch(() => {
-        if (!controller.signal.aborted) setAuxiliary(null);
+        if (!request.signal.aborted) {
+          setLiveSkewAndIgCreditObservations(value.skew, value.igCredit, value.vvix);
+          writeCachedAuxiliaryRisk(value);
+          setAuxiliary(value);
+        }
+      }).catch((error: unknown) => {
+        if (!request.signal.aborted) console.warn("Trend auxiliary refresh failed", error);
       }).finally(() => {
-        if (!controller.signal.aborted) setAuxiliaryLoading(false);
+        controller = null;
+        if (!request.signal.aborted) setAuxiliaryLoading(false);
       });
-    return () => controller.abort();
+    };
+    const refreshVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh(auxiliaryRevision > 0);
+    const timer = window.setInterval(refreshVisible, AUTO_REFRESH_CHECK_INTERVAL_MS);
+    window.addEventListener("focus", refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
+    return () => {
+      controller?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshVisible);
+      document.removeEventListener("visibilitychange", refreshVisible);
+    };
   }, [auxiliaryRevision]);
 
   const publish = useCallback((incoming: MarketSeries) => {
@@ -170,6 +256,24 @@ export function useV5OptContext(bars: readonly MarketBar[] | undefined) {
     try { return { observations: buildV5OptContext(bars, auxiliary), error: false }; }
     catch { return { observations: [], error: true }; }
   }, [bars, auxiliary]);
+}
+export function useNikkeiCloseTargetChart(
+  visibleBars: readonly MarketBar[],
+  fallbackBars: readonly MarketBar[] | undefined,
+  { useSharedHistory = true }: { useSharedHistory?: boolean } = {},
+) {
+  const { nikkei } = useWorkspaceMarket();
+  const sharedSeries = useSharedHistory && fallbackBars ? nikkei : null;
+  const history = useMemo(
+    () => sharedSeries ? completedContextSeries(sharedSeries).bars : fallbackBars,
+    [sharedSeries, fallbackBars],
+  );
+  const { observations } = useV5OptContext(history);
+  const areas = useMemo(
+    () => buildV5OptChartAreas(observations, visibleBars.map(bar => bar.time), "target"),
+    [observations, visibleBars],
+  );
+  return { observations, areas };
 }
 export function PublishWorkspaceSeries({ series }: { series: MarketSeries | null }) {
   const { publish } = useWorkspaceMarket();

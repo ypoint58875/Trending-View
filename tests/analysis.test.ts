@@ -2454,13 +2454,13 @@ test("builds aligned long-only signals for every strategy", () => {
     }),
   );
 
-  assert.equal(STRATEGIES.length, 55);
+  assert.equal(STRATEGIES.length, 54);
   assert.equal(TRADINGVIEW_BUILT_IN_STRATEGY_IDS.length, 20);
   assert.deepEqual(
     STRATEGIES.filter((strategy) => strategy.id.startsWith("tv-")).map(
       (strategy) => strategy.id,
     ),
-    [...TRADINGVIEW_BUILT_IN_STRATEGY_IDS],
+    TRADINGVIEW_BUILT_IN_STRATEGY_IDS.filter((id) => id !== "tv-outside-bar"),
   );
   STRATEGIES.forEach((strategy) => {
     const target = strategy.buildTarget(
@@ -2525,7 +2525,6 @@ test("classifies every registered strategy into one explicit holding horizon", (
     "tv-consecutive-up-down",
     "tv-greedy",
     "tv-inside-bar",
-    "tv-outside-bar",
     "tv-pivot-extension",
     "tv-pivot-reversal",
     "tv-rsi",
@@ -2560,6 +2559,27 @@ test("classifies every registered strategy into one explicit holding horizon", (
       strategy.id,
     );
   }
+});
+
+test("keeps archived OutSide Bar plans executable outside the active screening grid", () => {
+  const strategy = getStrategy("tv-outside-bar");
+  const plan = parseStrategyAllocationPlan({
+    strategyA: { strategyId: strategy.id, parameters: strategy.defaultParameters },
+    strategyB: null,
+    strategyAAllocation: 1,
+    strategyBAllocation: 0,
+  });
+  assert.equal(plan?.strategyA?.strategyId, strategy.id);
+  assert.ok(!buildScreeningCandidates().some((candidate) => candidate.strategyId === strategy.id));
+
+  const result = runBacktest(makeBars([100, 97, 104, 99, 101]), strategy.id, strategy.defaultParameters, {
+    initialCash: 10_000,
+    commissionRate: 0,
+    slippageRate: 0,
+    interval: "1d",
+  });
+  assert.equal(result.strategyId, strategy.id);
+  assert.ok(Number.isFinite(result.totalReturn));
 });
 
 test("builds gated zero, A, and A plus B allocation targets", () => {
@@ -4507,7 +4527,7 @@ test("excludes volume-dependent strategies from screening when requested", () =>
     ["long", "short"],
     VOLUME_REQUIRED_STRATEGY_IDS,
   );
-  assert.equal(candidates.length, 34_886);
+  assert.equal(candidates.length, 34_825);
   assert.ok(
     candidates.every(
       (candidate) => !VOLUME_REQUIRED_STRATEGY_IDS.includes(
@@ -5543,10 +5563,10 @@ test("keeps the allocation-free screening comparator exactly rank-equivalent", (
 test("builds every unique parameter set without per-strategy sampling", () => {
   assert.equal(DEFAULT_SCREENING_YIELD_EVERY, 128);
   assert.equal(SCREENING_ENTRY_FILTER_FINALISTS_PER_STRATEGY, 60);
-  assert.equal(buildScreeningCandidates().length, 40_148);
+  assert.equal(buildScreeningCandidates().length, 40_087);
 
   const screeningCandidates = buildScreeningCandidates();
-  assert.equal(screeningCandidates.length, 40_148);
+  assert.equal(screeningCandidates.length, 40_087);
   const candidatesByStrategy = new Map<
     string,
     Array<Record<string, number>>

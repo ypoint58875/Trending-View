@@ -1,5 +1,219 @@
 # Codex State
 
+## 2026-12-02 Cycle Validation v19 decoupled 1-day ordinary-cut execution buffer
+
+- Audited the proposed RSI10/price-speed `price-led-down` ordinary-cut deferral rule on the canonical 10-session Cycle Validation account (2,024 sessions `2018-08-10 .. 2026-12-02`, 1,305 saved selections, exact `+511.47%` v18 baseline) and rejected it after native state-machine integration dropped return to `+428.60%` (MaxDD `11.34%`), tightening `band` to `1.20` fell below baseline (`+499.81%`), only 6 episodes occurred, and unconditional 1-day ordinary-cut deferral outperformed it as a placebo.
+- Validated and promoted the parameter-free **decoupled 1-day ordinary-cut execution buffer** as `nikkei-cycle-defer-cut-v19` (`CYCLE_POSITION_OVERLAY_MODEL`, archiving v18 as `SKEW_IG_POSITION_OVERLAY_MODEL`): without mutating the inner v18 state machine, fresh ordinary (non-risk) reductions are held at the prior executed allocation for strictly 1 trading day, while `early-stop` and macro `skew-ig-exit` continue to execute immediately on the same day.
+- Verified exact production parity on the canonical 10-day account (`+511.47% -> +563.21%`, MaxDD `8.61% -> 7.78%`, Calmar `2.937 -> 3.414`, Sharpe `1.772 -> 1.802`, fills `152 -> 141`), consistent gains across `2018-2021` (`+87.97% -> +99.04%`), `2022-2026` (`+225.31% -> +233.21%`), trailing `500/250/128` sessions, 6 of 9 calendar years, 55 episodes (`54.5%` win rate, positive mean and median), 4x stressed costs (`+393.58% -> +443.42%`), and full-model leave-one-out ablation with zero reverse rules. See `research/rsi-price-speed/output/decoupled-1d-buffer-audit.json`.
+
+## 2026-12-02 Institutional flow candidates for Cycle Validation
+
+- Tested CFTC leveraged-money Japanese yen futures positioning and MoF
+  nonresident Japanese equity and investment-fund flow on the same
+  completed 10-session account, with 1,305 saved selections across 2,024
+  sessions and exact +511.47% v18 baseline parity. Both sources are weekly.
+- Yen-short crowding combined with yen appreciation, used only to block
+  increases, reached +520.18% with unchanged 8.61% maximum close-equity
+  drawdown. A longer publication-lag sensitivity reached +513.41%.
+  Only three exposure episodes changed, and the last 500/250/128 sessions
+  were unchanged. Standalone spot, standalone positioning, and the MoF
+  selling filters underperformed over the full interval.
+- The study keeps the saved selections and v18 state fixed. No strategy
+  rule was adopted. See
+  `research/nikkei-institutional-flows/output/cycle-flow-audit.json`.
+
+## 2026-12-02 RSI10 ratio marginal value in Cycle Validation
+
+- Read the completed 10-session task from its local portable mirror and
+  replayed 1,305 saved layered selections across 2,024 sessions. The
+  baseline matched the saved +511.47% return and 152 fills exactly.
+- At the default five-session setting, RSI-led rise entry delays cut full
+  return to +454.90%. Deferring ordinary reductions during price-led
+  declines raised it to +537.64% on six episodes. A one-session deferral
+  reached +548.75%, while requiring a 25% speed advantage in the multi-session
+  variant reduced return to +499.81%. Hard stop and macro exits were kept
+  in every candidate. Full results, early/late periods, trailing 500/250/128
+  sessions, cost stress, and attribution are in
+  `research/rsi-price-speed/output/cycle-value.json`.
+- The candidates alter executed targets after the existing v18 decisions.
+  The screening selections and inner v18 state are fixed. This exploratory
+  comparison provides no production strategy change or adoption decision.
+
+## 2026-12-02 Research RSI10 / price speed indicator
+
+- Added an optional momentum pane to the Research workspace. Its signed
+  ratio uses the previous 252 sessions to normalize RSI10 and price moves,
+  with a configurable comparison window that defaults to five sessions.
+  The chart shows ±1 reference lines and hides an unconfirmed final close.
+  No strategy settings use this indicator.
+- Extended the same-direction event study to RSI10. In the 2022-2026 Nikkei
+  holdout, price-led advances averaged +0.43% over 10 sessions versus -0.27%
+  for RSI-led advances. Price-led declines rebounded +2.66% over 20 sessions
+  versus +1.09% for RSI-led declines. The chart formula matched the research
+  values for all 6,591 historical bars.
+
+## 2026-12-02 RSI versus price speed research
+
+- Added a direct same-direction comparison. A ratio above 1 means RSI moves
+  faster in its own historical units, and a ratio below 1 means price moves
+  faster. Both rising and both falling cases use the same definition.
+  In the 2022-2026 holdout, price-led advances gained +0.41% on average over
+  10 sessions versus -0.20% for RSI-led advances. Price-led declines
+  rebounded +2.80% over 20 sessions versus +0.98% for RSI-led declines.
+  Earlier periods do not consistently reproduce these differences.
+  The new output tables are `same-direction-leaders.csv` and
+  `same-direction-spreads.csv`.
+
+- Ran an independent Nikkei 225 daily event study in `research/rsi-price-speed/`
+  from 2007-07-20 through 2026-12-02. The script uses the shared Wilder RSI
+  formula, next-open entry, and fixed development terciles. Recent OHLC
+  prices come from the official Nikkei snapshot. Application strategy settings
+  were untouched.
+- In the 2022-2026 holdout, the normalized low and high ratio groups averaged
+  +0.61% and -0.51% over 10 sessions, and +1.47% and -0.37% over 20 sessions.
+  Price-matched adjusted high-minus-low differences were -2.14 percentage
+  points at 10 sessions and -2.28 at 20 sessions. The 2016-2021 validation
+  period had negligible matched spreads, and raw ratios lacked a stable edge.
+- Verified official open and close fixtures, Wilder RSI parity against the
+  application on all 6,591 input sessions, causal feature-prefix invariance,
+  and next-open forward-return boundaries. Run
+  `python research/rsi-price-speed/study.py` to reproduce the CSVs and chart.
+
+## 2026-12-02 Cycle Validation official Nikkei OHLC verification
+
+- Start and Continue verify the latest 32 completed sessions and any longer
+  interval since the earliest selected account anchor against the existing
+  official Nikkei OHLC CSV. Missing confirmation retains the previous report.
+  Official corrections preserve primary volume and invalidate selections from
+  the first changed session. Research continuation requires the screened prices
+  to agree before committing a completed close.
+- Verified the latest 32 sessions through 2026-12-02 against the live official
+  CSV. A replay of the saved 10-day task (2,024 sessions, 1,305 decisions) returned
+  +511.47% for v18 and +447.76% for v17 on the same inputs, versus +171.78% for
+  the benchmark. Closing-equity maximum drawdown was 8.58% and 14.19%,
+  respectively. The v18 account stayed flat on 2026-11-25 through 2026-11-27.
+- Application and test type checking, 39 focused tests, the production build,
+  and six rendered checks passed. The separate full unit run had 563 passes,
+  three skips, and two existing v17-default assertion failures.
+  `npm test` remains blocked by existing exploratory research type errors.
+
+## 2026-12-02 Workspace page navigation
+
+- The three footer tabs use browser document navigation. Leaving a loaded
+  Cycle Validation report no longer depends on a Vinext client transition.
+  Market data and completed validation reports reload from their existing
+  persistent stores when the destination page starts.
+
+## 2026-12-02 V5-Opt MOVE bond-volatility hold gate (`move-vol-hold`)
+
+- Integrated strictly causal Treasury bond-volatility increase-hold gate (`prior MOVE / SMA60 >= 1.20`, `move-vol-hold`) into production `V5-Opt` (`lib/analysis/vol-derivatives-risk.ts`, `lib/analysis/v5-opt-context.ts`, `lib/market/trend-risk-inputs.ts`, `app/api/trend-auxiliary/route.ts`, `WorkspaceMarketProvider.tsx`, `TrendAnalysisWorkspace.tsx`, `ValidatedCycleShortcuts.tsx`, `app/i18n/zh-CN.ts`), parallel to `sma200-hold` and `vol-derivatives-hold` (never blocks reductions; permissive fallback when missing/stale > 7 days).
+- Synced verified Yahoo Finance `^MOVE` historical snapshot (5,947 rows `2002-11-12 .. 2026-12-01`) via `scripts/sync-vol-derivatives-snapshot.py` into `data/processed/v5-opt-vol-derivatives.json` with raw backup in `data/raw/vol-derivatives/` and SHA-256 entry in `data/source_registry.jsonl`, plus live Yahoo `^MOVE` refresh and D1 `trend_risk_cache` persistence.
+- Verified across full history (`2007-07-20 .. 2026-12-02`: `+951.05% -> +988.23%`, 20 bp stress `+780.39% -> +817.58%`, MaxDD `-21.20% -> -20.56%`, Sharpe `0.890 -> 0.925`, Calmar `0.629 -> 0.659`, trades `160 -> 154`), broad `1.18..1.22` threshold plateau, P2/P3 subperiods, and full-model leave-one-out ablation. Cycle Validation v18 remains unchanged after all 26 institutional candidates underperformed production v18.
+
+## 2026-12-02 V5-Opt Plan B vol-derivatives hold gate, Cycle v18 SKEW/VVIX + IG credit pause, and multi-source risk failover
+
+- Added verified Cboe official `VVIX` and `VIX3M` production snapshot (`data/processed/v5-opt-vol-derivatives.json`) and upgraded `lib/market/trend-risk-inputs.ts` + `scripts/market-relay.mjs` with ordered failover across all 4 risk feeds (`vix`/`vvix`/`vix3m`: Cboe CSV via relay -> Yahoo Finance `query1`/`query2` -> D1 cache -> local snapshot; `credit`: Yahoo `HYG/IEF` -> overlap-scaled `JNK/IEF` -> D1 cache -> local snapshot).
+- Integrated Plan B (`prior VVIX / SMA60 >= 1.20 AND prior VIX / prior VIX3M >= 1.00`) into `lib/analysis/v5-opt-context.ts` via shared `lib/analysis/vol-derivatives-risk.ts` as a non-destructive increase/recovery hold gate (`vol-derivatives-hold`, parallel to `sma200-hold`, permissive fallback when missing/stale), and removed the redundant `trendRecovery` (`trend100`/`rank180`) branch after leave-one-out ablation (`+6.7%` total return, zero drawdown change).
+- Added the mandatory leave-one-out ablation and combination backtest rule (including multi-strategy / multi-window Cycle Validation verification) to `AGENTS.md`.
+- Upgraded Cycle Validation default overlay to `nikkei-cycle-skew-ig-v18` (`lib/analysis/sma-position-overlay.ts`), temporarily parking executed allocation at `0%` when `((prior SKEW >= 145) OR (prior VVIX / SMA60 >= 1.20)) AND prior LQD/IEF < SMA63` and auto-resuming when cleared without mutating inner v17 state, and pruned counterproductive `atr-shock` from v18 while keeping `early-stop` and `recovery` intact after full-model 14-rule leave-one-out ablation; verified on real IndexedDB multi-strategy 10-day account (`+447.76% -> +533.63%`, MaxDD `-14.19% -> -8.58%`, Calmar `1.662 -> 3.013`, 500d/250d/128d all higher). Added `skew` (`^SKEW` -> Cboe CSV) and `igCredit` (`LQD/IEF` -> `VCIT/IEF`) multi-source failover. Updated `AGENTS.md` to explicitly require full-model leave-one-out ablation and pruning/combination backtesting across all active indicators/rules (not only newly added ones).
+
+## 2026-11-27 Shared Research chart history for validated shortcuts
+
+- Opening a validated shortcut keeps the current Research market series for
+  candles, volume, indicators, and V5-Opt. Its viewport follows the latest
+  market session. Saved trade markers and diagnostics remain report-driven.
+
+## 2026-11-25 Cycle validation settings and evaluation history
+
+- The cycle validation page remembers the exact screening start, end, and
+  step in one bounded localStorage record per browser origin. Existing tasks
+  can seed missing preferences and running tasks retain their resume settings.
+- Evaluation history grows by completed Nikkei sessions after its saved end
+  date. Reloading computes the same count from the saved baseline, and a
+  manual edit or a completed run establishes a new baseline. The existing
+  checkpoint continues to own screening progress and resume behavior.
+- The 55 focused cycle tests, all six rendered checks, and the production
+  build passed. Application type checking passed when excluding the existing
+  `research/nikkei-100-indicators/rolling_10d_nt_comparison.ts` error, which
+  stops the standard `npm test` command before the test phase.
+- The standalone TypeScript suite recorded 552 passes, four failures, and
+  three skips. The three launcher checks and one coordinator check that
+  failed in the concurrent run all passed when rerun separately.
+
+## 2026-11-23 V5-Opt 0%->40% breakdown guard, portable cycle state, and instant context rendering
+
+- `buildV5OptContext` in `lib/analysis/v5-opt-context.ts` now prevents the `40%`
+  warning tier (`vix-spike` / `realized-volatility` / `elevated`) from increasing
+  a `0%` published allocation cap (`0% -> 40%`), eliminating passive Red-to-Yellow
+  increases when `BIAS200` breaks below `-6%` (including `2010-06-29`,
+  `2018-12-20`, `2019-06-03`, and `2026-11-20`) while preserving all 35 oversold
+  `-> 100%` recoveries below `-6%` (`818.2%` 5 bp net return, `26.18%` MaxDD,
+  `0.47` Calmar, `665.4%` at 20 bp).
+- `loadTrendRiskInputs` in `lib/market/trend-risk-inputs.ts` hydrates synchronously
+  from the verified `2026-11-20` seed and local D1 `trend_risk_cache` and returns
+  immediately on startup (`force === false`) while running Cboe VIX and Yahoo
+  `HYG`/`IEF` refreshes asynchronously in the background. `WorkspaceMarketProvider`
+  also caches compact `{ metadata, vix, credit }` risk inputs in `localStorage`
+  (`quantscope.trend-auxiliary-risk.v1`) so `V5-Opt` Red/Yellow/Green bands render
+  immediately on startup.
+- Added `/api/portable-cycle-state` (`lib/market/portable-cycle-state.ts`) and
+  bidirectional browser sync in `validated-cycle-strategy-store.ts`,
+  `strategy-cycle-validation-store.ts`, and `ValidatedCycleShortcuts.tsx` so
+  copying the project folder (including `.wrangler/state`, without `node_modules`)
+  to another machine automatically restores recent validated cycle profiles,
+  tasks, and confirmed Nikkei bars into the new browser's IndexedDB.
+- Optimized `PriceChart.tsx`, `TrendAnalysisChart.tsx`, `market-context.ts`, and
+  `v5-opt-context.ts` to memoize static indicator/candlestick/quantile series
+  separately from zoom/pan and context-band updates, preserve confirmed series
+  references in `completedContextSeries`, cache `buildV5OptContext` by input
+  signature, and avoid per-bar `Date.UTC` allocations in `buildContextQuantiles`.
+- Implemented rule-locked decision date screening-skip acceleration
+  (`SmaPositionOverlay.cycleDecisionRuleLockAt`, `resolveRuleLockedCycleSnapshots`,
+  and `advanceRuleLockedValidatedCycle`) across Cycle Validation (`周期验证`) and
+  Daily Continuation (`日常继续验证`), skipping ~20% of full cycle screening days
+  (`wma-gate`, `stop-wait`, `early-stop`, `atr-shock`) and resolving rule-locked
+  continuation days instantaneously while preserving 100% identical allocations,
+  rebalances, checkpoints, and returns.
+
+## 2026-11-22 Trend chart and risk-input refresh
+
+- Trend Analysis shows one V5-Opt line for the completed-close target on
+  the signal date. Research, Cycle Validation, and Trend Analysis shade the
+  shared Nikkei completed-close target by candle date. The target takes effect at the
+  next session's open.
+- The six daily BIAS and SMA slope tabs display both raw and smoothed
+  curves. Their percentiles continue to use the smoothed series.
+- Workspace refresh loads VIX and HYG/IEF through the auxiliary route.
+  Apply the local D1 migrations to persist supplements across restarts.
+
+## 2026-11-22 Cycle validation continuation performance
+
+- Two-leg screening reuses a prior core-inactive close to bound replay. The
+  full-grid benchmark produced identical serialized results in 90.79 s,
+  down from 432.60 s.
+- New Nikkei daily ten-session, six-strategy total-return cycle decisions
+  after 2026-11-19 use a versioned profile with four trimmed parameter tails.
+  The calibration covered every stored winning parameter tuple. Exact
+  settings and holdout results are in `docs/TECH_RESEARCH.md`.
+- The continuation store accepts compatible legacy full-grid accounts
+  through the calibration cutoff. New screening jobs and checkpoints
+  identify their parameter profile. Local screening protocol 9 transports it.
+- `npm test` passed 549 unit tests and six rendered checks, with three
+  optional local-fixture tests skipped.
+
+## 2026-11-21 OutSide Bar retirement and local startup
+
+- Removed OutSide Bar from the active strategy registry. New screens have 54
+  eligible daily strategies and 40,087 parameter sets before volume exclusions.
+  Its definition and locale remain available for archived plans.
+- Screening result model 8 separates fresh jobs, checkpoints and result caches
+  from the prior catalog. Published cycle accounts keep their recorded decisions.
+- The launcher tests the IPv4 loopback bind on ports 3000 and 3001 and allows
+  unrelated IPv6-only loopback listeners to share those ports.
+- `npm test` passed with 547 unit tests and six rendered checks. Three optional
+  local-fixture tests were skipped. Both local health endpoints returned HTTP 200
+  while the unrelated IPv6 listener remained active.
+
 ## 2026-11-19: Preserve equivalent official and Yahoo Nikkei history
 
 Local screening snapshots for 2026-10-30 contained official-style OHLC to

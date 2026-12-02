@@ -1,5 +1,20 @@
 # Debugging
 
+## Cycle validation preferences and evaluation history
+
+Open `/strategy-validation` on the same browser profile and application origin.
+Numeric edits commit on Enter or blur. The saved preference is one bounded
+localStorage record under `quantscope.cycle-validation-preferences.v1`. If it is
+missing or unreadable, the existing task checkpoint can restore the last run.
+When storage is blocked, current settings work for the open page.
+
+History grows when completed Nikkei daily bars arrive beyond the saved end date.
+Run Continue Validation to refresh market data and extend the saved report.
+If the anchor is missing from the loaded history, the field uses the saved base
+count within the available data. Manually changing the count starts a new
+baseline at the latest completed close. Interrupted screening still resumes
+from its existing task checkpoint.
+
 ## V5-Opt chart recovery
 
 Open `/trend-analysis`. If the V5-Opt band and step chart are empty, check
@@ -753,8 +768,11 @@ internet access.
 
 The runtime-port registry contains every persistent local listener:
 
-- port 3000: the vinext QuantScope application;
-- port 3001: the loopback market relay.
+- `127.0.0.1:3000` for the Vinext QuantScope application
+- `127.0.0.1:3001` for the loopback market relay
+
+A listener bound only to IPv6 loopback (`::1`) can use the same port. The
+launcher checks whether the corresponding IPv4 loopback address can be bound.
 
 On startup, the launcher reuses a healthy service. If a service is unhealthy,
 it resolves the listener PID and stops it only when the `node.exe` command line
@@ -1301,4 +1319,4 @@ Each published report keeps the latest close checkpoint and up to two preceding 
 
 Explicit validation refresh accepts revised primary quotes for the newest two completed sessions. Re-screen from the first changed session according to the normal decision calendar. Earlier validated history still uses strict alignment. When the recent request cannot overlap the cached or validation anchor, fetch history and verify the bridge before processing every missing completed session.
 
-A known correction to either of the last two saved sessions can still be repaired after an interruption that spans more sessions. The market refresh itself only replaces the latest two completed primary sessions.
+A known correction to either of the last two saved sessions can still be repaired after an interruption that spans more sessions. Cycle Validation also checks the latest 32 sessions and any longer interval since the account anchor against the official Nikkei CSV. A verified price correction anywhere in this interval restarts screening at the first affected date. Missing official confirmation leaves the existing report available.

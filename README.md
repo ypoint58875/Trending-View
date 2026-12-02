@@ -19,7 +19,8 @@ open. The research and cycle shortcut cards display the monitor title, close tar
 latest completed date. The weekly trend calculation remains an input to V5-Opt. The bands do
 not change backtest trades, screening scores, or cycle reports.
 At a completed close inside the inclusive BIAS200 ±6% band, V5-Opt
-holds its previous exposure ceiling while still applying reductions.
+holds its previous exposure ceiling while still applying reductions, and the
+40% warning tier never increases exposure from 0%.
 
 Trend Analysis defaults to daily candles over the latest 128 sessions and
 offers a daily close line.
@@ -312,11 +313,11 @@ enabled.
   parameter shape and requires 120 in-range daily observations, two completed
   base trades, and a nearby variant before showing stable/sensitive. It never
   selects or applies a replacement parameter.
-- One-click exhaustive strategy screening across all 55 strategies. It
+- One-click exhaustive strategy screening across all 54 active strategies. It
   traverses all 45,196 finite registered parameter combinations; there is no
   per-strategy sampling control or hidden cap. One shared objective drives the
   complete single-and-combination workflow. After every standalone family is
-  ranked, the all completed family winners (55 of the current 55) enter
+  ranked, all completed family winners enter
   pair and higher-order combination discovery. This evidence-bounded gate is
   shared by every screening mode; standalone and EMA refinement remain
   exhaustive.
@@ -412,7 +413,7 @@ enabled.
   duplicate IDs remain readable in historical plans but are not screened again.
   Equivalent historical entries cannot be combined with themselves. It keeps up to
   4,096 pair finalists before replaying all allocation/mode alternatives. The
-  current 55-strategy catalog contributes 55 families and at most 1,485
+  current 54-strategy catalog contributes 54 families and at most 1,431
   unordered pairs before declared equivalence exclusions, so no eligible pair
   is discarded by the safety bound. Both columns render every retained best
   row. The second result column keeps only the best
@@ -483,7 +484,8 @@ Closing that window stops the local server. Saved backtests remain under
 
 The Windows launcher reconciles every persistent runtime listener on each
 start: the application on `127.0.0.1:3000` and the loopback-only,
-source-allowlisted relay on `127.0.0.1:3001`. A healthy QuantScope listener is
+source-allowlisted relay on `127.0.0.1:3001`. An IPv6-only listener on `::1`
+can share either port with QuantScope. A healthy QuantScope listener is
 reused. An unhealthy listener is stopped only when its Node command, fixed
 arguments, and absolute project path identify this exact checkout. An active
 unrelated listener is left untouched and reported with its PID. The same exact

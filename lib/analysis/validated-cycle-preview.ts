@@ -8,6 +8,8 @@ import {
 } from "./strategy-cycle-validation";
 import {
   CYCLE_POSITION_OVERLAY_MODEL,
+  NO_REBOUND_POSITION_OVERLAY_MODEL,
+  SKEW_IG_POSITION_OVERLAY_MODEL,
   hasCycleDayDiagnostics,
   normalizeSmaPositionOverlay,
   type SmaPositionOverlayOptions,
@@ -26,7 +28,8 @@ function selectPreviewSnapshots(
   profile: ValidatedCycleStrategy,
   overlay?: SmaPositionOverlayOptions,
 ): StrategyCycleSelectionSnapshot[] {
-  if (normalizeSmaPositionOverlay(overlay)?.model !== CYCLE_POSITION_OVERLAY_MODEL) {
+  const model = normalizeSmaPositionOverlay(overlay)?.model;
+  if (model !== CYCLE_POSITION_OVERLAY_MODEL && model !== SKEW_IG_POSITION_OVERLAY_MODEL && model !== NO_REBOUND_POSITION_OVERLAY_MODEL) {
     return profile.snapshots;
   }
   const start = profile.series.bars.findIndex((bar) => bar.time === profile.startTime);

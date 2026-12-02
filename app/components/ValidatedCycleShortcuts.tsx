@@ -4,7 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { completedContextSeries } from "@/lib/analysis/market-context";
 import type { MarketSeries } from "@/lib/market/types";
 import { resolveCanonicalMarketProfile } from "@/lib/market/canonical";
-import { readValidatedCycles, subscribeValidatedCycles, promoteValidatedCycleRules } from "@/lib/analysis/validated-cycle-strategy-store";
+import {
+  readValidatedCycles,
+  subscribeValidatedCycles,
+  promoteValidatedCycleRules,
+  syncPortableValidatedCycles,
+} from "@/lib/analysis/validated-cycle-strategy-store";
 import { requestValidatedCyclePreview } from "@/lib/analysis/validated-cycle-preview-client";
 import { validatedCycleRulesMatch } from "@/lib/analysis/validated-cycle-preview";
 import { CYCLE_POSITION_OVERLAY_OPTIONS } from "@/lib/analysis/sma-position-overlay";
@@ -13,6 +18,7 @@ import { zhCN } from "../i18n/zh-CN";
 import { useV5OptContext, useWorkspaceMarket } from "./WorkspaceMarketProvider";
 
 export function useValidatedCycles() {
+  const { publish } = useWorkspaceMarket();
   const [records, setRecords] = useState<ValidatedCycleStrategy[]>([]);
   const [error, setError] = useState(false);
   const [ready, setReady] = useState(false);
@@ -20,13 +26,25 @@ export function useValidatedCycles() {
     let disposed = false;
     let request = 0;
     let upgrade: AbortController | null = null;
+    let portableSynced = false;
     const refresh = () => {
       const current = ++request;
       upgrade?.abort();
       const controller = new AbortController();
       upgrade = controller;
       void readValidatedCycles().then(async (value) => {
-        if (!disposed && request === current) { setRecords(value); setError(false); setReady(true); }
+        if (!disposed && request === current) {
+          setRecords(value);
+          setError(false);
+          setReady(true);
+          for (const record of value) {
+            if (record.series?.bars.length) publish(record.series);
+          }
+        }
+        if (!portableSynced) {
+          portableSynced = true;
+          void syncPortableValidatedCycles().catch(() => {});
+        }
         for (const record of value) {
           if (disposed || request !== current || controller.signal.aborted) return;
           if (validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) continue;
@@ -40,26 +58,29 @@ export function useValidatedCycles() {
     refresh();
     const unsubscribe = subscribeValidatedCycles(refresh);
     return () => { disposed = true; upgrade?.abort(); unsubscribe(); };
-  }, []);
+  }, [publish]);
   return { records, error, ready, upgrading: records.some((record) => !validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) };
 }
 
 export function MarketContextMonitor({ series, compact = false }: { series: MarketSeries; compact?: boolean }) {
   const text = zhCN.marketContext;
   const shared = useWorkspaceMarket();
-  const matching = [shared.series, shared.nikkei].find(value => value && resolveCanonicalMarketProfile(value.instrument).key === resolveCanonicalMarketProfile(series.instrument).key);
-  const basis = matching && (matching.bars.at(-1)?.time ?? "") >= (series.bars.at(-1)?.time ?? "") ? matching : series;
   const completed = useMemo(() => {
-    try { return completedContextSeries(basis).bars; }
+    try { return completedContextSeries(series).bars; }
     catch { return null; }
-  }, [basis]);
+  }, [series]);
   const result = useV5OptContext(completed ?? undefined);
   const observation = result.observations.at(-1);
   const target = observation?.target ?? null;
   const unavailable = !completed || result.error ? text.invalid : shared.auxiliaryLoading ? text.loading
     : !shared.auxiliary ? text.auxiliaryUnavailable : completed.length ? text.warmup : text.unavailable;
-  const missingNotice = observation && (observation.vix === null || observation.credit === null)
-    ? [observation.vix === null ? text.vixMissing : "", observation.credit === null ? text.creditMissing : ""].filter(Boolean).join(" · ")
+  const missingNotice = observation && (observation.vix === null || observation.credit === null || observation.vvix === null || observation.vix3m === null || observation.move === null)
+    ? [
+      observation.vix === null ? text.vixMissing : "",
+      observation.credit === null ? text.creditMissing : "",
+      (observation.vvix === null || observation.vix3m === null) ? text.volDerivativesMissing : "",
+      observation.move === null ? text.moveMissing : "",
+    ].filter(Boolean).join(" · ")
     : "";
   const title = missingNotice ? `${text.rule} ${text.note} ${missingNotice}` : `${text.rule} ${text.note}`;
   return <span className="market-context-monitor" title={title}>

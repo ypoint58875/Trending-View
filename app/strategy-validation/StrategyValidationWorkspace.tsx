@@ -1,5 +1,7 @@
 "use client";
 import { loadWorkspaceMarketSeries } from "@/lib/market/workspace-series";
+import { verifyNikkeiCycleMarketSeries } from "@/lib/market/shortcut-refresh";
+import { NikkeiCycleVerificationError } from "@/lib/market/nikkei-freshness";
 import { useWorkspaceMarket } from "../components/WorkspaceMarketProvider";
 import { IndicatorTabs } from "../components/IndicatorTabs";
 import { completedContextSeries } from "@/lib/analysis/market-context";
@@ -18,6 +20,13 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SCREENING_POSITIONING_MODEL_VERSION, SCREENING_RESULT_MODEL_VERSION } from "@/lib/analysis/strategy-combinations";
 import { ScreeningValidationError } from "@/lib/analysis/screening-validation";
+import { cycleParameterProfile } from "@/lib/analysis/cycle-parameter-profile";
+import {
+  CYCLE_VALIDATION_PREFERENCES_KEY,
+  parseCycleValidationPreferences,
+  resolveCycleEvaluationSessions,
+  type CycleEvaluationHistory,
+} from "@/lib/analysis/cycle-validation-preferences";
 import { zhCN as copy, validatedCycleErrorMessage } from "@/app/i18n/zh-CN";
 import { CommittedNumberInput } from "@/app/components/CommittedNumberInput";
 import { StrategyCycleRollingChart } from "@/app/components/StrategyCycleRollingChart";
@@ -34,6 +43,7 @@ import {
   barsAvailableAtCycleDecision,
   buildCycleScreeningWindows,
   buildStrategyCycleRollingSchedule,
+  resolveRuleLockedCycleSnapshots,
   type StrategyCycleRollingReport,
   type StrategyCycleSelectionSnapshot,
 } from "@/lib/analysis/strategy-cycle-validation";
@@ -137,11 +147,11 @@ function matchingCycleProfiles(records: ValidatedCycleStrategy[], instrument: Ma
     resolveCanonicalMarketProfile(record.series.instrument).key === instrumentKey && windows.includes(record.screeningWindow));
 }
 
-function prepareCycleProfiles(series: MarketSeries, profiles: ValidatedCycleStrategy[]) {
+function prepareCycleProfiles(series: MarketSeries, profiles: ValidatedCycleStrategy[], verifiedDates?: ReadonlySet<string>) {
   const correctedWindows = new Set<number>();
   let firstChangedTime: string | null = null;
   for (const profile of profiles) {
-    const prepared = prepareValidatedCycleHistory(profile, series);
+    const prepared = prepareValidatedCycleHistory(profile, series, true, verifiedDates);
     series = prepared.series;
     if (prepared.firstChangedTime) {
       correctedWindows.add(profile.screeningWindow);
@@ -166,6 +176,8 @@ function taskSignature(input: {
 }): string {
   return JSON.stringify({
     rollingSchedule: NIKKEI_CYCLE_MODEL,
+    cycleParameterProfile: cycleParameterProfile(isNikkeiCycleInstrument(input.instrument),
+      input.series.bars.at(-1)?.time ?? "", input.screeningWindows, input.objective, input.maxCombinationStrategies),
     resultModelVersion: SCREENING_RESULT_MODEL_VERSION,
     conflictPolicy: NIKKEI_CYCLE_CONFLICT_POLICY,
     instrumentKey: savedBacktestInstrumentKey(input.instrument),
@@ -190,10 +202,15 @@ export function StrategyValidationWorkspace() {
   const validatedCycles = useValidatedCycles();
   const [records, setRecords] = useState<SavedBacktestRecord[]>([]);
   const [selectedKey, setSelectedKey] = useState("");
-  const [evaluationSessions, setEvaluationSessions] = useState(
-    DEFAULT_CYCLE_EVALUATION_SESSIONS,
+  const [evaluationHistory, setEvaluationHistory] = useState<CycleEvaluationHistory>({
+    sessions: DEFAULT_CYCLE_EVALUATION_SESSIONS, endTime: null,
+  });
+  const [availableBars, setAvailableBars] = useState<MarketSeries["bars"] | null>(null);
+  const latestCompletedTime = availableBars?.at(-1)?.time ?? null;
+  const evaluationSessions = useMemo(
+    () => resolveCycleEvaluationSessions(evaluationHistory, availableBars ?? []),
+    [evaluationHistory, availableBars],
   );
-  const [availableBarCount, setAvailableBarCount] = useState<number | null>(null);
   const [screeningWindow, setScreeningWindow] = useState(CYCLE_DAILY_SCREENING_WINDOW);
   const [screeningWindowMaximum, setScreeningWindowMaximum] = useState(CYCLE_DAILY_SCREENING_WINDOW);
   const [screeningWindowStep, setScreeningWindowStep] = useState(2);
@@ -248,6 +265,19 @@ export function StrategyValidationWorkspace() {
   ) ?? rollingReports[0] ?? null;
   useEffect(() => {
     let active = true;
+    let preferences = null;
+    try {
+      preferences = parseCycleValidationPreferences(window.localStorage.getItem(CYCLE_VALIDATION_PREFERENCES_KEY));
+    } catch {
+      // The task checkpoint remains available when browser preferences cannot be read.
+    }
+    if (preferences) {
+      setScreeningWindow(preferences.screeningWindow);
+      setScreeningWindowMaximum(preferences.screeningWindowMaximum);
+      setScreeningWindowStep(preferences.screeningWindowStep);
+      setSelectedReportWindow(preferences.screeningWindow);
+      setEvaluationHistory(preferences.history);
+    }
     void readLatestStrategyCycleValidationTask().then((restoredTask) => {
       if (!active) return;
       const task = restoredTask?.signature.includes(`"rollingSchedule":"${NIKKEI_CYCLE_MODEL}"`)
@@ -260,13 +290,22 @@ export function StrategyValidationWorkspace() {
       if (task) setSelectedKey(savedBacktestInstrumentKey(task.instrument));
       if (task) {
         const restoredWindow = task.screeningWindows[0] ?? CYCLE_DAILY_SCREENING_WINDOW;
-        setScreeningWindow(restoredWindow);
-        setScreeningWindowMaximum(task.screeningWindows.at(-1) ?? restoredWindow);
-        setScreeningWindowStep(task.screeningWindows.length > 1
-          ? task.screeningWindows[1]! - task.screeningWindows[0]!
-          : 2);
-        setSelectedReportWindow(restoredWindow);
-        setEvaluationSessions(Math.max(3, task.evaluationSessions));
+        const preferenceWindows = preferences && buildCycleScreeningWindows(
+          preferences.screeningWindow, preferences.screeningWindowMaximum, preferences.screeningWindowStep,
+        );
+        if (!preferenceWindows || (task.status === "running" &&
+          preferenceWindows.join(",") !== task.screeningWindows.join(","))) {
+          setScreeningWindow(restoredWindow);
+          setScreeningWindowMaximum(task.screeningWindows.at(-1) ?? restoredWindow);
+          setScreeningWindowStep(task.screeningWindows.length > 1
+            ? task.screeningWindows[1]! - task.screeningWindows[0]!
+            : 2);
+          setSelectedReportWindow(restoredWindow);
+        }
+        if (!preferences || task.status === "running") {
+          const { lastBar } = JSON.parse(task.signature) as { lastBar?: string };
+          setEvaluationHistory({ sessions: Math.max(3, task.evaluationSessions), endTime: lastBar ?? null });
+        }
         setObjective(task.objective);
         setInitialCash(task.initialCash);
         setCommissionPercent(task.commissionPercent);
@@ -292,6 +331,17 @@ export function StrategyValidationWorkspace() {
   }, [c.restoreError]);
 
   useEffect(() => {
+    if (loading) return;
+    try {
+      window.localStorage.setItem(CYCLE_VALIDATION_PREFERENCES_KEY, JSON.stringify({
+        screeningWindow, screeningWindowMaximum, screeningWindowStep, history: evaluationHistory,
+      }));
+    } catch {
+      // The current settings still work when browser storage is unavailable.
+    }
+  }, [loading, screeningWindow, screeningWindowMaximum, screeningWindowStep, evaluationHistory]);
+
+  useEffect(() => {
     let active = true;
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 10_000);
@@ -310,12 +360,12 @@ export function StrategyValidationWorkspace() {
 
   useEffect(() => {
     if (!selectedGroup) {
-      setAvailableBarCount(null);
+      setAvailableBars(null);
       return;
     }
     if (nikkei && isNikkeiCycleInstrument(selectedGroup.instrument)) {
       const completed = completedNikkeiCycleSeries(nikkei);
-      setAvailableBarCount(completed.bars.length);
+      setAvailableBars(completed.bars);
       setContextHistoryBars((current) =>
         completed.bars.length >= current.length ? completedContextSeries(nikkei).bars : current,
       );
@@ -323,17 +373,17 @@ export function StrategyValidationWorkspace() {
     }
     const controller = new AbortController();
     let active = true;
-    setAvailableBarCount(null);
+    setAvailableBars(null);
     void loadStrategyValidationMarketSeries(
       selectedGroup.instrument,
       controller.signal,
     ).then((series) => {
       if (!active) return;
       publish(series);
-      setAvailableBarCount(series.bars.length);
+      setAvailableBars(series.bars);
     }).catch((caught) => {
       if ((caught as Error).name !== "AbortError" && active) {
-        setAvailableBarCount(null);
+        setAvailableBars(null);
       }
     });
     return () => {
@@ -343,14 +393,11 @@ export function StrategyValidationWorkspace() {
   }, [c.marketError, selectedGroup, nikkei, publish]);
 
   useEffect(() => {
-    if (availableBarCount === null) return;
-    setEvaluationSessions((current) =>
-      Math.min(
-        availableBarCount,
-        Math.max(2, current),
-      ),
-    );
-  }, [availableBarCount]);
+    if (loading || !latestCompletedTime) return;
+    setEvaluationHistory((current) => current.endTime === null
+      ? { ...current, endTime: latestCompletedTime }
+      : current);
+  }, [loading, latestCompletedTime]);
 
   const reportConfiguration = JSON.stringify([
     initialCash, commissionPercent, slippagePercent, smaOverlay.settings,
@@ -367,6 +414,7 @@ export function StrategyValidationWorkspace() {
     },
     previous: readonly ValidatedCycleStrategy[] = [],
     correctedWindows: ReadonlySet<number> = new Set(),
+    verifiedDates?: ReadonlySet<string>,
   ): void => {
     const schedule = buildStrategyCycleRollingSchedule(series.bars, sessions, Math.max(...windows));
     if (!schedule) return;
@@ -393,7 +441,7 @@ export function StrategyValidationWorkspace() {
     setRollingReports(profiles.map((profile) => profile.report));
     void Promise.all(profiles.map((profile) => publishValidatedCycle(profile,
       correctedWindows.has(profile.screeningWindow)
-        ? previous.find((item) => item.screeningWindow === profile.screeningWindow)?.revision : undefined,
+        ? previous.find((item) => item.screeningWindow === profile.screeningWindow)?.revision : undefined, verifiedDates,
     ))).catch((caught) => {
       setError(caught instanceof ValidatedCycleError ? validatedCycleErrorMessage(caught) : copy.validatedCycle.errors.storage);
     });
@@ -430,16 +478,19 @@ export function StrategyValidationWorkspace() {
       controller.signal,
     ).then(async (cachedSeries) => {
       const signature = JSON.parse(storedTask.signature) as { lastBar: string; barCount: number; historyDigest?: string; recentPrefixDigests?: string[] };
+      if (!signature.historyDigest) throw new Error(c.staleTask);
       const profiles = matchingCycleProfiles(await readValidatedCycles(), storedTask.instrument, storedTask.screeningWindows)
         .filter((profile) => profile.report.evaluationEndTime <= signature.lastBar);
-      const { series, correctedWindows } = prepareCycleProfiles(
-        { ...cachedSeries, bars: cachedSeries.bars.filter((bar) => bar.time <= signature.lastBar) }, profiles,
+      const verification = await verifyNikkeiCycleMarketSeries(
+        { ...cachedSeries, bars: cachedSeries.bars.filter((bar) => bar.time <= signature.lastBar) },
+        controller.signal, undefined, signature.lastBar,
       );
+      const { series, correctedWindows } = prepareCycleProfiles(verification.series, profiles, verification.verifiedDates);
       if (series.bars.length !== signature.barCount) throw new Error(c.staleTask);
       if (taskSignature({
         instrument: storedTask.instrument,
         series,
-        historyDigest: signature.historyDigest && await cycleTaskHistoryDigest(series.bars),
+        historyDigest: await cycleTaskHistoryDigest(series.bars),
         recentPrefixDigests: signature.recentPrefixDigests && await cycleTaskRecentPrefixDigests(series.bars),
         screeningWindows: storedTask.screeningWindows,
         maxCombinationStrategies: storedTask.maxCombinationStrategies ?? 6,
@@ -461,13 +512,16 @@ export function StrategyValidationWorkspace() {
         },
         profiles,
         correctedWindows,
+        verification.verifiedDates,
       );
     }).catch((caught) => {
       if ((caught as Error).name === "AbortError") return;
-      setError(caught instanceof Error ? caught.message : c.marketError);
+      setError(caught instanceof NikkeiCycleVerificationError
+        ? c.officialVerificationPending.replace("{date}", caught.date ?? "—")
+        : caught instanceof Error ? caught.message : c.marketError);
     });
     return () => controller.abort();
-  }, [c.marketError, c.staleTask, calculateReports, rollingReports.length, running, storedTask,
+  }, [c.marketError, c.officialVerificationPending, c.staleTask, calculateReports, rollingReports.length, running, storedTask,
     validatedCycles.ready, validatedCycles.records, selectedReportWindow, smaOverlay.ready]);
 
   const showValidatedCycle = useCallback((record: ValidatedCycleStrategy) => {
@@ -492,10 +546,6 @@ export function StrategyValidationWorkspace() {
   const start = useCallback(async () => {
     if (!selectedGroup || running) return;
     setError("");
-    setRollingReports([]);
-    setPreviewLoading(false);
-    setReportBars([]);
-    setContextHistoryBars([]);
     reportInputsRef.current = null;
     const controller = new AbortController();
     abortRef.current = controller;
@@ -523,11 +573,15 @@ export function StrategyValidationWorkspace() {
         validationAnchor,
         requiredDates,
       );
+      const verification = await verifyNikkeiCycleMarketSeries(refreshed, controller.signal, validationAnchor);
       publish(refreshed);
-      const { series, profiles, correctedWindows, firstChangedTime } = prepareCycleProfiles(refreshed, previous);
+      const { series, profiles, correctedWindows, firstChangedTime } = prepareCycleProfiles(
+        verification.series, previous, verification.verifiedDates,
+      );
+      const requestedSessions = resolveCycleEvaluationSessions(evaluationHistory, series.bars);
       const profileStart = profiles.map((profile) => series.bars.findIndex((bar) => bar.time === profile.startTime));
-      let runEvaluationSessions = profileStart.length && profileStart.every((index) => index >= 0)
-        ? Math.max(evaluationSessions, series.bars.length - Math.min(...profileStart)) : evaluationSessions;
+      const runEvaluationSessions = profileStart.length && profileStart.every((index) => index >= 0)
+        ? Math.max(requestedSessions, series.bars.length - Math.min(...profileStart)) : requestedSessions;
       const [historyDigest, recentPrefixDigests] = await Promise.all([
         cycleTaskHistoryDigest(series.bars), cycleTaskRecentPrefixDigests(series.bars),
       ]);
@@ -545,10 +599,6 @@ export function StrategyValidationWorkspace() {
         slippagePercent,
       });
       const taskSnapshots = await reusableCycleTaskSnapshots(storedTask, signatureForSessions(runEvaluationSessions), series.bars);
-      if (!profiles.length && taskSnapshots.length && storedTask?.evaluationSessions === evaluationSessions) {
-        const { barCount } = JSON.parse(storedTask.signature) as { barCount: number };
-        runEvaluationSessions += series.bars.length - barCount;
-      }
       const schedule = buildStrategyCycleRollingSchedule(
         series.bars,
         runEvaluationSessions,
@@ -576,15 +626,44 @@ export function StrategyValidationWorkspace() {
         if (!decisionByTime.has(snapshot.decisionTime)) continue;
         reusable.set(`${snapshot.screeningWindow}:${decisionIndex}`, { ...snapshot, decisionIndex });
       }
+      const settings = {
+        initialCash,
+        commissionRate: commissionPercent / 100,
+        slippageRate: slippagePercent / 100,
+        interval: DAILY_INTERVAL,
+        executionPolicy: HISTORICAL_EXECUTION_POLICY,
+      };
+      const ruleLockSettings = {
+        ...settings,
+        positionOverlay: smaOverlay.settings,
+      };
+      const ruleLockReportCache = new Map<number, StrategyCycleRollingReport>();
+      resolveRuleLockedCycleSnapshots(
+        series.bars,
+        schedule,
+        screeningWindows,
+        ruleLockSettings,
+        reusable,
+        (reason) => c.ruleLockedLabels[reason],
+        ruleLockReportCache,
+      );
       let snapshots = [...reusable.values()];
       const completed = new Set(reusable.keys());
       const pendingUnits = optimizationUnits - completed.size;
       if (pendingUnits > MAX_CYCLE_OPTIMIZATION_UNITS) {
         throw new Error(c.tooManyUnits.replace("{count}", String(pendingUnits)));
       }
-      if (!profiles.length && runEvaluationSessions !== evaluationSessions) {
-        setEvaluationSessions(runEvaluationSessions);
-      }
+      const initialQueuedUnits = storedTask?.signature === signature
+        ? storedTask.queuedUnits.filter(
+            (unit) => !completed.has(`${unit.screeningWindow}:${unit.decisionIndex}`),
+          )
+        : [];
+      const queuedByKey = new Map(
+        initialQueuedUnits.map((unit) => [
+          `${unit.screeningWindow}:${unit.decisionIndex}`,
+          unit,
+        ]),
+      );
       currentTask = {
         signature,
         instrument: selectedGroup.instrument,
@@ -599,36 +678,21 @@ export function StrategyValidationWorkspace() {
         completedUnits: completed.size,
         totalUnits: optimizationUnits,
         snapshots,
-        queuedUnits: storedTask?.signature === signature
-          ? [...storedTask.queuedUnits]
-          : [],
+        queuedUnits: [...queuedByKey.values()],
         status: "running",
         lastError: null,
       };
 
-      const settings = {
-        initialCash,
-        commissionRate: commissionPercent / 100,
-        slippageRate: slippagePercent / 100,
-        interval: DAILY_INTERVAL,
-        executionPolicy: HISTORICAL_EXECUTION_POLICY,
-      };
-      const localEngine = await localScreeningEngineAvailable();
+      const localEngine = pendingUnits > 0 ? await localScreeningEngineAvailable() : false;
       if (
         !localEngine &&
         storedTask?.signature === signature &&
-        storedTask.queuedUnits.length > 0
+        initialQueuedUnits.length > 0
       ) {
         throw new Error(c.localEngineError);
       }
       if (localEngine) {
         await writeStrategyCycleValidationTask(currentTask);
-        const queuedByKey = new Map(
-          currentTask.queuedUnits.map((unit) => [
-            `${unit.screeningWindow}:${unit.decisionIndex}`,
-            unit,
-          ]),
-        );
         const batchJobs: LocalScreeningJobBatchUnit[] = [];
         const batchUnits: Array<{
           decisionIndex: number;
@@ -648,6 +712,8 @@ export function StrategyValidationWorkspace() {
             const range = resolveTrailingTradingSessionRange(availableBars, screeningWindow);
             if (!range) throw new Error(c.insufficientHistory);
             const options: WorkerScreeningOptions = {
+              cycleParameterProfile: cycleParameterProfile(isNikkeiCycleInstrument(selectedGroup.instrument),
+                range.endTime, [screeningWindow], objective, maxCombinationStrategies),
               objective,
               excludedStrategyIds: volumeReliable ? undefined : VOLUME_REQUIRED_STRATEGY_IDS,
               checkpointNamespace: `cycle:${selectedGroup.key}:${decisionIndex}:${screeningWindow}`,
@@ -722,9 +788,9 @@ export function StrategyValidationWorkspace() {
           screeningWindow: number;
         },
         outcome: ScreeningValidationOutcome,
-      ) => {
+      ): Promise<readonly string[]> => {
         const unitKey = `${unit.screeningWindow}:${unit.decisionIndex}`;
-        if (completed.has(unitKey)) return reusable.get(unitKey)!;
+        if (completed.has(unitKey)) return [];
         const best = selectBestShortcutScreeningResult(
           outcome.singleResults,
           outcome.results,
@@ -743,11 +809,38 @@ export function StrategyValidationWorkspace() {
         reusable.set(unitKey, snapshot);
         snapshots.push(snapshot);
         completed.add(unitKey);
+        queuedByKey.delete(unitKey);
+        const newlyLocked = resolveRuleLockedCycleSnapshots(
+          series.bars,
+          schedule,
+          [unit.screeningWindow],
+          ruleLockSettings,
+          reusable,
+          (reason) => c.ruleLockedLabels[reason],
+          ruleLockReportCache,
+        );
+        const skippedJobIds: string[] = [];
+        for (const locked of newlyLocked) {
+          const lockedKey = `${locked.screeningWindow}:${locked.decisionIndex}`;
+          snapshots.push(locked);
+          completed.add(lockedKey);
+          const queuedUnit = queuedByKey.get(lockedKey);
+          if (queuedUnit) {
+            skippedJobIds.push(queuedUnit.jobId);
+            queuedByKey.delete(lockedKey);
+          }
+        }
+        if (skippedJobIds.length > 0) {
+          void cancelScreeningInLocalEngine(skippedJobIds);
+        }
+        queuedJobIdsRef.current = [...queuedByKey.values()].map((item) => item.jobId);
+        const latestDecisionTime = newlyLocked.at(-1)?.decisionTime ?? unit.decisionTime;
         currentTask = {
           ...currentTask!,
           completedUnits: completed.size,
           totalUnits: optimizationUnits,
           snapshots,
+          queuedUnits: [...queuedByKey.values()],
           status: "running",
         };
         await writeStrategyCycleValidationTask(currentTask);
@@ -755,10 +848,10 @@ export function StrategyValidationWorkspace() {
         setProgress({
           completed: completed.size,
           total: optimizationUnits,
-          decisionTime: unit.decisionTime,
+          decisionTime: latestDecisionTime,
           screeningWindow: unit.screeningWindow,
         });
-        return snapshot;
+        return skippedJobIds;
       };
 
       const screenUnit = async (decisionIndex: number, screeningWindow: number) => {
@@ -773,6 +866,8 @@ export function StrategyValidationWorkspace() {
           { ...settings, startTime: range.startTime, endTime: range.endTime },
           { mode: "sample", periods: [{ sessions: screeningWindow, weight: 100 }] },
           {
+            cycleParameterProfile: cycleParameterProfile(isNikkeiCycleInstrument(selectedGroup.instrument),
+              range.endTime, [screeningWindow], objective, maxCombinationStrategies),
             objective,
             excludedStrategyIds: assessMarketVolumeCoverage(availableBars).reliable ? undefined : VOLUME_REQUIRED_STRATEGY_IDS,
             checkpointNamespace: `cycle:${selectedGroup.key}:${decisionIndex}:${screeningWindow}`,
@@ -780,7 +875,7 @@ export function StrategyValidationWorkspace() {
             maxCombinationStrategies,
           },
         );
-        return recordOutcome({ decisionIndex, decisionTime, screeningWindow }, outcome);
+        await recordOutcome({ decisionIndex, decisionTime, screeningWindow }, outcome);
       };
 
       if (localEngine) {
@@ -796,7 +891,7 @@ export function StrategyValidationWorkspace() {
           async (jobId, outcome) => {
             const unit = unitByJobId.get(jobId);
             if (!unit) throw new Error(c.localEngineError);
-            await recordOutcome(unit, outcome);
+            return recordOutcome(unit, outcome);
           },
         );
       } else {
@@ -820,6 +915,10 @@ export function StrategyValidationWorkspace() {
         snapshots, queuedUnits: [], status: "completed" };
       queuedJobIdsRef.current = [];
       await writeStrategyCycleValidationTask(currentTask);
+      setEvaluationHistory({
+        sessions: runEvaluationSessions,
+        endTime: series.bars.at(-1)!.time,
+      });
       setStoredTask({ ...currentTask, key: "latest", version: 2, updatedAt: new Date().toISOString() });
       setProgress({
         completed: snapshots.length,
@@ -830,7 +929,7 @@ export function StrategyValidationWorkspace() {
       // Extra dates were selected against these exact saved accounts. Do not
       // publish against a different revision if another window changed one.
       calculateReports(series, snapshots, runEvaluationSessions, screeningWindows, undefined, profiles,
-        new Set([...correctedWindows, ...profiles.map((profile) => profile.screeningWindow)]));
+        new Set([...correctedWindows, ...profiles.map((profile) => profile.screeningWindow)]), verification.verifiedDates);
     } catch (caught) {
       if ((caught as Error).name === "AbortError") {
         if (pauseRequestedRef.current && currentTask) {
@@ -846,6 +945,8 @@ export function StrategyValidationWorkspace() {
           ? copy.screening.validationErrors[caught.code]
           : caught instanceof ValidatedCycleError
           ? validatedCycleErrorMessage(caught)
+          : caught instanceof NikkeiCycleVerificationError
+          ? c.officialVerificationPending.replace("{date}", caught.date ?? "—")
           : caught instanceof LocalScreeningEngineProtocolError
           ? c.localEngineRestartRequired
           : caught instanceof LocalScreeningEngineSubmissionError
@@ -867,7 +968,7 @@ export function StrategyValidationWorkspace() {
     c,
     calculateReports,
     commissionPercent,
-    evaluationSessions,
+    evaluationHistory,
     initialCash,
     maxCombinationStrategies,
     objective,
@@ -922,7 +1023,7 @@ export function StrategyValidationWorkspace() {
   };
 
   const evaluationSessionMaximum =
-    availableBarCount ?? Math.max(DEFAULT_CYCLE_EVALUATION_SESSIONS, evaluationSessions);
+    availableBars?.length || Math.max(DEFAULT_CYCLE_EVALUATION_SESSIONS, evaluationSessions);
 
   return (
     <main className="cycle-validation-shell" aria-label={c.title}>
@@ -939,11 +1040,13 @@ export function StrategyValidationWorkspace() {
               {shortcutLoadError && <p className="cycle-warning" role="alert">{c.loadError}</p>}
               {!loading && shortcutsReady && validatedCycles.ready && groups.length === 0 && <p className="cycle-warning">{c.noShortcuts}</p>}
               <div className="cycle-form-row">
-                <label><span>{c.cycleScreeningPeriodStart}</span><CommittedNumberInput value={screeningWindow} min={MIN_CYCLE_SCREENING_WINDOW} max={MAX_CYCLE_SCREENING_WINDOW} step={1} integer disabled={running} onCommit={(value) => { setScreeningWindow(value); setScreeningWindowMaximum((current) => Math.max(current, value)); }} /></label>
-                <label><span>{c.cycleScreeningPeriodEnd}</span><CommittedNumberInput value={screeningWindowMaximum} min={MIN_CYCLE_SCREENING_WINDOW} max={MAX_CYCLE_SCREENING_WINDOW} step={1} integer disabled={running} onCommit={(value) => { setScreeningWindowMaximum(value); setScreeningWindow((current) => Math.min(current, value)); }} /></label>
-                <label><span>{c.cycleScreeningPeriodStep}</span><CommittedNumberInput value={screeningWindowStep} min={1} max={MAX_CYCLE_SCREENING_WINDOW - MIN_CYCLE_SCREENING_WINDOW} step={1} integer disabled={running} onCommit={setScreeningWindowStep} /></label>
+                <label><span>{c.cycleScreeningPeriodStart}</span><CommittedNumberInput value={screeningWindow} min={MIN_CYCLE_SCREENING_WINDOW} max={MAX_CYCLE_SCREENING_WINDOW} step={1} integer disabled={loading || running} onCommit={(value) => { setScreeningWindow(value); setScreeningWindowMaximum((current) => Math.max(current, value)); }} /></label>
+                <label><span>{c.cycleScreeningPeriodEnd}</span><CommittedNumberInput value={screeningWindowMaximum} min={MIN_CYCLE_SCREENING_WINDOW} max={MAX_CYCLE_SCREENING_WINDOW} step={1} integer disabled={loading || running} onCommit={(value) => { setScreeningWindowMaximum(value); setScreeningWindow((current) => Math.min(current, value)); }} /></label>
+                <label><span>{c.cycleScreeningPeriodStep}</span><CommittedNumberInput value={screeningWindowStep} min={1} max={MAX_CYCLE_SCREENING_WINDOW - MIN_CYCLE_SCREENING_WINDOW} step={1} integer disabled={loading || running} onCommit={setScreeningWindowStep} /></label>
               </div>
-              <label><span>{c.evaluationSessions}</span><CommittedNumberInput value={evaluationSessions} min={Math.min(3, evaluationSessionMaximum)} max={evaluationSessionMaximum} step={1} integer disabled={running} onCommit={setEvaluationSessions} /></label>
+              <label><span>{c.evaluationSessions}</span><CommittedNumberInput value={evaluationSessions} min={Math.min(3, evaluationSessionMaximum)} max={evaluationSessionMaximum} step={1} integer disabled={loading || running} onCommit={(value) => {
+                if (value !== evaluationSessions) setEvaluationHistory({ sessions: value, endTime: latestCompletedTime });
+              }} /></label>
               <label><span>{c.objective}</span><select value={objective} disabled={running} onChange={(event) => setObjective(event.target.value as ScreeningObjective)}>
                 {SCREENING_OBJECTIVES.map((value) => <option key={value} value={value}>{c.objectives[value]}</option>)}
               </select></label>

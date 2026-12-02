@@ -1,5 +1,5 @@
 import { adx, atr, rsi, roc, macd, type NumericSeries } from "./indicators";
-import { buildContextCurves, buildContextQuantiles, CONTEXT_PERIODS, CONTEXT_QUANTILES } from "./market-context";
+import { buildRawContextCurves, smoothContext, buildContextQuantiles, CONTEXT_PERIODS, CONTEXT_QUANTILES } from "./market-context";
 import { DAILY_HISTORY_LIMIT } from "@/lib/market/history";
 import type { MarketBar } from "@/lib/market/types";
 
@@ -8,13 +8,14 @@ const BIAS_TREND_TABS = CONTEXT_PERIODS.map(period => `bias${period}` as const);
 const SLOPE_TREND_TABS = CONTEXT_PERIODS.map(period => `slope${period}` as const);
 export const VISIBLE_TREND_TABS = ["v5", ...BIAS_TREND_TABS, ...SLOPE_TREND_TABS, "atr", "breadth", "vix", "spread"] as const;
 export type TrendTab = typeof VISIBLE_TREND_TABS[number] | typeof OTHER_TREND_TABS[number];
-export interface TrendPanelLine { key: string; values: NumericSeries }
+export interface TrendPanelLine { key: string; values: NumericSeries; rawValues?: NumericSeries }
 export interface TrendPanelQuantileLine { key: string; percentile: number; extreme: boolean; values: NumericSeries }
 interface Observation { date: string; value: number }
 export interface TrendAuxiliary {
   metadata: { model: string; identity: string; candidateHash: string; ratesHash: string };
   breadth: Array<{ date: string; above50: number | null; above200: number | null; above200YoY: number | null; coverage50: number; coverage200: number }>;
   vi: Observation[]; vix: Observation[]; credit: Observation[];
+  vvix?: Observation[]; vix3m?: Observation[]; skew?: Observation[]; igCredit?: Observation[]; move?: Observation[];
   rates: Array<{date: string; yield2: number; yield10: number}>;
 }
 /** No same-source-day use, bounded age, no forward draw through stale inputs. */
@@ -31,12 +32,12 @@ export function alignPriorTrendSeries(dates: readonly string[], input: readonly 
 export function buildTrendPanels(bars: readonly MarketBar[], auxiliary: TrendAuxiliary | null = null) {
   const close=bars.map(b=>b.close),volatility=atr([...bars],14),strength=adx([...bars],14);
   const panels={} as Record<Exclude<TrendTab,"v5">,TrendPanelLine[]>;
-  const { bias, slope } = buildContextCurves(bars);
+  const { bias, slope } = buildRawContextCurves(bars);
   BIAS_TREND_TABS.forEach((key, index) => {
-    panels[key] = [{ key, values: bias[index] }];
+    panels[key] = [{ key, values: smoothContext(bias[index]), rawValues: bias[index] }];
   });
   SLOPE_TREND_TABS.forEach((key, index) => {
-    panels[key] = [{ key, values: slope[index] }];
+    panels[key] = [{ key, values: smoothContext(slope[index]), rawValues: slope[index] }];
   });
   const efficiency=close.map((v,i)=>{if(i<20)return null;let path=0;for(let j=i-19;j<=i;j++)path+=Math.abs(close[j]-close[j-1]);return path?100*Math.abs(v-close[i-20])/path:0;});
   panels.strength=[{key:"adx",values:strength.adx},{key:"rsi",values:rsi(close,14)},{key:"efficiency",values:efficiency}];

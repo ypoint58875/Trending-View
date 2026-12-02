@@ -29,9 +29,12 @@ export const V5_OPT_AREA_COLORS: Record<V5OptAllocation, string> = {
 
 export function buildV5OptChartAreas(
   observations: readonly V5OptObservation[], visibleDates: readonly string[],
+  allocation: "effective" | "target" = "effective",
 ): ContextChartArea[] {
-  return projectAreas(observations, visibleDates, row =>
-    row.effective === null ? undefined : V5_OPT_AREA_COLORS[row.effective]);
+  return projectAreas(observations, visibleDates, row => {
+    const value = row[allocation];
+    return value === null ? undefined : V5_OPT_AREA_COLORS[value];
+  });
 }
 
 function projectAreas<T extends { time: string }>(

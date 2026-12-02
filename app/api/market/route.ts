@@ -51,7 +51,8 @@ export async function GET(request: Request) {
     url.searchParams.get("mode") === "latest" ? "latest" : "history";
   const strictProvider = url.searchParams.get("strictProvider") === "1";
   const audit = url.searchParams.get("audit") === "1";
-  const bypassCache = mode === "latest";
+  const bypassCache = mode === "latest" ||
+    (provider === "nikkei" && strictProvider && url.searchParams.get("fresh") === "1");
   const limit = Number(
     url.searchParams.get("limit") ||
       (mode === "latest" ? 5 : DAILY_HISTORY_LIMIT),

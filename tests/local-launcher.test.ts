@@ -105,6 +105,15 @@ test("application health route returns the lightweight launcher contract", async
   });
 });
 
+test("port checks allow an IPv6-only loopback listener and detect a real IPv4 conflict", () => {
+  const result = runLauncherFunction(
+    `$v6 = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::IPv6Loopback, 0); $v6.Server.DualMode = $false; $v6.Start(); try { $port = $v6.LocalEndpoint.Port; Write-Output (Test-LocalPortInUse -Port $port); $v4 = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port); $v4.ExclusiveAddressUse = $true; $v4.Start(); try { Write-Output (Test-LocalPortInUse -Port $port) } finally { $v4.Stop() } } finally { $v6.Stop() }`,
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split(/\r?\n/), ["False", "True"]);
+});
+
 test("screening protocol version has one shared configuration source", () => {
   const protocol = JSON.parse(
     readProjectFile("config/screening-engine-protocol.json"),
@@ -321,7 +330,7 @@ test("PowerShell launcher validates, migrates, verifies, and opens localhost", (
     launcher,
     /\$localUrl = "http:\/\/\$\{runtimeHost\}:\$\(\$applicationRuntime\.Port\)"/,
   );
-  assert.match(launcher, /GetActiveTcpListeners/);
+  assert.match(launcher, /\[System\.Net\.Sockets\.TcpListener\]::new\(/);
   assert.match(launcher, /NODE_USE_ENV_PROXY = "1"/);
   assert.match(launcher, /\$env:HTTPS_PROXY -or \$env:HTTP_PROXY/);
   assert.match(launcher, /\$useMarketRelay = \$true/);
@@ -394,6 +403,22 @@ test("dependency readiness rejects missing and damaged installs", () => {
     assert.equal(missing.stdout.trim(), "missing");
 
     mkdirSync(join(fixtureRoot, "node_modules"));
+    const missingBin = runLauncherFunction(
+      `if (Test-DependenciesReady -Root ${quotePowerShell(fixtureRoot)} -NpmCommand ${quotePowerShell(readyNpm)}) { 'ready' } else { 'missing-bin' }`,
+    );
+    assert.equal(missingBin.status, 0, missingBin.stderr);
+    assert.equal(missingBin.stdout.trim(), "missing-bin");
+
+    const binDir = join(fixtureRoot, "node_modules", ".bin");
+    mkdirSync(binDir, { recursive: true });
+    writeFileSync(join(binDir, "wrangler.cmd"), "@exit /b 0\r\n", "ascii");
+    const partialBin = runLauncherFunction(
+      `if (Test-DependenciesReady -Root ${quotePowerShell(fixtureRoot)} -NpmCommand ${quotePowerShell(readyNpm)}) { 'ready' } else { 'partial-bin' }`,
+    );
+    assert.equal(partialBin.status, 0, partialBin.stderr);
+    assert.equal(partialBin.stdout.trim(), "partial-bin");
+
+    writeFileSync(join(binDir, "vinext.cmd"), "@exit /b 0\r\n", "ascii");
     const damaged = runLauncherFunction(
       `if (Test-DependenciesReady -Root ${quotePowerShell(fixtureRoot)} -NpmCommand ${quotePowerShell(brokenNpm)}) { 'ready' } else { 'damaged' }`,
     );

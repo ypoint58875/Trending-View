@@ -22,6 +22,7 @@ import type { LocalScreeningEngineStatus } from "./screening-local-engine-protoc
 export type WorkerScreeningOptions = Pick<
   RunScreeningWithValidationOptions,
   | "candidates"
+  | "cycleParameterProfile"
   | "objective"
   | "entryFilters"
   | "excludedStrategyIds"
@@ -79,6 +80,7 @@ export function buildCheckpointIdentity(
     excludedStrategyIds: options.excludedStrategyIds,
     maxCombinationStrategies: options.maxCombinationStrategies,
     candidates: options.candidates,
+    cycleParameterProfile: options.cycleParameterProfile,
   });
   return {
     key: `screening:${options.checkpointNamespace ?? "default"}`,
@@ -117,6 +119,7 @@ function runScreeningInBrowserWorker(
         checkpoint,
         options: {
           candidates: options.candidates ? [...options.candidates] : undefined,
+          cycleParameterProfile: options.cycleParameterProfile,
           objective: options.objective,
           entryFilters: options.entryFilters
             ? [...options.entryFilters]

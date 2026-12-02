@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mergeNikkeiMissingBars, nikkeiNeedsMissingBarProbe, supplementNikkeiMissingBars } from "../lib/market/nikkei-freshness";
+import { mergeNikkeiMissingBars, nikkeiNeedsMissingBarProbe, NikkeiCycleVerificationError,
+  supplementNikkeiMissingBars, verifyNikkeiCycleOhlc } from "../lib/market/nikkei-freshness";
+import { shouldScreenStrategyCycleAtIndex } from "../lib/analysis/strategy-cycle-validation";
 import type { MarketSeries } from "../lib/market/types";
 import { mergeCanonicalMarketSeries } from "../lib/market/series";
 import { resolveCanonicalMarketProfile } from "../lib/market/canonical";
@@ -17,6 +19,49 @@ function series(dates: string[], source: "yahoo" | "nikkei" = "yahoo"): MarketSe
     })),
   };
 }
+
+test("official Nikkei close repairs the November 12 screening date and preserves provider volume", () => {
+  const dates = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"];
+  const primary = series(dates);
+  const official = series(dates, "nikkei");
+  const quotes = [
+    { open: 59372.28, high: 60743.97, low: 59268.43, close: 60459.58 },
+    { open: 60525.30, high: 61390.79, low: 60318.08, close: 61248.59 },
+    { open: 61475.11, high: 61788.44, low: 60643.79, close: 60819.36 },
+    { open: 60400, high: 60500, low: 60000, close: 60100 },
+  ];
+  official.bars = official.bars.map((bar, index) => ({ ...bar, ...quotes[index]! }));
+  primary.bars = primary.bars.map((bar, index) => ({ ...bar, ...quotes[index]! }));
+  primary.bars[0]!.close = Math.fround(60459.58);
+  primary.bars[2]!.close = 61751.78125;
+  primary.bars[2]!.low = 61060.8984375;
+  assert.equal(shouldScreenStrategyCycleAtIndex(primary.bars, 2), false);
+  const now = new Date("2026-11-13T07:00:00Z");
+  const verified = verifyNikkeiCycleOhlc(primary, official, undefined, now);
+  assert.deepEqual([...verified.verifiedDates], dates);
+  assert.equal(verified.series.bars[0], primary.bars[0]);
+  assert.equal(verified.series.bars[2]!.close, 60819.36);
+  assert.equal(verified.series.bars[2]!.volume, 1000);
+  assert.equal(verified.series.bars[2]!.ohlcSource?.provider, "nikkei");
+  assert.ok(Math.abs(verified.series.bars[3]!.change - (60100 - 60819.36)) < 1e-8);
+  assert.equal(shouldScreenStrategyCycleAtIndex(verified.series.bars, 2), true);
+  assert.equal(verifyNikkeiCycleOhlc(verified.series, official, undefined, now).series.bars[2], verified.series.bars[2]);
+});
+
+test("cycle verification blocks missing official closes and primary gaps", () => {
+  const dates = ["2026-10-21", "2026-10-22", "2026-10-23"];
+  const primary = series(dates);
+  const official = series(dates, "nikkei");
+  assert.throws(() => verifyNikkeiCycleOhlc(primary, { ...official, bars: official.bars.slice(0, 2) }, undefined, saturday),
+    (error) => error instanceof NikkeiCycleVerificationError && error.date === dates[2]);
+  assert.throws(() => verifyNikkeiCycleOhlc({ ...primary, bars: [primary.bars[0]!, primary.bars[2]!] }, official, undefined, saturday),
+    (error) => error instanceof NikkeiCycleVerificationError && error.date === dates[1]);
+  assert.throws(() => verifyNikkeiCycleOhlc({ ...primary, bars: primary.bars.slice(0, 2) }, official, undefined, saturday),
+    (error) => error instanceof NikkeiCycleVerificationError && error.date === dates[2]);
+  assert.throws(() => verifyNikkeiCycleOhlc(primary, { ...official, latestBarStatus: "in-progress" },
+    undefined, new Date("2026-10-23T07:00:00Z")),
+    (error) => error instanceof NikkeiCycleVerificationError && error.date === dates[2]);
+});
 
 test("supplements missing Nikkei dates without switching primary, changing existing bars, or duplicating fills", () => {
   const primary = series(["2026-10-20", "2026-10-22"]);

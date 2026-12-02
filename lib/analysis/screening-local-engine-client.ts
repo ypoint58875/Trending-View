@@ -91,6 +91,7 @@ export function screeningJobRequest(
     checkpoint,
     options: {
       candidates: options.candidates ? [...options.candidates] : undefined,
+      cycleParameterProfile: options.cycleParameterProfile,
       objective: options.objective,
       entryFilters: options.entryFilters
         ? [...options.entryFilters]
@@ -379,7 +380,7 @@ export async function waitForScreeningBatchInLocalEngine(
   onCompleted: (
     jobId: string,
     outcome: ScreeningValidationOutcome,
-  ) => Promise<void> | void,
+  ) => Promise<readonly string[] | void> | readonly string[] | void,
 ): Promise<void> {
   const pending = new Set(jobIds);
   let batchStatusSupported = true;
@@ -459,6 +460,7 @@ export async function waitForScreeningBatchInLocalEngine(
       (job) => pending.has(job.jobId) && job.status === "completed",
     );
     for (const job of completed) {
+      if (!pending.has(job.jobId)) continue;
       const resultResponse = await fetch(
         `${LOCAL_SCREENING_ENGINE_URL}/screening/jobs/${job.jobId}/result`,
         { cache: "no-store", signal: options.signal },
@@ -471,12 +473,18 @@ export async function waitForScreeningBatchInLocalEngine(
         }
         continue;
       }
-      await onCompleted(
+      const skippedJobIds = await onCompleted(
         job.jobId,
         (await resultResponse.json()) as ScreeningValidationOutcome,
       );
       resultReadFailures.delete(job.jobId);
       pending.delete(job.jobId);
+      if (skippedJobIds?.length) {
+        for (const skippedJobId of skippedJobIds) {
+          resultReadFailures.delete(skippedJobId);
+          pending.delete(skippedJobId);
+        }
+      }
     }
     const failed = jobs.find(
       (job) =>

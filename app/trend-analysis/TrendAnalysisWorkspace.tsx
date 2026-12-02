@@ -14,7 +14,7 @@ const TREND_WINDOWS = [DEFAULT_CHART_VISIBLE_SESSIONS, 250, 500, 1000, 10000];
 
 export function TrendAnalysisWorkspace() {
   const L = zhCN.trendAnalysis;
-  const { nikkei, nikkeiLoading, nikkeiError, refreshNikkei, auxiliary, reloadAuxiliary } = useWorkspaceMarket();
+  const { nikkei, nikkeiLoading, nikkeiError, refreshNikkei, auxiliary, auxiliaryLoading, reloadAuxiliary } = useWorkspaceMarket();
   const [tab, setTab] = useState<TrendTab>("v5");
   const [candles, setCandles] = useState(true);
   const [window, setWindow] = useState(DEFAULT_CHART_VISIBLE_SESSIONS);
@@ -24,7 +24,7 @@ export function TrendAnalysisWorkspace() {
   }, [refreshNikkei]);
   const series = useMemo(() => (nikkei ? completedContextSeries(nikkei) : null), [nikkei]);
   const showLoading = nikkeiLoading && !series;
-  const auxiliaryDates = auxiliary ? [auxiliary.breadth.at(-1)?.date, auxiliary.vi.at(-1)?.date, auxiliary.vix.at(-1)?.date, auxiliary.rates.at(-1)?.date, auxiliary.credit.at(-1)?.date] : [];
+  const auxiliaryDates = auxiliary ? [auxiliary.breadth.at(-1)?.date, auxiliary.vi.at(-1)?.date, auxiliary.vix.at(-1)?.date, auxiliary.rates.at(-1)?.date, auxiliary.credit.at(-1)?.date, auxiliary.vvix?.at(-1)?.date, auxiliary.vix3m?.at(-1)?.date, auxiliary.move?.at(-1)?.date] : [];
   const showTab = (key: string) => setTab(key as TrendTab);
   return (
     <main className="trend-analysis-shell" aria-label={L.title}>
@@ -39,7 +39,7 @@ export function TrendAnalysisWorkspace() {
             {TREND_WINDOWS.map(size => <button key={size} type="button" aria-pressed={window === size}
               onClick={() => { setWindow(size); setWindowVersion(n => n + 1); }}>{size === 10000 ? L.all : size + L.bars}</button>)}
             {showLoading && <span role="status">{L.loading}</span>}
-            <button className="trend-refresh" type="button" disabled={nikkeiLoading}
+            <button className="trend-refresh" type="button" disabled={nikkeiLoading || auxiliaryLoading}
               onClick={() => { refreshNikkei({ force: true }); reloadAuxiliary(); }}>
               <RefreshCw size={15} />{L.retry}
             </button>
@@ -67,7 +67,8 @@ export function TrendAnalysisWorkspace() {
               <h2>{L.auxiliaryEnd}</h2>
               {auxiliary && <dl><dt>{L.tabs.breadth}</dt><dd>{auxiliaryDates[0]}</dd><dt>{L.tabs.vi}</dt><dd>{auxiliaryDates[1]}</dd>
                 <dt>{L.tabs.vix}</dt><dd>{auxiliaryDates[2]}</dd><dt>{L.tabs.rate}</dt><dd>{auxiliaryDates[3]}</dd>
-                <dt>HYG/IEF</dt><dd>{auxiliaryDates[4]}</dd></dl>}
+                <dt>HYG/IEF</dt><dd>{auxiliaryDates[4]}</dd><dt>VVIX</dt><dd>{auxiliaryDates[5] ?? "—"}</dd>
+                <dt>VIX3M</dt><dd>{auxiliaryDates[6] ?? "—"}</dd><dt>MOVE</dt><dd>{auxiliaryDates[7] ?? "—"}</dd></dl>}
               <p>{L.auxiliaryNote}</p><p>{L.historicalAux}</p>
             </section>
           </div>

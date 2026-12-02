@@ -1,17 +1,25 @@
 import assert from "node:assert/strict";
+import { NIKKEI_TEN_SESSION_PROFILE } from "../lib/analysis/cycle-parameter-profile";
 import test from "node:test";
 import {
-  createValidatedCycleStrategy, continueValidatedCycleStrategy, mergeValidatedCycleRepair,
+  advanceRuleLockedValidatedCycle, createValidatedCycleStrategy, continueValidatedCycleStrategy, mergeValidatedCycleRepair,
   assertValidatedCycleHistory, prepareValidatedCycleHistory, validatedCycleFocusRange, ValidatedCycleError, type ValidatedCycleSettings,
 } from "../lib/analysis/validated-cycle-strategy";
 import { buildStrategyCycleRollingReport, buildStrategyCycleRollingSchedule,
-  bridgeCycleMarketHistory, refreshRecentCycleBars, resolveStrategyCycleRecentSignals, runStrategyCycleCloseBacktest, strategyCycleRecentSignals,
+  bridgeCycleMarketHistory, refreshRecentCycleBars, resolveRuleLockedCycleSnapshots,
+  resolveStrategyCycleRecentSignals, runStrategyCycleCloseBacktest, strategyCycleRecentSignals,
   type StrategyCycleSelectionSnapshot } from "../lib/analysis/strategy-cycle-validation";
 import {
   cycleTaskHistoryDigest, cycleTaskRecentPrefixDigests, reusableCycleTaskSnapshots, type StoredStrategyCycleValidationTask,
 } from "../lib/analysis/strategy-cycle-validation-store";
 import { SCREENING_RESULT_MODEL_VERSION } from "../lib/analysis/strategy-combinations";
-import { DEFAULT_POSITION_OVERLAY_OPTIONS } from "../lib/analysis/sma-position-overlay";
+import { waitForScreeningBatchInLocalEngine } from "../lib/analysis/screening-local-engine-client";
+import {
+  CYCLE_POSITION_OVERLAY_OPTIONS,
+  DEFAULT_POSITION_OVERLAY_OPTIONS,
+  NO_REBOUND_POSITION_OVERLAY_OPTIONS,
+  SmaPositionOverlay,
+} from "../lib/analysis/sma-position-overlay";
 import type { MarketSeries } from "../lib/market/types";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -48,6 +56,24 @@ function seed(input = series()) {
   return createValidatedCycleStrategy(input, schedule.decisionIndexes.map((index) => snapshot(input, index)),
     14, 10, settings, afterClose);
 }
+
+test("officially verified corrections beyond the recent tail require replacement selections", () => {
+  const profile = seed();
+  const input = series();
+  const affectedIndex = 22;
+  const bar = input.bars[affectedIndex]!;
+  bar.close += 0.25;
+  const verified = new Set([bar.time]);
+  assert.throws(() => prepareValidatedCycleHistory(profile, input), ValidatedCycleError);
+  assert.equal(prepareValidatedCycleHistory(profile, input, true, verified).firstChangedTime, bar.time);
+  const repaired = seed(input);
+  const merged = mergeValidatedCycleRepair(profile, repaired, true, verified);
+  assert.equal(merged.series.bars[affectedIndex]!.close, bar.close);
+  assert.deepEqual(merged.report, repaired.report);
+  const incomplete = { ...repaired, snapshots: repaired.snapshots.filter((s) => s.decisionTime < bar.time) };
+  assert.throws(() => mergeValidatedCycleRepair(profile, incomplete, true, verified),
+    (error) => error instanceof ValidatedCycleError && error.code === "gap");
+});
 
 test("validated shortcut preserves the complete historical report and clones its inputs", () => {
   const input = series();
@@ -277,18 +303,22 @@ test("shortcuts render the screening period, full-history end and inherited posi
     .includes(zhCN.validatedCycle.errors.storage));
 });
 
-test("validated chart defaults to the last 128 sessions without trimming stored history", () => {
-  const input = series(180);
-  input.bars = input.bars.map((bar) => ({ ...bar, timestamp: bar.timestamp - 700 * 86_400_000,
+test("validated chart focuses the latest market sessions without advancing the saved report", () => {
+  const market = series(182);
+  market.bars = market.bars.map((bar) => ({ ...bar, timestamp: bar.timestamp - 700 * 86_400_000,
     time: new Date(bar.timestamp - 700 * 86_400_000).toISOString().slice(0, 10) }));
+  const input = { ...market, bars: market.bars.slice(0, 180) };
   const schedule = buildStrategyCycleRollingSchedule(input.bars, 150, 10)!;
   const profile = createValidatedCycleStrategy(input, schedule.decisionIndexes.map((index) => snapshot(input, index)),
     150, 10, settings, afterClose);
-  assert.deepEqual(validatedCycleFocusRange(profile), { startTime: input.bars[52]!.time, endTime: input.bars[179]!.time });
+  assert.deepEqual(validatedCycleFocusRange(profile, market.bars), {
+    startTime: market.bars[54]!.time, endTime: market.bars[181]!.time,
+  });
+  assert.equal(profile.report.evaluationEndTime, input.bars[179]!.time);
   assert.equal(profile.series.bars.length, 180);
   assert.equal(profile.startTime, input.bars[30]!.time);
   const short = seed();
-  assert.equal(validatedCycleFocusRange(short).startTime, short.startTime);
+  assert.equal(validatedCycleFocusRange(short, short.series.bars)?.startTime, short.startTime);
   const markup = renderToStaticMarkup(createElement(ValidatedCycleShortcuts, {
     records: [profile], error: false, embedded: true, onOpen() {},
   }));
@@ -319,6 +349,23 @@ test("unfinished screening reuses its completed prefix across dates and rejects 
   assert.deepEqual(await reusableCycleTaskSnapshots(task, await signature(updated, "sharpe"), updated.bars), []);
   updated.bars[2]!.close += 1;
   assert.deepEqual(await reusableCycleTaskSnapshots(task, await signature(updated), updated.bars), []);
+});
+
+test("switching to bounded parameters preserves compatible task windows and pre-calibration history", async () => {
+  const input = series(55);
+  const last = input.bars.length - 1;
+  assert.equal(input.bars[last - 2]!.time, "2026-11-19");
+  const signature = {
+    resultModelVersion: SCREENING_RESULT_MODEL_VERSION, barCount: input.bars.length,
+    historyDigest: await cycleTaskHistoryDigest(input.bars), lastBar: input.bars[last]!.time,
+    objective: "totalReturn",
+  };
+  const stable = snapshot(input, last - 2);
+  const changed = snapshot(input, last - 1);
+  const other = { ...snapshot(input, last), screeningWindow: 15 };
+  const task = { signature: JSON.stringify(signature), snapshots: [stable, changed, other] } as StoredStrategyCycleValidationTask;
+  const next = JSON.stringify({ ...signature, cycleParameterProfile: NIKKEI_TEN_SESSION_PROFILE });
+  assert.deepEqual(await reusableCycleTaskSnapshots(task, next, input.bars), [stable, other]);
 });
 
 test("serializing and resuming the close checkpoint matches full replay across appended dates", () => {
@@ -443,4 +490,222 @@ test("primary refresh and task reuse both respect the two-session revision windo
   later.bars[27] = merged.bars[27]!;
   later.bars[28] = merged.bars[28]!;
   assert.deepEqual(await reusableCycleTaskSnapshots(task, await signature(later), later.bars), task.snapshots.slice(0, 1));
+});
+
+test("rule-locked decision dates are state-invariant across all 4 lock reasons and match full screening", () => {
+  const input = series(42);
+  // Bars 0..19: flat around 100 so roc-momentum(1) target is 0 before bar 20
+  for (let i = 0; i < 20; i += 1) {
+    const close = 100;
+    input.bars[i] = { ...input.bars[i]!, open: close, high: close + 0.5, low: close - 0.5, close };
+  }
+  // Bar 20: +5% jump with close slightly below open so it is a scheduled decision day and roc-momentum(1) triggers increase -> enters 100%
+  input.bars[20] = { ...input.bars[20]!, open: 105.2, high: 105.5, low: 104.5, close: 105 };
+  // Bar 21: >4% drop from entryClose=105 (105 * 0.96 = 100.8) within 5-session window -> triggers early-stop
+  input.bars[21] = { ...input.bars[21]!, open: 101, high: 101.2, low: 99.8, close: 100 };
+  // Bars 22..25: inside 5-session post-stop cooldown without bullish engulfing -> triggers stop-wait
+  for (let i = 22; i <= 25; i += 1) {
+    const close = 100 - (i - 21) * 0.2;
+    input.bars[i] = { ...input.bars[i]!, open: close + 0.05, high: close + 0.3, low: close - 0.3, close };
+  }
+  // Bars 26..29: past cooldown (blockedUntil = 27), flat account with declining WMA7 and no engulfing -> triggers wma-gate
+  for (let i = 26; i <= 29; i += 1) {
+    const close = 99 - (i - 25) * 0.25;
+    input.bars[i] = { ...input.bars[i]!, open: close + 0.05, high: close + 0.3, low: close - 0.3, close };
+  }
+  // Bar 30: +4% jump to 102 so WMA7 turns positive and roc-momentum(1) triggers increase -> enters 100%
+  input.bars[30] = { ...input.bars[30]!, open: 102.2, high: 102.5, low: 101.5, close: 102 };
+  // Bars 31..36: hold for >5 sessions (past early-stop window) around 102.5
+  for (let i = 31; i <= 36; i += 1) {
+    const close = 102.5;
+    input.bars[i] = { ...input.bars[i]!, open: close, high: close + 0.4, low: close - 0.4, close };
+  }
+  // Bar 37: sharp drop below EMA7 exceeding 2 * prevATR14 with green close>open so it is a scheduled decision day -> triggers atr-shock
+  input.bars[37] = { ...input.bars[37]!, open: 97.8, high: 100.2, low: 97.5, close: 98 };
+  for (let i = 38; i < 42; i += 1) {
+    const close = 98 - (i - 37) * 0.2;
+    input.bars[i] = { ...input.bars[i]!, open: close + 0.05, high: close + 0.3, low: close - 0.3, close };
+  }
+
+  const cycleSettings: ValidatedCycleSettings = {
+    ...settings,
+    positionOverlay: NO_REBOUND_POSITION_OVERLAY_OPTIONS,
+  };
+  const schedule = buildStrategyCycleRollingSchedule(input.bars, 22, 10)!;
+  const fullSnapshots = schedule.decisionIndexes.map((index) => snapshot(input, index));
+  const reusable = new Map<string, StrategyCycleSelectionSnapshot>();
+  const reportCache = new Map();
+  const seenReasons = new Set<string>();
+
+  for (const decisionIndex of schedule.decisionIndexes) {
+    const locked = resolveRuleLockedCycleSnapshots(
+      input.bars,
+      schedule,
+      [10],
+      cycleSettings,
+      reusable,
+      (reason) => zhCN.cycleValidation.ruleLockedLabels[reason],
+      reportCache,
+    );
+    for (const item of locked) {
+      assert.ok(item.ruleLockReason);
+      seenReasons.add(item.ruleLockReason);
+      assert.deepEqual(strategyCycleRecentSignals(input.bars, item, item.decisionIndex), []);
+    }
+    const key = `10:${decisionIndex}`;
+    if (!reusable.has(key)) {
+      reusable.set(key, snapshot(input, decisionIndex));
+    }
+  }
+
+  assert.ok(seenReasons.has("early-stop"));
+  assert.ok(seenReasons.has("stop-wait"));
+  assert.ok(seenReasons.has("wma-gate"));
+  assert.ok(seenReasons.has("atr-shock"));
+
+  // Verify state invariance on every rule-locked snapshot across all 6 signal branches
+  const probe = new SmaPositionOverlay(input.bars, NO_REBOUND_POSITION_OVERLAY_OPTIONS, 0, 1);
+  for (let i = schedule.evaluationStartIndex; i <= schedule.evaluationEndIndex; i += 1) {
+    const item = reusable.get(`10:${i}`);
+    if (item?.ruleLockReason) {
+      const before = probe.checkpoint();
+      assert.equal(probe.cycleDecisionRuleLockAt(i), item.ruleLockReason);
+      const branches = [
+        () => { probe.close(i, false, false, false); },
+        () => { probe.close(i, true, false, false); },
+        () => { probe.request("increase", 1, i); probe.close(i, true, true, false); },
+        () => { probe.request("increase", 0.6, i); probe.close(i, true, true, false); },
+        () => { probe.request("reduce", 0.4, i); probe.close(i, true, false, true); },
+        () => { probe.request("reduce", 0, i); probe.close(i, true, false, true); },
+      ];
+      probe.restore(before);
+      branches[0]!();
+      const expected = { ...probe.checkpoint(), lastIncreaseRequestIndex: 0 };
+      for (const branch of branches.slice(1)) {
+        probe.restore(before);
+        branch();
+        assert.deepEqual({ ...probe.checkpoint(), lastIncreaseRequestIndex: 0 }, expected);
+      }
+      probe.restore(before);
+    }
+    if (item) {
+      const recent = strategyCycleRecentSignals(input.bars, item, i);
+      const direction = recent.at(-1)?.direction;
+      if (direction) probe.request(direction, recent.at(-1)!.targetAllocation, i);
+      probe.close(i, recent.length > 0, direction === "increase", direction === "reduce");
+    } else {
+      probe.close(i, false);
+    }
+  }
+
+  const fullReport = buildStrategyCycleRollingReport(input.bars, fullSnapshots, 22, 10, cycleSettings);
+  const acceleratedSnapshots = schedule.decisionIndexes.map((index) => reusable.get(`10:${index}`)!);
+  const acceleratedReport = buildStrategyCycleRollingReport(input.bars, acceleratedSnapshots, 22, 10, cycleSettings);
+  assert.equal(acceleratedReport.updateReturn, fullReport.updateReturn);
+  assert.equal(acceleratedReport.newOnConflictReturn, fullReport.newOnConflictReturn);
+  assert.deepEqual(acceleratedReport.rebalances, fullReport.rebalances);
+  assert.equal(acceleratedReport.decisionCount, fullReport.decisionCount);
+  assert.equal(
+    acceleratedReport.dayDiagnostics?.filter((day) => day.winner !== undefined).length,
+    acceleratedReport.decisionCount,
+  );
+});
+
+test("advanceRuleLockedValidatedCycle fast-forwards rule-locked daily continuation without screening", () => {
+  const full = series(34);
+  for (let i = 0; i < 29; i += 1) {
+    const close = 110 - i * 0.25;
+    full.bars[i] = { ...full.bars[i]!, open: close + 0.05, high: close + 0.3, low: close - 0.3, close };
+  }
+  // Bars 29..31: continuing mild WMA7 decline without engulfing -> rule-locked ("wma-gate")
+  for (let i = 29; i <= 31; i += 1) {
+    const close = 102.5 - (i - 28) * 0.25;
+    full.bars[i] = { ...full.bars[i]!, open: close + 0.05, high: close + 0.3, low: close - 0.3, close };
+  }
+  // Bar 32: WMA7 turns positive with close slightly below open -> scheduled decision day that is NOT rule-locked
+  full.bars[32] = { ...full.bars[32]!, open: 103.6, high: 103.8, low: 103.2, close: 103.5 };
+  full.bars[33] = { ...full.bars[33]!, open: 104.2, high: 104.5, low: 103.8, close: 104.0 };
+
+  const cycleSettings: ValidatedCycleSettings = {
+    ...settings,
+    positionOverlay: NO_REBOUND_POSITION_OVERLAY_OPTIONS,
+  };
+  const initialSeries: MarketSeries = { ...full, bars: full.bars.slice(0, 29) };
+  const initialSchedule = buildStrategyCycleRollingSchedule(initialSeries.bars, 14, 10)!;
+  const initialProfile = createValidatedCycleStrategy(
+    initialSeries,
+    initialSchedule.decisionIndexes.map((index) => snapshot(initialSeries, index)),
+    14,
+    10,
+    cycleSettings,
+    new Date("2026-11-05T07:00:00Z"),
+  );
+
+  // Fast-forward across bars 29..31 (rule-locked) and stop before bar 32 (unlocked decision day)
+  const advanced = advanceRuleLockedValidatedCycle(
+    initialProfile,
+    full,
+    (reason) => zhCN.cycleValidation.ruleLockedLabels[reason],
+    new Date("2026-11-05T07:00:00Z"),
+  );
+  assert.equal(advanced.series.bars.length, 32);
+  assert.equal(advanced.report.evaluationEndTime, full.bars[31]!.time);
+  assert.equal(advanced.provenance, "cycle-rule-locked");
+  const addedSnapshots = advanced.snapshots.slice(initialProfile.snapshots.length);
+  assert.ok(addedSnapshots.length > 0);
+  assert.ok(addedSnapshots.every((item) => item.ruleLockReason === "wma-gate"));
+
+  // Compare against screening bars 29..31 with real winners
+  const through31Series: MarketSeries = { ...full, bars: full.bars.slice(0, 32) };
+  const through31Schedule = buildStrategyCycleRollingSchedule(through31Series.bars, 17, 10)!;
+  const screened31 = createValidatedCycleStrategy(
+    through31Series,
+    through31Schedule.decisionIndexes.map((index) => snapshot(through31Series, index)),
+    17,
+    10,
+    cycleSettings,
+    new Date("2026-11-05T07:00:00Z"),
+  );
+  assert.equal(advanced.report.updateReturn, screened31.report.updateReturn);
+  assert.deepEqual(advanced.report.rebalances, screened31.report.rebalances);
+});
+
+test("waitForScreeningBatchInLocalEngine drops rule-locked skipped jobIds returned by onCompleted", async () => {
+  const originalFetch = globalThis.fetch;
+  const completedIds: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.endsWith("/screening/job-statuses")) {
+      return new Response(
+        JSON.stringify({
+          jobs: [
+            { jobId: "job-1", status: "completed" },
+            { jobId: "job-2", status: "cancelled" },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    if (url.endsWith("/screening/jobs/job-1/result")) {
+      return new Response(
+        JSON.stringify({ singleResults: [], results: [] }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    return new Response("Not Found", { status: 404 });
+  }) as typeof fetch;
+
+  try {
+    await waitForScreeningBatchInLocalEngine(
+      ["job-1", "job-2"],
+      {},
+      (jobId) => {
+        completedIds.push(jobId);
+        return ["job-2"];
+      },
+    );
+    assert.deepEqual(completedIds, ["job-1"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

@@ -1,4 +1,5 @@
 import type { BacktestSettings } from "./backtest";
+import type { CycleParameterProfile } from "./cycle-parameter-profile";
 import type { ScreeningObjective, ScreeningCandidate } from "./screening";
 import type { CombinationScreeningProgress } from "./strategy-combinations";
 import type {
@@ -26,6 +27,7 @@ export interface LocalScreeningJobRequest {
     signature: string;
   };
   options: {
+    cycleParameterProfile?: CycleParameterProfile;
     candidates?: ScreeningCandidate[];
     objective?: ScreeningObjective;
     entryFilters?: MovingAverageSlopeFilter[];

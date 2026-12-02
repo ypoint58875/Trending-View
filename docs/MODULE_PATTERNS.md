@@ -992,8 +992,8 @@ inside the eligible-family domain without catalog-horizon filtering, keep the be
 crossing per pair, and retain
 every pair up to the
 4,096 safety bound, then compare 50/50, 60/40, 40/60, 70/30, and 30/70. With
-55 strategies, all55 eligible families create at most
-`choose(55, 2) = 1,485` pairs before declared-equivalence exclusions. Store and replay
+54 active strategies, eligible families create at most
+`choose(54, 2) = 1,431` pairs before declared-equivalence exclusions. Store and replay
 `strategyAEntryFilter` and `strategyBEntryFilter` independently, including
 mixed filtered/unfiltered and different-EMA legs. Final presentation is a separate
 bounded view: keep one best result per unordered strategy-ID pair, then sort

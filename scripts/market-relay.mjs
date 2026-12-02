@@ -37,6 +37,10 @@ const allowedTargets = new Map([
     "qt.gtimg.cn",
     ["/q="],
   ],
+  [
+    "cdn.cboe.com",
+    ["/api/global/us_indices/daily_prices/"],
+  ],
 ]);
 const forwardedHeaderNames = new Set([
   "accept",

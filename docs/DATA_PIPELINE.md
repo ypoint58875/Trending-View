@@ -1,5 +1,24 @@
 # Data Pipeline
 
+Cycle Validation refreshes the official Nikkei daily OHLC series on Start or
+Continue. The verification interval covers the latest 32 completed sessions
+and any longer interval since the earliest selected account anchor. Primary
+volume stays attached to each quote. The first verified price change marks
+the start of the screening and replay repair. An unavailable or missing
+official close leaves the last published cycle account in place.
+
+Trend risk refresh hydrates immediately from the bundled snapshot, verified seed,
+and local D1 `trend_risk_cache`, returning cached VIX and HYG/IEF observations
+without blocking startup while background refresh appends newer upstream closes.
+Cboe publishes a full CSV, so only its new rows are retained. The Yahoo request
+starts on the prior credit watermark to obtain the adjustment overlap and new
+sessions. The two feeds can advance independently. A shared in-flight request
+coalesces overlapping refreshes. Validated cycle profiles and the latest cycle
+validation task also mirror bidirectionally between browser IndexedDB and local
+D1 (`trend_risk_cache` portable keys) via `/api/portable-cycle-state`, so
+copying the project directory to another computer automatically restores recent
+validated sessions and canonical history.
+
 ## Holding-dependent full-screen research supplementation
 
 research/nikkei-holding-rescreen/run.ts reuses original full-screen10-session

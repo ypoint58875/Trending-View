@@ -1,5 +1,22 @@
 # Cache Policy
 
+Explicit cycle verification bypasses the HTTP cache for the official Nikkei
+CSV. The returned series uses the existing bounded market source snapshot
+store for diagnostics. Verified prices are persisted with the completed
+cycle account through its normal revision-controlled write.
+
+The trend auxiliary route returns locally hydrated risk inputs immediately on
+non-forced requests and checks for new upstream risk inputs in the background
+every 15 minutes while the workspace is visible. The manual refresh requests an
+immediate upstream check. D1 stores a bounded supplement per feed using its
+baseline and latest date, plus portable mirrors of validated cycle profiles and
+the latest cycle task. Browser `localStorage` also caches the compact VIX and
+credit arrays (`quantscope.trend-auxiliary-risk.v1`) so V5-Opt chart regions
+render immediately on startup before the network response completes.
+A changed bundled baseline invalidates the old supplement for that feed.
+Temporary upstream failures preserve cached values and the seven-day
+as-of age limit continues to govern replay.
+
 ## Holding rescreen research retention
 
 research/nikkei-holding-rescreen/data/<identity> retains frozen inputs,raw bars,

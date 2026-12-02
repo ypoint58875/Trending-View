@@ -533,12 +533,16 @@ export async function fetchYahooSeries(
   requestedLimit = 1000,
   fetchImpl: typeof fetch = fetch,
   requestCache: RequestCache = "default",
+  dailyStart?: string,
 ): Promise<MarketSeries> {
   const symbol = yahooSymbolForInstrument(instrument);
   const settings = intervalSettings[interval];
   const url = new URL(`${CHART_ENDPOINT}/${encodeURIComponent(symbol)}`);
   url.searchParams.set("interval", settings.interval);
-  if (requestsExtendedDailyHistory(interval, requestedLimit)) {
+  if (interval === "1d" && dailyStart) {
+    url.searchParams.set("period1", String(Date.parse(dailyStart) / 1000));
+    url.searchParams.set("period2", String(Math.floor(Date.now() / 1000)));
+  } else if (requestsExtendedDailyHistory(interval, requestedLimit)) {
     url.searchParams.set(
       "period1",
       String(DAILY_HISTORY_START_TIMESTAMP_SECONDS),

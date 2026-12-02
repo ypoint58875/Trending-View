@@ -11,7 +11,7 @@ import {
   type CanonicalMarketSourceDefinition,
 } from "./canonical";
 import { DAILY_HISTORY_LIMIT } from "./history";
-import { supplementNikkeiMissingBars } from "./nikkei-freshness";
+import { NikkeiCycleVerificationError, supplementNikkeiMissingBars, verifyNikkeiCycleOhlc } from "./nikkei-freshness";
 import { measureMarketSeriesQuality } from "./quality";
 import {
   mergeCanonicalMarketSeries,
@@ -66,6 +66,7 @@ async function requestMarketSeries(
   mode: "history" | "latest",
   limit: number,
   options: ShortcutMarketRefreshOptions,
+  fresh = false,
 ): Promise<MarketSeries> {
   const params = new URLSearchParams({
     secid: definition.instrument.secid,
@@ -80,11 +81,12 @@ async function requestMarketSeries(
     strictProvider: "1",
     audit: "1",
   });
+  if (fresh) params.set("fresh", "1");
   const response = await (options.fetcher ?? fetch)(
     `/api/market?${params}`,
     {
       signal: options.signal,
-      cache: mode === "latest" ? "no-store" : "no-cache",
+      cache: mode === "latest" || fresh ? "no-store" : "no-cache",
     },
   );
   const payload = (await response.json()) as unknown;
@@ -103,6 +105,24 @@ async function requestMarketSeries(
     );
   }
   return payload;
+}
+
+export async function verifyNikkeiCycleMarketSeries(series: MarketSeries, signal: AbortSignal, anchor?: string,
+  through?: string) {
+  const profile = resolveCanonicalMarketProfile(series.instrument);
+  const definition = profile.backups.find((item) => item.provider === "nikkei");
+  if (!definition) throw new NikkeiCycleVerificationError();
+  let official: MarketSeries;
+  try {
+    official = await requestMarketSeries(definition, "history", DAILY_HISTORY_LIMIT, { signal }, true);
+    await writeMarketSourceSnapshot(official, profile, "history");
+    signal.throwIfAborted();
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    throw new NikkeiCycleVerificationError(series.bars.at(-1)?.time);
+  }
+  return verifyNikkeiCycleOhlc(series, through
+    ? { ...official, bars: official.bars.filter((bar) => bar.time <= through) } : official, anchor);
 }
 
 export async function refreshShortcutMarketInstrument(

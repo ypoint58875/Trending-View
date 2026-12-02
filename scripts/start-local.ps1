@@ -131,9 +131,30 @@ function Test-QuantScopeReady {
 function Test-LocalPortInUse {
   param([int]$Port = $applicationRuntime.Port)
 
-  $listeners = [System.Net.NetworkInformation.IPGlobalProperties]::`
-    GetIPGlobalProperties().GetActiveTcpListeners()
-  return [bool]($listeners | Where-Object { $_.Port -eq $Port })
+  $listener = [System.Net.Sockets.TcpListener]::new(
+    [System.Net.IPAddress]::Parse($runtimeHost), $Port
+  )
+  $listener.ExclusiveAddressUse = $true
+  try {
+    $listener.Start()
+    return $false
+  } catch [System.Net.Sockets.SocketException] {
+    if ($_.Exception.SocketErrorCode -in @("AddressAlreadyInUse", "AccessDenied")) {
+      return $true
+    }
+    throw
+  } finally {
+    $listener.Stop()
+  }
+}
+
+function Get-LocalPortListenerProcessIds {
+  param([int]$Port)
+
+  $addresses = @($runtimeHost, "0.0.0.0", "::", "::ffff:$runtimeHost")
+  Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.OwningProcess -gt 0 -and $_.LocalAddress -in $addresses } |
+    Select-Object -ExpandProperty OwningProcess -Unique
 }
 
 function Test-QuantScopeMarketRelayReady {
@@ -364,14 +385,7 @@ function Remove-UnhealthyQuantScopeRuntimeListener {
     [string]$Root = $projectRoot,
     [scriptblock]$ListeningProcessIds = {
       param([int]$TargetPort)
-      return @(
-        Get-NetTCPConnection `
-          -LocalPort $TargetPort `
-          -State Listen `
-          -ErrorAction SilentlyContinue |
-          Select-Object -ExpandProperty OwningProcess -Unique |
-          Where-Object { $_ -gt 0 }
-      )
+      Get-LocalPortListenerProcessIds -Port $TargetPort
     },
     [scriptblock]$ProcessLookup = {
       param([int]$TargetProcessId)
@@ -435,14 +449,7 @@ function Get-LocalPortOwnerDescription {
     $Runtime,
     [scriptblock]$ListeningProcessIds = {
       param([int]$TargetPort)
-      return @(
-        Get-NetTCPConnection `
-          -LocalPort $TargetPort `
-          -State Listen `
-          -ErrorAction SilentlyContinue |
-          Select-Object -ExpandProperty OwningProcess -Unique |
-          Where-Object { $_ -gt 0 }
-      )
+      Get-LocalPortListenerProcessIds -Port $TargetPort
     }
   )
 
@@ -494,6 +501,16 @@ function Test-DependenciesReady {
 
   if (-not (Test-Path -LiteralPath (Join-Path $Root "node_modules"))) {
     return $false
+  }
+
+  $requiredBins = @(
+    (Join-Path $Root "node_modules\.bin\wrangler.cmd"),
+    (Join-Path $Root "node_modules\.bin\vinext.cmd")
+  )
+  foreach ($binPath in $requiredBins) {
+    if (-not (Test-Path -LiteralPath $binPath)) {
+      return $false
+    }
   }
 
   try {

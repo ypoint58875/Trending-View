@@ -24,6 +24,7 @@ const expectedIds = [
   "supertrend",
   "ichimoku",
   "rsi",
+  "rsi10PriceSpeed",
   "macd",
   "kdj",
   "stochasticRsi",
@@ -62,7 +63,7 @@ test("registers all configurable chart indicators once", () => {
     INDICATORS.map((indicator) => indicator.id),
     expectedIds,
   );
-  assert.equal(new Set(expectedIds).size, 42);
+  assert.equal(new Set(expectedIds).size, 43);
 
   for (const indicator of INDICATORS) {
     const keys = indicator.parameters.map((parameter) => parameter.key);
@@ -90,6 +91,8 @@ test("creates independent defaults for every indicator", () => {
     smoothK: 3,
     smoothD: 3,
   });
+  assert.deepEqual(getDefaultIndicatorParameters("rsi10PriceSpeed"), { speedWindow: 5 });
+  assert.equal(getIndicator("rsi10PriceSpeed").placement, "pane");
   assert.equal(getIndicator("sma").placement, "overlay");
   assert.equal(getIndicator("macd").placement, "pane");
 

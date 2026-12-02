@@ -208,7 +208,7 @@ import type {
   MarketTemporaryQuote,
 } from "@/lib/market/types";
 import { DAILY_HISTORY_LIMIT } from "@/lib/market/history";
-import { supplementNikkeiMissingBars } from "@/lib/market/nikkei-freshness";
+import { NikkeiCycleVerificationError, supplementNikkeiMissingBars } from "@/lib/market/nikkei-freshness";
 import {
   mergeCanonicalMarketSeries,
   mergePreferredTemporaryQuote,
@@ -1089,6 +1089,7 @@ function MovingAverageSlopeFilterFields({
 
 export function MarketWorkspace() {
   const sharedMarket = useWorkspaceMarket();
+  const reloadTrendRiskInputs = sharedMarket.reloadAuxiliary;
   const validatedCycles = useValidatedCycles();
   const [activeValidatedKey, setActiveValidatedKey] = useState<string | null>(null);
   const [validatedChartOpenRevision, setValidatedChartOpenRevision] = useState(0);
@@ -1099,7 +1100,7 @@ export function MarketWorkspace() {
     useState<MarketInstrument>(defaultInstrument);
   const [seriesState, setSeries] = useState<MarketSeries | null>(null);
   const localSeries = isMarketSeries(seriesState) ? seriesState : null;
-  const sharedSeries = [sharedMarket.series, sharedMarket.nikkei].find(value => value &&
+  const sharedSeries = [sharedMarket.nikkei, sharedMarket.series].find(value => value &&
     canonicalMarketInstrumentKey(value.instrument) === canonicalMarketInstrumentKey(instrument));
   const series = localSeries && sharedSeries ? preferWorkspaceSeries(localSeries, sharedSeries) : localSeries;
   const [researchInterval] = useState<WorkspaceInterval>(DAILY_INTERVAL);
@@ -1192,12 +1193,13 @@ export function MarketWorkspace() {
   const smaOverlay = useSmaPositionOverlayPreferences();
   useEffect(() => {
     if (!series || !smaOverlay.ready) return;
-    let disposed = false;
-    void seedCompletedValidatedCycles(series, CYCLE_POSITION_OVERLAY_OPTIONS).catch((error) => {
-      if (!disposed) setCycleSyncNotice(error instanceof ValidatedCycleError
-        ? validatedCycleErrorMessage(error) : copy.validatedCycle.errors.storage);
+    const controller = new AbortController();
+    void seedCompletedValidatedCycles(series, CYCLE_POSITION_OVERLAY_OPTIONS, controller.signal).catch((error) => {
+      if (!controller.signal.aborted) setCycleSyncNotice(error instanceof NikkeiCycleVerificationError
+        ? copy.cycleValidation.officialVerificationPending.replace("{date}", error.date ?? "—")
+        : error instanceof ValidatedCycleError ? validatedCycleErrorMessage(error) : copy.validatedCycle.errors.storage);
     });
-    return () => { disposed = true; };
+    return () => controller.abort();
   }, [series, smaOverlay.ready]);
   const [screeningError, setScreeningError] = useState<
     ScreeningValidationErrorCode | "volume-unavailable" | "run" | ""
@@ -1369,12 +1371,14 @@ export function MarketWorkspace() {
   const cyclesForInstrument = (target: MarketInstrument) => validatedCycles.records.filter((record) =>
     canonicalMarketInstrumentKey(record.series.instrument) === canonicalMarketInstrumentKey(target));
   const contextMarketSeriesForRecord = (record: ValidatedCycleStrategy): MarketSeries => {
+    const instrumentKey = canonicalMarketInstrumentKey(record.series.instrument);
+    if (series && canonicalMarketInstrumentKey(series.instrument) === instrumentKey) return series;
     const key = savedBacktestInstrumentKey(record.series.instrument);
-    const latest = series && canonicalMarketInstrumentKey(series.instrument) === canonicalMarketInstrumentKey(record.series.instrument)
-      ? series : refreshedShortcutMarkets.get(key)?.canonicalSeries;
-    return latest && latest.bars.length >= record.series.bars.length &&
-      (latest.bars.at(-1)?.time ?? "") >= (record.series.bars.at(-1)?.time ?? "")
-      ? latest : record.series;
+    const latest = refreshedShortcutMarkets.get(key)?.canonicalSeries;
+    const shared = [sharedMarket.nikkei, sharedMarket.series].find(value => value &&
+      canonicalMarketInstrumentKey(value.instrument) === instrumentKey);
+    const basis = latest ? preferWorkspaceSeries(record.series, latest) : record.series;
+    return shared ? preferWorkspaceSeries(basis, shared) : basis;
   };
   const orphanCycles = validatedCycles.records.filter((record) => !savedBacktestGroups.some((group) =>
     canonicalMarketInstrumentKey(record.series.instrument) === canonicalMarketInstrumentKey(group.instrument)));
@@ -1392,6 +1396,10 @@ export function MarketWorkspace() {
     () => getStrategiesForInterval(researchInterval),
     [researchInterval],
   );
+  const archivedStrategyOption = (id: StrategyId | "") =>
+    id && !availableStrategies.some((strategy) => strategy.id === id) ? (
+      <option value={id} hidden>{copy.strategies[id].name}</option>
+    ) : null;
   const instrumentShortcutFolders = useMemo(
     () =>
       savedBacktestFolders.filter((folder) => folder.scope === "instrument"),
@@ -2529,6 +2537,7 @@ export function MarketWorkspace() {
     ) {
       return false;
     }
+    reloadTrendRiskInputs();
     if (refreshActive) {
       primaryBackoffRef.current = {
         instrumentKey: "",
@@ -2630,6 +2639,7 @@ export function MarketWorkspace() {
   }, [
     instrument,
     refreshingSavedMarkets,
+    reloadTrendRiskInputs,
     savedBacktests,
     series,
     shortcutRefreshCoolingDown,
@@ -2638,6 +2648,7 @@ export function MarketWorkspace() {
 
   const requestImmediateMarketRefresh = useCallback(() => {
     if (researchInterval === INTRADAY_INTERVAL) {
+      reloadTrendRiskInputs();
       primaryBackoffRef.current = {
         instrumentKey: "",
         failures: 0,
@@ -2651,7 +2662,7 @@ export function MarketWorkspace() {
       return;
     }
     startSavedMarketRefresh(true);
-  }, [researchInterval, startSavedMarketRefresh]);
+  }, [reloadTrendRiskInputs, researchInterval, startSavedMarketRefresh]);
 
   useEffect(() => {
     if (
@@ -2846,7 +2857,7 @@ export function MarketWorkspace() {
     });
   }, [appliedChartRange, endDate, series, startDate]);
   const appliedChartFocusRange =
-    activeValidated ? validatedCycleFocusRange(activeValidated) : appliedChartRange.kind === "screening" || appliedChartRange.kind === "saved-recent"
+    activeValidated && series ? validatedCycleFocusRange(activeValidated, series.bars) : appliedChartRange.kind === "screening" || appliedChartRange.kind === "saved-recent"
       ? encompassingScreeningWindow(appliedChartWindows)
       : null;
   const primaryAppliedChartWindow = appliedChartWindows.at(-1) ?? null;
@@ -5088,9 +5099,10 @@ export function MarketWorkspace() {
       setCycleSyncNotice(status === "absent" ? "" : copy.validatedCycle[status]);
     } catch (error) {
       const code = error instanceof ValidatedCycleError ? error.code : "storage";
-      setCycleSyncNeedsRepair(code === "gap" || code === "history");
-      setCycleSyncNotice(error instanceof ValidatedCycleError
-        ? validatedCycleErrorMessage(error) : copy.validatedCycle.errors.storage);
+      setCycleSyncNeedsRepair(code === "gap" || code === "history" || error instanceof NikkeiCycleVerificationError);
+      setCycleSyncNotice(error instanceof NikkeiCycleVerificationError
+        ? copy.cycleValidation.officialVerificationPending.replace("{date}", error.date ?? "—")
+        : error instanceof ValidatedCycleError ? validatedCycleErrorMessage(error) : copy.validatedCycle.errors.storage);
     }
   };
 
@@ -6172,7 +6184,9 @@ export function MarketWorkspace() {
       >
         <div className="indicator-settings-title">
           <span>{copy.indicatorSettings.eyebrow}</span>
-          <strong>{copy.indicators[focusedIndicator].name}</strong>
+          <strong title={focusedIndicator === "rsi10PriceSpeed" ? copy.indicators.rsi10PriceSpeed.description : undefined}>
+            {copy.indicators[focusedIndicator].name}
+          </strong>
         </div>
         {focusedIndicatorVolumeUnavailable ? (
           <span className="indicator-volume-warning" role="status">
@@ -6403,8 +6417,9 @@ export function MarketWorkspace() {
               <>
               <Suspense fallback={<div className="chart-state" />}>
                <PriceChart
-                bars={activeValidated?.series.bars ?? series.bars}
-                contextSeries={isNikkeiCycleInstrument((activeValidated?.series ?? series).instrument) ? (activeValidated?.series ?? series) : undefined}
+                bars={series.bars}
+                latestBarStatus={series.latestBarStatus}
+                contextSeries={isNikkeiCycleInstrument(series.instrument) ? series : undefined}
                 interval={researchInterval}
                 trades={
                   !activeValidated && appliedBacktest && "trades" in appliedBacktest
@@ -7409,6 +7424,7 @@ export function MarketWorkspace() {
                   }
                 >
                   <option value="">{copy.lab.noStrategyA}</option>
+                  {archivedStrategyOption(strategyAId)}
                   {availableStrategies.map((strategy) => (
                     <option
                       key={strategy.id}
@@ -7463,6 +7479,7 @@ export function MarketWorkspace() {
                   }
                 >
                   <option value="">{copy.lab.noStrategyB}</option>
+                  {archivedStrategyOption(strategyBId)}
                   {availableStrategies.map((strategy) => (
                     <option
                       key={strategy.id}
@@ -7515,6 +7532,7 @@ export function MarketWorkspace() {
                   }
                 >
                   <option value="">{copy.lab.noStrategyC}</option>
+                  {archivedStrategyOption(strategyCId)}
                   {availableStrategies.map((strategy) => (
                     <option
                       key={strategy.id}

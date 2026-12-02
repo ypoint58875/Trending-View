@@ -41,6 +41,7 @@ import {
   obv,
   roc,
   rsi,
+  rsi10PriceSpeedRatio,
   sma,
   stochasticRsi,
   supportResistanceBreaks,
@@ -81,8 +82,8 @@ import {
 import { defaultPriceDataZoomWindow, EChart, type DataZoomWindow } from "./EChart";
 import { buildContextQuantiles, completedContextSeries, CONTEXT_PERIODS, CONTEXT_QUANTILES } from "@/lib/analysis/market-context";
 import { buildRawWeeklyContext, smoothWeeklyContext, WEEKLY_CONTEXT_PERIODS } from "@/lib/analysis/weekly-market-context";
-import { buildContextBandSeries, buildV5OptChartAreas } from "@/lib/analysis/context-chart";
-import { useV5OptContext } from "./WorkspaceMarketProvider";
+import { buildContextBandSeries } from "@/lib/analysis/context-chart";
+import { useNikkeiCloseTargetChart } from "./WorkspaceMarketProvider";
 import { useWorkspaceSwitchPreferences } from "./useWorkspaceSwitchPreferences";
 import { setContextRegionsPreference } from "@/lib/analysis/workspace-switch-preferences";
 import { zhCN } from "../i18n/zh-CN";
@@ -107,6 +108,7 @@ export interface ChartStrategyConfiguration {
 
 interface PriceChartProps {
   bars: MarketBar[];
+  latestBarStatus?: MarketSeries["latestBarStatus"];
   contextSeries?: MarketSeries;
   interval: Extract<MarketInterval, "1d" | "1m">;
   trades?: BacktestTrade[];
@@ -260,8 +262,11 @@ export function formatPriceChartTooltipValue(value: unknown): string {
     : "—";
 }
 
+const RSI10_PRICE_SPEED_SERIES_ID = "rsi10-price-speed";
+
 interface PriceTooltipItem {
   axisValue?: string;
+  seriesId?: string;
   seriesName?: string;
   seriesType?: string;
   value?: unknown;
@@ -285,6 +290,7 @@ function candleRuleSummary(day: StrategyCycleDayDiagnostic) {
         ...(waiting ? [copy.blockers.wait] : []),
         ...(wmaBlocked ? [copy.blockers.wma] : []),
         ...(checks.get("sma200-first-entry") === false ? [copy.blockers.weakFirstEntry] : []),
+        ...(checks.get("skew-ig-stress") === false ? [copy.blockers.skewIgStress] : []),
       ]);
     }
     for (const key of ["engulf", "ema-turn", "rebound", "recovery", "shape-e"] as const) {
@@ -354,6 +360,15 @@ export function formatCandleTooltip(
   for (const item of items) {
     if (!item.seriesName || item.seriesName === labels.volume || item.seriesName === labels.close ||
       item.seriesType === "candlestick" || item.seriesType === "scatter" || item.value == null) continue;
+    if (item.seriesId === RSI10_PRICE_SPEED_SERIES_ID && typeof item.value === "number" && Number.isFinite(item.value)) {
+      const value = item.value;
+      const speed = copy.rsi10PriceSpeed;
+      const direction = value > 0 ? speed.rising : speed.falling;
+      const magnitude = Math.abs(value);
+      const leader = magnitude > 1 ? speed.rsiLeads : magnitude < 1 ? speed.priceLeads : speed.equal;
+      rows.push(row(item.seriesName, `${value > 0 ? "+" : ""}${value.toFixed(2)} · ${direction} · ${leader}`));
+      continue;
+    }
     rows.push(row(item.seriesName, formatPriceChartTooltipValue(item.value)));
   }
   if (day) {
@@ -570,6 +585,7 @@ export function buildIndicatorSeries(
   yAxisIndex: number,
   bollingerVisible = false,
   contextPeriod?: 20 | 60 | 200,
+  includeLatestBar = true,
 ): SeriesOption[] {
   const parameters = {
     ...getDefaultIndicatorParameters(indicator),
@@ -1158,6 +1174,29 @@ export function buildIndicatorSeries(
       colors.violet,
     );
   }
+  if (indicator === "rsi10PriceSpeed") {
+    const values = rsi10PriceSpeedRatio(includeLatestBar ? closes : closes.slice(0, -1), parameters.speedWindow);
+    if (!includeLatestBar && closes.length) values.push(null);
+    return [{
+      id: RSI10_PRICE_SPEED_SERIES_ID,
+      name: configuredName(labels.rsi10PriceSpeed, parameters.speedWindow),
+      type: "bar",
+      data: values.map((value) => value == null ? null : ({
+        value,
+        itemStyle: { color: value >= 0 ? colors.up : colors.down, opacity: Math.abs(value) > 1 ? 0.8 : 0.45 },
+      })),
+      xAxisIndex,
+      yAxisIndex,
+      barMaxWidth: 6,
+      markLine: {
+        silent: true,
+        symbol: "none",
+        label: { show: true, position: "insideEnd" },
+        lineStyle: { color: colors.muted, type: "dashed" },
+        data: [{ yAxis: -1 }, { yAxis: 1 }],
+      },
+    }];
+  }
   if (indicator === "macd") {
     const values = macd(
       closes,
@@ -1662,6 +1701,7 @@ export function buildVisiblePriceAxisRange(
 
 export function PriceChart({
   bars,
+  latestBarStatus,
   contextSeries,
   interval,
   trades = [],
@@ -1682,8 +1722,7 @@ export function PriceChart({
 }: PriceChartProps) {
   const showContextRegions = useWorkspaceSwitchPreferences().contextRegions;
   const contextBars = useMemo(() => contextSeries ? completedContextSeries(contextSeries).bars : undefined, [contextSeries]);
-  const { observations } = useV5OptContext(contextBars);
-  const contextAreas = useMemo(() => buildV5OptChartAreas(observations, bars.map(bar => bar.time)), [observations, bars]);
+  const { areas: contextAreas } = useNikkeiCloseTargetChart(bars, contextBars, { useSharedHistory: false });
   const zoomDataKey = `${dataKey}:${
     focusRange?.startTime ?? "latest"
   }:${focusRange?.endTime ?? "latest"}`;
@@ -1721,7 +1760,7 @@ export function PriceChart({
     [indicator, indicatorParameters, visibleIndicators],
   );
 
-  const chart = useMemo(() => {
+  const baseChart = useMemo(() => {
     const times = bars.map((bar) => formatPriceChartTime(bar, interval));
     const closes = bars.map((bar) => bar.close);
     const paneCounts = chartIndicators.map(({ id, contextPeriod }) => {
@@ -1742,33 +1781,19 @@ export function PriceChart({
         targetAxisIndex,
         bollingerVisible,
         configuredIndicator.contextPeriod,
+        latestBarStatus === undefined || latestBarStatus === "complete",
       );
     });
-    const priceAxisRange = buildVisiblePriceAxisRange(
-      bars,
-      activeZoomWindow,
-      indicatorSeries.flatMap((series) =>
-        series.type === "line" && series.yAxisIndex === 0 && Array.isArray(series.data)
-          ? [series.data]
-          : [],
-      ),
+    const overlayLineData = indicatorSeries.flatMap((seriesItem) =>
+      seriesItem.type === "line" && seriesItem.yAxisIndex === 0 && Array.isArray(seriesItem.data)
+        ? [seriesItem.data]
+        : [],
     );
-    const layout = buildPriceChartLayout(
-      times,
-      paneCount,
-      priceAxisRange?.precision ?? 0,
-    );
-    if (priceAxisRange) {
-      layout.yAxes[0] = {
-        ...layout.yAxes[0],
-        min: priceAxisRange.minimum,
-        max: priceAxisRange.maximum,
-      };
-    }
-    const series: SeriesOption[] = [];
+    const speedRatioSeries = indicatorSeries.find((series) => series.type === "bar" && series.id === RSI10_PRICE_SPEED_SERIES_ID);
+    const baseSeries: SeriesOption[] = [];
 
     if (chartType === "candlestick") {
-      series.push({
+      baseSeries.push({
         name: labels.price,
         type: "candlestick",
         data: bars.map((bar) => [bar.open, bar.close, bar.low, bar.high]),
@@ -1782,7 +1807,7 @@ export function PriceChart({
         tooltip: { valueFormatter: formatPriceChartTooltipValue },
       });
     } else {
-      series.push({
+      baseSeries.push({
         ...lineSeries(labels.close, closes, colors.line),
         areaStyle: {
           color: {
@@ -1800,7 +1825,7 @@ export function PriceChart({
       } as SeriesOption);
     }
 
-    series.push(
+    baseSeries.push(
       ...buildTradeMarkerSeriesFromMarkers(
         tradeMarkers ?? buildTradeMarkers(trades),
         labels,
@@ -1809,7 +1834,7 @@ export function PriceChart({
       ),
     );
 
-    series.push({
+    baseSeries.push({
       name: labels.volume,
       type: "bar",
       xAxisIndex: 1,
@@ -1828,7 +1853,7 @@ export function PriceChart({
       tooltip: { valueFormatter: formatVolumeTooltipValue },
     });
 
-    series.push(...indicatorSeries);
+    baseSeries.push(...indicatorSeries);
 
     const configuredStrategies =
       strategyConfigurations ??
@@ -1842,7 +1867,7 @@ export function PriceChart({
           ]
         : []);
     for (const configuredStrategy of configuredStrategies) {
-      series.push(
+      baseSeries.push(
         ...buildStrategyLineSeries(
           buildStrategyPriceLines(
             bars,
@@ -1856,10 +1881,61 @@ export function PriceChart({
 
     const barByAxisTime = new Map(times.map((time, index) => [time, bars[index]!]));
     const diagnosticsByTime = new Map(dayDiagnostics?.map(day => [day.time, day]));
+    return {
+      times,
+      paneCount,
+      overlayLineData,
+      baseSeries,
+      barByAxisTime,
+      speedRatioAxis: speedRatioSeries?.type === "bar" ? speedRatioSeries.yAxisIndex : undefined,
+      diagnosticsByTime,
+    };
+  }, [
+    bars,
+    interval,
+    latestBarStatus,
+    chartIndicators,
+    chartType,
+    labels,
+    strategyId,
+    strategyConfigurations,
+    strategyLineLabels,
+    strategyParameters,
+    tradeMarkers,
+    dayDiagnostics,
+    trades,
+  ]);
+
+  const chart = useMemo(() => {
+    const priceAxisRange = buildVisiblePriceAxisRange(
+      bars,
+      activeZoomWindow,
+      baseChart.overlayLineData,
+    );
+    const layout = buildPriceChartLayout(
+      baseChart.times,
+      baseChart.paneCount,
+      priceAxisRange?.precision ?? 0,
+    );
+    if (priceAxisRange) {
+      layout.yAxes[0] = {
+        ...layout.yAxes[0],
+        min: priceAxisRange.minimum,
+        max: priceAxisRange.maximum,
+      };
+    }
+    if (baseChart.speedRatioAxis !== undefined) {
+      const axis = baseChart.speedRatioAxis;
+      layout.yAxes[axis] = {
+        ...layout.yAxes[axis],
+        min: ({ min }) => Math.min(Number.isFinite(min) ? min : 0, -1.2),
+        max: ({ max }) => Math.max(Number.isFinite(max) ? max : 0, 1.2),
+      };
+    }
     const option: EChartsOption = {
       animation: false,
       backgroundColor: "transparent",
-      legend: buildPriceChartLegends(series, layout.grids),
+      legend: buildPriceChartLegends(baseChart.baseSeries, layout.grids),
       axisPointer: {
         link: [{ xAxisIndex: "all" }],
         label: { backgroundColor: "#26332f" },
@@ -1870,8 +1946,8 @@ export function PriceChart({
         formatter: (params) => {
           const items: PriceTooltipItem[] = Array.isArray(params) ? params : [params];
           const axisTime = items[0]?.axisValue;
-          const bar = axisTime === undefined ? undefined : barByAxisTime.get(String(axisTime));
-          return bar ? formatCandleTooltip(String(axisTime), bar, items, labels, diagnosticsByTime.get(bar.time), !!dayDiagnostics) : "";
+          const bar = axisTime === undefined ? undefined : baseChart.barByAxisTime.get(String(axisTime));
+          return bar ? formatCandleTooltip(String(axisTime), bar, items, labels, baseChart.diagnosticsByTime.get(bar.time), !!dayDiagnostics) : "";
         },
         axisPointer: { type: "cross" },
         backgroundColor: "rgba(11,17,15,.96)",
@@ -1888,30 +1964,24 @@ export function PriceChart({
         interval,
         activeZoomWindow,
       ),
-      series: [...series, ...buildContextBandSeries(showContextRegions ? contextAreas : [])],
+      series: [...baseChart.baseSeries, ...buildContextBandSeries(showContextRegions ? contextAreas : [])],
     };
     return { option, height: layout.height };
   }, [
     bars,
+    baseChart,
     contextAreas,
     showContextRegions,
     interval,
     activeZoomWindow,
-    chartIndicators,
-    chartType,
     labels,
-    strategyId,
-    strategyConfigurations,
-    strategyLineLabels,
-    strategyParameters,
-    tradeMarkers,
     dayDiagnostics,
-    trades,
   ]);
 
   return (
     <div className="price-chart-with-tabs">
     {contextSeries && <button type="button" role="switch" aria-checked={showContextRegions}
+      title={zhCN.marketContext.targetRegionTiming}
       className="chart-context-toggle" onClick={() => setContextRegionsPreference(!showContextRegions)}>
       <span className="chart-context-switch-track" aria-hidden="true" />{zhCN.marketContext.regionsToggle}
     </button>}

@@ -1,11 +1,14 @@
 import type { BacktestSettings } from "./backtest";
 import { resolveCanonicalMarketProfile } from "../market/canonical";
 import type { MarketBar, MarketSeries } from "../market/types";
+import { normalizeSmaPositionOverlay, SmaPositionOverlay, type CycleDecisionRuleLockReason } from "./sma-position-overlay";
 import type { ValidatedCyclePreview } from "./validated-cycle-preview";
 import {
   buildStrategyCycleRollingReport,
   buildStrategyCycleRollingSchedule,
   completedNikkeiCycleSeries,
+  createRuleLockedCycleSnapshot,
+  DEFAULT_CYCLE_RULE_LOCK_LABELS,
   isNikkeiCycleInstrument,
   NIKKEI_CYCLE_MODEL,
   NIKKEI_CYCLE_CONFLICT_POLICY,
@@ -50,10 +53,11 @@ export function validatedCycleKey(series: MarketSeries, window: number): string 
   return `${resolveCanonicalMarketProfile(series.instrument).key}:${series.interval}:${window}`;
 }
 
-export function validatedCycleFocusRange(profile: ValidatedCycleStrategy) {
-  const start = profile.series.bars.findIndex((bar) => bar.time === profile.startTime);
-  return { startTime: profile.series.bars[Math.max(start, profile.series.bars.length - 128)]!.time,
-    endTime: profile.report.evaluationEndTime };
+export function validatedCycleFocusRange(profile: ValidatedCycleStrategy, bars: readonly MarketBar[]) {
+  const end = bars.at(-1);
+  if (!end) return null;
+  const start = bars.findIndex((bar) => bar.time >= profile.startTime);
+  return { startTime: bars[Math.max(0, start, bars.length - 128)]!.time, endTime: end.time };
 }
 
 export function assertValidatedCycleHistory(profile: ValidatedCycleStrategy, series: MarketSeries): MarketSeries {
@@ -62,11 +66,12 @@ export function assertValidatedCycleHistory(profile: ValidatedCycleStrategy, ser
 
 export function prepareValidatedCycleHistory(
   profile: ValidatedCycleStrategy, series: MarketSeries, allowRecentCorrections = true,
+  verifiedDates?: ReadonlySet<string>,
 ): { series: MarketSeries; firstChangedTime: string | null } {
   if (profile.version !== 1 || profile.model !== NIKKEI_CYCLE_MODEL ||
     profile.conflictPolicy !== NIKKEI_CYCLE_CONFLICT_POLICY ||
     validatedCycleKey(series, profile.screeningWindow) !== profile.key) throw new ValidatedCycleError("history");
-  const aligned = alignCycleHistory(profile, series, allowRecentCorrections);
+  const aligned = alignCycleHistory(profile, series, allowRecentCorrections, verifiedDates);
   const offset = series.bars.length - aligned.series.bars.length;
   return {
     series: { ...series, bars: [...series.bars.slice(0, offset), ...aligned.series.bars] },
@@ -113,6 +118,7 @@ function alignSeries(profile: ValidatedCycleStrategy, series: MarketSeries): Mar
 
 function alignCycleHistory(
   profile: ValidatedCycleStrategy, series: MarketSeries, allowRecentCorrections: boolean,
+  verifiedDates?: ReadonlySet<string>,
 ): { series: MarketSeries; firstChangedTime: string | null } {
   const offset = series.bars.findIndex((bar) => bar.time === profile.series.bars[0]?.time);
   const bars = series.bars.slice(offset);
@@ -129,7 +135,9 @@ function alignCycleHistory(
     if (matches && bar.volume === incoming?.volume) continue;
     if (incoming && isNikkei && !matches &&
       sameNikkeiBarAtQuotePrecision(bar, profile.series.source, incoming, series.source)) continue;
-    if (allowRecentCorrections && index >= profile.series.bars.length - 2 && incoming?.time === bar.time &&
+    const verifiedPriceCorrection = isNikkei && verifiedDates?.has(bar.time) && incoming?.time === bar.time &&
+      PRICE_FIELDS.some((field) => !sameQuotedPrice(bar[field], incoming[field]));
+    if (allowRecentCorrections && (index >= profile.series.bars.length - 2 || verifiedPriceCorrection) && incoming?.time === bar.time &&
       (!matches || bar.volume !== incoming.volume)) {
       preserved[index] = incoming;
       firstChangedTime ??= bar.time;
@@ -252,14 +260,107 @@ export function continueValidatedCycleStrategy(profile: ValidatedCycleStrategy, 
     updatedAt: now.toISOString() };
 }
 
+/**
+ * Fast-forwards a validated cycle strategy across new completed Nikkei sessions
+ * that are either non-decision strong-trend days or rule-locked decision days
+ * (`wma-gate`, `stop-wait`, `early-stop`, `atr-shock`), without invoking the
+ * 1.4M-candidate screening optimizer. Stops before the first unlocked decision day.
+ */
+export function advanceRuleLockedValidatedCycle(
+  profile: ValidatedCycleStrategy,
+  input: MarketSeries,
+  formatLockLabel: (reason: CycleDecisionRuleLockReason) => string = (reason) =>
+    DEFAULT_CYCLE_RULE_LOCK_LABELS[reason],
+  now = new Date(),
+): ValidatedCycleStrategy {
+  if (
+    profile.version !== 1 ||
+    profile.model !== NIKKEI_CYCLE_MODEL ||
+    profile.conflictPolicy !== NIKKEI_CYCLE_CONFLICT_POLICY ||
+    validatedCycleKey(input, profile.screeningWindow) !== profile.key
+  ) {
+    throw new ValidatedCycleError("history");
+  }
+  const aligned = alignSeries(profile, input);
+  const completed = completedNikkeiCycleSeries(aligned, now);
+  if (completed.bars.length <= profile.series.bars.length) return profile;
+  const overlayOptions = normalizeSmaPositionOverlay(profile.settings.positionOverlay);
+  const startIndex = completed.bars.findIndex((bar) => bar.time === profile.startTime);
+  if (startIndex < 0) throw new ValidatedCycleError("history");
+  const snapshots = [...profile.snapshots];
+  let priorReport: StrategyCycleRollingReport | undefined = compatibleCycleReport(
+    profile,
+    completed,
+    snapshots,
+    profile.startTime,
+    profile.settings,
+  );
+  let advancedEndIndex = profile.series.bars.length - 1;
+  for (let index = profile.series.bars.length; index < completed.bars.length; index += 1) {
+    if (!shouldScreenStrategyCycleAtIndex(completed.bars, index)) {
+      advancedEndIndex = index;
+      continue;
+    }
+    if (!overlayOptions) break;
+    priorReport = buildStrategyCycleRollingReport(
+      completed.bars,
+      snapshots,
+      completed.bars.length - startIndex,
+      profile.screeningWindow,
+      profile.settings,
+      snapshots.map((item) => item.decisionIndex),
+      priorReport,
+      index - 1,
+    );
+    const probe = new SmaPositionOverlay(completed.bars, overlayOptions, 0, 1);
+    if (priorReport.checkpoint?.currentOverlay) {
+      probe.restore(priorReport.checkpoint.currentOverlay);
+    }
+    const reason = probe.cycleDecisionRuleLockAt(index);
+    if (!reason) break;
+    snapshots.push(
+      createRuleLockedCycleSnapshot(
+        index,
+        completed.bars[index]!.time,
+        profile.screeningWindow,
+        reason,
+        formatLockLabel(reason),
+      ),
+    );
+    advancedEndIndex = index;
+  }
+  if (advancedEndIndex < profile.series.bars.length) return profile;
+  const advancedSeries: MarketSeries = {
+    ...completed,
+    bars: completed.bars.slice(0, advancedEndIndex + 1),
+  };
+  return {
+    ...profile,
+    series: advancedSeries,
+    snapshots,
+    pending: null,
+    provenance: "cycle-rule-locked",
+    report: replay(
+      advancedSeries,
+      snapshots,
+      profile.startTime,
+      profile.screeningWindow,
+      profile.settings,
+      profile,
+    ),
+    updatedAt: now.toISOString(),
+  };
+}
+
 export function mergeValidatedCycleRepair(
   previous: ValidatedCycleStrategy, repaired: ValidatedCycleStrategy, allowRecentCorrections = false,
+  verifiedDates?: ReadonlySet<string>,
 ): ValidatedCycleStrategy {
   if (previous.key !== repaired.key) throw new ValidatedCycleError("history");
   const lastTime = previous.series.bars.at(-1)!.time;
   const repairedLastTime = repaired.series.bars.at(-1)!.time;
   if (repairedLastTime < lastTime || (!allowRecentCorrections && repairedLastTime === lastTime)) return previous;
-  const { series, firstChangedTime } = alignCycleHistory(previous, repaired.series, allowRecentCorrections);
+  const { series, firstChangedTime } = alignCycleHistory(previous, repaired.series, allowRecentCorrections, verifiedDates);
   if (!firstChangedTime && repairedLastTime === lastTime) return previous;
   const affected = (time: string) => firstChangedTime ? time >= firstChangedTime : time > lastTime;
   const positions = new Map(series.bars.map((bar, index) => [bar.time, index]));

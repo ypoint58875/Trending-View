@@ -15,6 +15,7 @@ export type IndicatorId =
   | "supertrend"
   | "ichimoku"
   | "rsi"
+  | "rsi10PriceSpeed"
   | "macd"
   | "kdj"
   | "stochasticRsi"
@@ -171,6 +172,7 @@ export const INDICATORS: readonly IndicatorDefinition[] = [
     period("spanPeriod", 52),
   ),
   definition("rsi", "pane", "momentum", period("period", 14)),
+  definition("rsi10PriceSpeed", "pane", "momentum", period("speedWindow", 5)),
   definition(
     "macd",
     "pane",

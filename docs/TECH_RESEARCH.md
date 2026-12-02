@@ -1,5 +1,217 @@
 # Technical Research
 
+## 2026-12-02 Institutional positioning and flow for Nikkei Cycle Validation
+
+Compared two publicly available approaches with the already-tested spot,
+volatility and credit families. The CFTC TFF series observes leveraged-money
+net futures positions as a share of open interest. The MoF series observes
+four-week nonresident inward equity and investment-fund net flow divided by
+gross purchases plus sales. Positioning tests crowding, while flow measures
+executed cross-border activity and has broader market coverage. Both publish
+weekly and are potentially stale for a daily close action. JPX investor-type
+Nikkei futures flows are closer to the instrument but need a consistently
+parsed archive with dated publications. CME JPY CVOL options asymmetry is a
+separate risk-pricing candidate requiring verified historical availability.
+
+Test negative readings in the lowest fifth of the previous 52 weekly
+observations. Compare CFTC short crowding with and without at least 1.25%
+five-session USD/JPY depreciation using prior source dates for spot.
+Compare that with USD/JPY alone, MoF net selling, and a combined gate.
+Replay increase blocks and a 50% cap with native execution costs and
+fourfold cost stress. Keep v18 hard exits and screening selections fixed.
+CFTC and MoF observation dates use 8/14 calendar-day availability proxies,
+then 15/21 for sensitivity. Exclude known unusually delayed CFTC observations
+in 2018-2019, 2023 and 2025. Current historical releases may contain revisions,
+so these are exploratory point-in-time approximations.
+
+CFTC crowding plus yen appreciation at the increase gate reached +520.18%
+versus +511.47%, with unchanged 8.61% drawdown and three exposure episodes.
+The longer lag yielded +513.41%. Varying the spot threshold between 1% and
+1.5% still relied on the same three episodes. No improvement occurred in
+the last 500, 250 or 128 sessions. The MoF worst-fifth increase gate yielded
++387.95%, and USD/JPY standalone +490.12%. Retain the joint CFTC signal for
+observation and require full native rule ablation and combination testing
+before any integration. Run `python research/nikkei-institutional-flows/fetch.py`
+then `node --import tsx research/nikkei-institutional-flows/evaluate.ts`.
+The bounded weekly snapshots are reused on normal reruns. Explicit refresh
+replaces the saved raw snapshots and processed output atomically by file,
+so the short research run needs no job checkpoint.
+
+## 2026-12-02 Nikkei RSI versus price speed
+
+The Cycle Validation follow-up uses the completed local-mirror 10-session
+account from 2018-08-10 through 2026-12-02. It compares holding v18's output
+constant with delaying entry, delaying entries and adds, deferring ordinary
+reductions, and a combined candidate. Each simulation uses the native
+fill and position-sizing function at the Nikkei close with the account's
+original commission and slippage. The base path reproduces the saved
+return and fill count exactly. Mark-to-market drawdown uses exact daily
+account equity including fills and costs.
+
+The 5-session, equal-speed threshold deferral changed exposure on 15
+sessions across six episodes from the full account. Its +537.64% return
+versus +511.47% for v18 was concentrated in the later period. The
+2018-2021 return fell from +87.97% to +87.57%. The same intervention raised
+last-500/250/128 returns from +108.25%/+50.71%/+7.12% to
++111.31%/+52.93%/+8.69% by changing only one late session. A 25% lead
+requirement kept two losing episodes with +499.81% full return. A
+single-session delay covered six decision dates and returned +548.75%.
+The return and sensitivity evidence is exploratory, because the candidate
+does not feed actual executions back to the native stop and recovery state.
+Keep the indicator available for reviewing an ordinary reduction near a
+fast price decline. Run the complete native state-machine ablation and
+combination study before any strategy adoption.
+
+For direct leadership rather than terciles, compare normalized absolute
+speeds at a ratio threshold of 1 within each common direction. Repeat with
+a 25% lead required and exclude similar-speed observations from the spread
+in that check. For falling events, positive forward returns mean rebounds.
+Use absolute price move quintiles for common support and include the prior
+normalization scale as an additional control. On the 2022-2026 holdout,
+the 20-session matched RSI-led minus price-led spread after declines was
+-2.24 percentage points (95% interval -3.77 to -0.71). Requiring a 25%
+lead produced -4.27 points (-6.72 to -1.81). Price-led declines had the
+larger raw 20-session rebound in four of the five holdout calendar years.
+The 2007-2015 and 2016-2021 matched decline spreads had the opposite sign
+and wide intervals. After common advances, the recent 10-session matched
+spread was -0.75 points (-2.05 to +0.54), which widened to -2.41 points
+(-4.76 to -0.07) with the 25% lead requirement. That stronger filter had
+the opposite sign in 2016-2021. These results are research observations.
+
+Compare RSI points per 1% of price appreciation with the same ratio after
+dividing each speed by its own previous 252-session median absolute move.
+The raw ratio is interpretable, but a small price return makes it unstable.
+Require at least +0.5% prior return in the primary five-session specification,
+freeze tercile thresholds in 2007-2015, and vary the RSI period, speed window,
+and denominator floor for sensitivity. The result is an event study, with
+returns measured from the next open to the horizon close before costs.
+
+Use the 2016-2021 validation and 2022-2026 holdout periods without updating
+the thresholds. Adjust high-minus-low spreads for starting price momentum,
+signal-day RSI, 20-session realized volatility, and distance from SMA200.
+The common-support check adds development price-gain quintiles and drops
+quintiles with fewer than eight observations per comparison group. Use
+20-session Newey-West standard errors on the trading calendar for overlapping
+forward outcomes. Sensitivity specifications overlap and their nominal tests
+are exploratory.
+
+The normalized 10-session high-minus-low matched holdout spread was -2.14
+percentage points (95% interval -3.96 to -0.32). At 20 sessions it was -2.28
+(-4.58 to +0.02). The same matched comparisons were close to zero in
+2016-2021. A high ratio is a candidate medium-horizon weakness marker in the
+recent sample, with no evidence of a stable standalone entry or exit rule.
+
+Source checks, thresholds, forward return distributions, split-level spreads,
+and a plot live under `research/rsi-price-speed/`. The finite study downloads
+one bounded raw snapshot when absent or explicitly refreshed. Reruns reuse
+the cached snapshot and atomically replace processed files, with no need for
+a job checkpoint. See [official RSI calculation](https://www.tradingview.com/support/solutions/43000502338-relative-strength-index-rsi/)
+and [Nikkei historical data](https://indexes.nikkei.co.jp/en/nkave/archives/data).
+
+## 2026-12-02 Nikkei cycle close verification
+
+After the 2026-11-12 close mismatch, two options were evaluated. Rechecking only
+the two latest primary rows minimizes requests, but fails when the same feed
+repeats a stale value. A strict request for the existing Nikkei Indexes CSV
+provides independent daily OHLC and can verify a bounded tail; publication
+must wait if the official feed has no confirmed session. Use the official CSV
+for the latest 32 completed sessions and all sessions since the oldest
+selected account anchor when the gap is longer. Keep the primary volume and
+existing strategy rules. See `DATA_SOURCES.md` for the endpoint and access record.
+
+## 2026-11-23 (PM): 100-Indicator X-KOL Nikkei Study (Trend Analysis V5-Opt & Cycle Validation v17)
+
+Following the multi-batch factor screening pattern in the sibling `GOLD` project, an isolated study in `research/nikkei-100-indicators/` traced 100 Nikkei 225 indicators across 8 X (Twitter) KOL / Japanese equity chart categories (`1_Macro_FX_Carry` 15, `2_Global_Tech_CrossAsset` 14, `3_Japan_Breadth_NT_Flow` 12, `4_Volatility_Credit` 13, `5_Trend_MA_Systems` 14, `6_Momentum_Oscillators` 12, `7_Regime_PriceAction` 12, `8_Calendar_Anomalies` 8) and backtested every indicator causally (strictly prior-day `obs_date < N225_date` for US/FX/global series) against both **Trend Analysis (`V5-Opt`)** (`818.18%` total, `12.56%` CAGR, `-26.18%` MaxDD, `0.480` Calmar over `2007-07-20..2026-11-17`, 5 bp) and **Cycle Validation (`v17` / `SmaPositionOverlay`)** (`sma-cross+v17`: `7.97%` CAGR / `-38.79%` MaxDD / `0.205` Calmar; `roc-momentum+v17`: `5.37%` CAGR / `-53.70%` MaxDD / `0.100` Calmar):
+
+- **Trend Analysis (`V5-Opt`)**: Only 4/100 indicators improved `V5-Opt` Calmar (`vol_vix_spike_cap` `+0.036` to `0.516` Calmar / `-23.26%` DD; `xasset_copper_gold_up` `+0.018` to `0.498` Calmar / `-18.07%` DD; `xasset_kospi_above_sma50` `+0.018` to `0.498` Calmar / `-20.06%` DD; `reg_bias25_not_overheat` `+0.005` to `0.485` Calmar). Naive technical/MA/oscillator filters (`Close > SMA20`, `RSI14 > 50`, `Donchian20`) degraded `V5-Opt` Calmar by `-0.20` to `-0.22` due to whipsaw de-risking inside `V5-Opt`'s already-calibrated regime bands.
+- **Cycle Validation (`v17`)**: Macro/FX carry (`9/15` positive, avg `+0.011` ΔCalmar) and Japan breadth/NT-ratio/flow (`8/12` positive, avg `+0.008` ΔCalmar) consistently improved `v17` entry gating: `jp_jgb10y_no_spike` (`+0.213` trend ΔCalmar / `+0.123` avg, `2021-2026`), `jp_nt_ratio_roc20_pos` (`+0.076` avg ΔCalmar, `2009-2026`), `macro_us10y_below_sma60` (`+0.053` avg ΔCalmar), `jp_nt_ratio_above_sma20` (`+0.043` avg ΔCalmar), `fx_eurjpy_above_sma50` (`+0.030`), `jp_ewj_above_sma50` (`+0.030`), `xasset_copper_gold_up` (`+0.027`, #1 joint winner across both Trend + Cycle with `+0.045` joint ΔCalmar).
+- **Contrarian / Anti-Myth findings**: Naive Nikkei VI ceilings (`vol_nikkei_vi_below_24`, `vol_vi_vix_spread_calm`) and `jp_breadth_above_50` hurt both `V5-Opt` (`-0.71` to `-1.03` ΔCalmar) and `v17` (`-0.17` to `-0.37` ΔCalmar) because elevated VI and washed-out breadth mark contrarian recovery zones rather than sell signals. Full tables are in `research/nikkei-100-indicators/output/RESULTS.md`; no production rules were changed.
+- **Subperiod OOS (`2007/2009–2015` vs `2016–2026`) & `HYG/IEF` Orthogonality Check**:
+  - `xasset_copper_gold_up` failed subperiod stability and `HYG/IEF` orthogonality: `V5-Opt` 20d spread flipped from `+1.635%` (P1) to `-0.244%` (P2), risk-off Jaccard overlap with `HYG/IEF` is `43.9%` (`φ = 0.337`), pure orthogonal `V5-Opt` Cap-40 dropped Calmar `0.480 -> 0.453` (`-0.027`), and Cycle `v17` flipped from `+0.040` (P1) to `-0.049` (P2). **Rejected.**
+  - `jp_nt_ratio_roc20_pos` failed `V5-Opt` (`-0.340` P1 / `-0.081` P2, orthogonal `-0.116`), passed single-strategy `v17` in both subperiods (`P1: +0.034`, `P2: +0.096`), **but failed the 10-day rolling full-grid `v17` comparison** (`40,087` candidates across `2,774` decision dates `2009-02-03..2026-11-17` in `rolling_10d_nt_comparison.ts` -> `rolling_10d_nt_comparison.json`): Full sample CAGR dropped `6.25% -> 4.59%` (`-1.66%`), MaxDD worsened `-42.38% -> -45.85%` (`-3.47%`), Calmar dropped `0.147 -> 0.100` (`-0.047`), driven by `P2 (2016–2026)` collapsing from `8.14% -> 2.65%` CAGR (`-0.161` Calmar) when blocking TOPIX/value-led rallies. **Rejected; no new indicator promoted to production.**
+- **20-Year MOF JGB 10Y Deep-Dive (`1986-07-05 .. 2026-11-19`, `9,982` rows in `study_jgb10y_20y.py` & `eval_jgb_v17.ts`)**:
+  - `jgb10y_no_spike_15bp` (`20d chg < +15bp`) failed `V5-Opt` across the full 20-year window (`-0.017` ΔCalmar, `20d` spread `-1.065%`) and hurt `V5-Opt` during `2021–2026` (`-0.103` ΔCalmar). On Cycle `v17`, it had `0.000` impact during `2007–2015` and `2016–2020` (virtually dormant under ZIRP/YCC), with all `+0.124` avg ΔCalmar concentrated solely in `2021–2026` (`Exit-YCC`). `jgb10y_below_sma60` improved `v17` full-sample avg ΔCalmar (`+0.045`) but passed only `23.5%` of sessions in `2021–2026` (`-0.121` on `roc-momentum`) and degraded `V5-Opt` (`-0.170`). **Kept as an informational Trend Analysis observation panel only; no production rule change.**
+
+## 2026-11-23 V5-Opt 0%->40% breakdown ablation, non-blocking risk hydration, and portable cycle state
+
+1. **V5-Opt transition matrix and `BIAS200 < -6%` ablation (`2007-07-20..2026-11-19`, 6,583 daily bars)**:
+   - In `buildV5OptReferenceContext`, `0% -> 40%` never occurs (`0` times) because `elevated` requires `target > 40`. However, when `buildV5OptContext` overlaid the symmetric `BIAS200 ∈ [-6%, +6%]` increase cap, breaking downward below `BIAS200 < -6%` while the reference state machine had stepped down from `100%` to `40%` (`elevated` / `vix-spike`) caused a passive `0% -> 40%` increase on a falling breakdown day (`2010-06-29`, `2018-12-20`, `2019-06-03`, and `2026-11-20` when `VIX = 28.44` and `BIAS200 < -6%`).
+   - Removing the `40%` tier completely degrades performance: mapping `40% -> 100%` worsens maximum drawdown from `26.70%` to `41.38%` (Calmar `0.46 -> 0.29`, True LBO `801.9% -> 726.5%`), while mapping `40% -> 0%` underperforms the 3-tier model across all three post-2012 subperiods (`2013-2017`, `2018-2021`, `2022-2026`), under 10 bp / 20 bp transaction costs, and under True LBO (`794.0%` vs `801.9%`) due to `25%` higher turnover across the `77.8%` (`42/54`) of yellow episodes that recover directly to `100%`.
+   - Across seven `BIAS200 < -6%` handling policies, blocking `100%` recovery signals below `-6%` (requiring `close > SMA20`, delaying 1 day on crossover, or blocking `normal-recovery`) reduces net return from `819.7%` to `458.1%..598.4%` because V-shaped pullbacks in confirmed weekly uptrends briefly pierce `-6%` for a single session before rebounding back inside `[-6%, +6%]`. By contrast, prohibiting only `0% -> 40%` warning-tier increases (`row.target === 40 && cap === 0`) eliminates all historical and `2026-11-20` Red-to-Yellow anomalies, preserves all 35 oversold `-> 100%` recoveries, reduces maximum drawdown from `26.70%` to `26.18%`, improves Calmar (`0.46 -> 0.47`), reduces switches (`169 -> 164`), and improves 20 bp net return (`665.4%` vs `664.9%`).
+2. **Startup latency and chart rendering optimization**:
+   - `/api/trend-auxiliary` previously awaited live Cboe VIX (8 s timeout) and Yahoo `HYG`/`IEF` (12 s timeout) requests on cold start before returning `auxiliary`, delaying the `V5-Opt` Red/Yellow/Green chart regions on Research, Cycle Validation, and Trend Analysis. Hydrating immediately from the verified seed and local D1 `trend_risk_cache` while running upstream refresh asynchronously in the background (plus client `localStorage` risk caching in `WorkspaceMarketProvider`) reduces initial `V5-Opt` region rendering latency to near-zero.
+   - Separating `PriceChart` static series/indicator/strategy/quantile memoization (`baseChart`) from `activeZoomWindow` and `contextAreas`, preserving confirmed `MarketSeries` reference identity in `completedContextSeries`, memoizing `buildV5OptContext` by input signature, and removing per-bar `Date.UTC` allocations in `buildContextQuantiles` eliminate redundant 6,583-bar indicator recomputations during startup, tab switches, and zoom/pan interactions.
+3. **Rule-locked decision date screening-skip acceleration (`SmaPositionOverlay` v17)**:
+   - Exhaustive state-invariance audit across all 16,489 rule-locked `(bar, state)` pairs on the 6,583-bar Nikkei history confirmed 0 mismatches in post-bar allocation and every internal state field (`pending`, `entryIndex`, `entryClose`, `flatStart`, `lastSupplement`, `recoveryTarget`, `stoppedAt`, `blockedUntil`, `lastRiskExitReason`, `rangeEpisode`) across all 6 possible signal branches (`none`, `neutral`, `increase 1.0`, `increase 0.6`, `reduce 0.4`, `reduce 0`) under 4 pre-screen conditions:
+     - Flat (`previousCloseAllocation == 0`, `allocation == 0`, `pending == null`) during post-stop cooldown without an eligible day 4-5 bullish engulfing (`"stop-wait"`).
+     - Flat (`previousCloseAllocation == 0`, `allocation == 0`, `pending == null`) with declining `WMA7` (`!entryAllowed`) and neither bullish engulfing nor recovery (`"wma-gate"`).
+     - Invested (`previousCloseAllocation > 0`, `allocation > 0`) within 1..5 sessions of entry with cumulative close loss `>= 4%` (`"early-stop"`).
+     - Invested (`previousCloseAllocation > 0`, `allocation > 0`) with `close < EMA7` and daily drop `>= 2 * prevATR14` (`"atr-shock"`).
+   - Across five full 2,000-session (1,287 scheduled decision days) chronological trials, skipping rule-locked decision dates skips `256..270` out of `1,287` screens (`19.9%..21.0%` of all screening days) while producing 100.0000% identical total return, rebalance fills, and checkpoints. In daily continuation (`继续验证`), any new completed session that is a non-decision strong-trend day or a rule-locked decision day resolves immediately (<50 ms) without launching the local screening engine.
+
+## 2026-11-21 Nikkei ten-session continuation and parameter coverage
+
+Read a temporary copy of the loopback application's confirmed IndexedDB account
+`index:N225:1d:10`, revision 18. Its 1,301 dated plans from 2018-08-10 through
+2026-11-19 contain 2,494 strategy legs and 1,006 distinct current-grid tuples.
+All 54 active daily strategies and all 35 registered primary indicator IDs appear.
+The ordered snapshot SHA-256 is
+`3137972acc7d39d053bd4e5a3120097736c187d4d01745b5e648160b88ab4896`.
+Count every populated plan slot. Exclude provisional candidates, prior report
+backups and duplicate submissions. Primary indicator IDs are registry labels.
+
+The first 879 dates end in 2023. Even keeping every parameter for strategies
+with zero training wins, retaining only previously winning tuples excludes the
+original plan on 230 of the next 422 dates. Recombining individually observed
+axis values still excludes 79 plans. Seven strategies first appear after the split.
+These are plan coverage counts. They do not measure investment performance.
+
+The selected rule requires 30 winning dates per strategy, includes the default
+and the observed minimum through maximum on each axis, and pads both ends by
+the larger of two grid steps or 25% of the original step count rounded up.
+All intermediate values remain eligible. With the full calibration account
+this changes four grids, removing 818 of 40,087 tuples before volume exclusions.
+Apply the frozen bounds only after calibration ends to Nikkei daily ten-session
+total-return cycle searches with a six-strategy ceiling. Use a compact versioned
+selector in job and checkpoint identities. Winner eligibility does not guarantee
+the same finalist pools or future winner.
+
+An isolated current-model run on the 6,583-bar 2026-11-19 prefix with a ten-day
+scoring window evaluated 1,400,049 candidates in 432.60 s. The single stage
+took 70.20 s, pair discovery 271.27 s and pair allocation 69.78 s. Historical
+model-7 request/result timestamps span 4.6 to 12.6 minutes across eight saved
+jobs and include queuing or retries. The isolated run constructs 30 checkpoint
+callbacks but excludes disk writes, child rotation, market refresh and browser
+rendering. Digest plus 2,000-session scheduling took 44 ms on this prefix.
+
+The pair timeline can start after a prior core-inactive close. Its closed gate
+and empty tactical layer determine the next transition for either tactical mode.
+Keep the requested predecessor and its intrabar fills. A volatility cap alone
+does not reset the two-leg gate. Fall back to the entire prefix when there is
+no reset. A matched 723-evaluation search with actual bars, close and stop-order
+strategies produced identical full output digests with 10- and 128-session scoring
+windows. Timings were 2.52 to 0.34 s and 2.45 to 0.33 s, respectively. These
+are bounded two-leg experiments. Native threads would add pool and deterministic
+reduction costs while leaving repeated prefix replays in place.
+
+A chronological check calibrated through 2023 retains the original winner
+on 419 of the next 422 dates with the padded rule. The three misses are
+2024-12-20, 2026-01-16 and 2026-02-18. On the full calibration account,
+all 1,006 distinct winning strategy tuples remain eligible.
+
+The same isolated screening input took 90.79 s with the exact replay
+optimization and full grid. All 1,400,049 candidates and the complete output
+digest matched the baseline. Pair discovery took 2.47 s and allocation
+0.57 s. Forcing the profile on that input for measurement took 89.14 s,
+evaluated 1,399,231 candidates and returned the same winning plan. This
+measurement excludes storage, browser rendering and market refresh.
+
+Use `research/cycle-continuation-performance/` for offline export, coverage
+and profiling. Keep private account exports and temporary profile copies local.
+Profiling and concurrency references accessed 2026-11-21:
+[Node Inspector](https://nodejs.org/api/inspector.html#cpu-profiler) and
+[Node worker threads](https://nodejs.org/api/worker_threads.html).
+
 ## 2026-11-19 Cycle v17 and V5-Opt ablation and leave-best-episode-out validation
 
 Evaluated Cycle Validation (`2018-08-09..2026-10-26`, 2,000 sessions, 10-day

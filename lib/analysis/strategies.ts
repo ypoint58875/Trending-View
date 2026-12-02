@@ -535,6 +535,8 @@ export const LEGACY_STRATEGY_ALIASES = {
   "supertrend-trend": "tv-supertrend",
 } as const satisfies Partial<Record<StrategyId, StrategyId>>;
 
+const retiredStrategyIds = new Set<StrategyId>(["tv-outside-bar"]);
+
 const strategyDefinitions: StrategyDefinition[] = [
   {
     id: "sma-cross",
@@ -656,7 +658,9 @@ const strategyDefinitions: StrategyDefinition[] = [
 ];
 
 export const STRATEGIES: StrategyDefinition[] = strategyDefinitions.filter(
-  (strategy) => !Object.hasOwn(LEGACY_STRATEGY_ALIASES, strategy.id),
+  (strategy) =>
+    !Object.hasOwn(LEGACY_STRATEGY_ALIASES, strategy.id) &&
+    !retiredStrategyIds.has(strategy.id),
 );
 
 /** Persistence accepts archived IDs as well as the active catalog. */

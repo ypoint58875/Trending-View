@@ -49,6 +49,67 @@ function validOhlc(bar: MarketBar): boolean {
     bar.high >= Math.max(bar.open, bar.close) && bar.low <= Math.min(bar.open, bar.close);
 }
 
+const CYCLE_OHLC_REVIEW_SESSIONS = 32;
+const OHLC_FIELDS = ["open", "high", "low", "close"] as const;
+
+export class NikkeiCycleVerificationError extends Error {
+  constructor(readonly date?: string) {
+    super(date ? `Nikkei cycle OHLC could not be verified for ${date}` : "Official Nikkei cycle OHLC is unavailable");
+  }
+}
+
+/** Recheck a bounded recent tail plus every session since the oldest account anchor. */
+export function verifyNikkeiCycleOhlc(
+  series: MarketSeries, official: MarketSeries, anchor?: string, now = new Date(),
+): { series: MarketSeries; verifiedDates: ReadonlySet<string> } {
+  const tail = series.bars.at(-1);
+  if (!tail || official.source !== "nikkei" || official.interval !== "1d" ||
+    canonicalMarketInstrumentKey(official.instrument) !== "index:N225" ||
+    canonicalMarketInstrumentKey(series.instrument) !== "index:N225" || series.interval !== "1d") {
+    throw new NikkeiCycleVerificationError(tail?.time);
+  }
+  const reviewStart = series.bars.at(-CYCLE_OHLC_REVIEW_SESSIONS)?.time ?? series.bars[0]!.time;
+  const start = anchor && anchor < reviewStart ? anchor : reviewStart;
+  const today = tokyoParts(now).date;
+  const officialBars = new Map(official.bars.filter((bar) =>
+    bar.time >= start && validOhlc(bar) &&
+    resolveLatestDailyBarStatus(bar.time, "JPX", now) === "complete" &&
+    (bar.time < today || official.latestBarStatus === "complete"),
+  ).map((bar) => [bar.time, bar]));
+  const dates = new Set(series.bars.map((bar) => bar.time));
+  for (const time of officialBars.keys()) {
+    // A completed official session within the requested range cannot be skipped.
+    if (!dates.has(time)) {
+      throw new NikkeiCycleVerificationError(time);
+    }
+  }
+  const verifiedDates = new Set<string>();
+  let previousClose = series.previousClose;
+  let previousPriceChanged = false;
+  const bars = series.bars.map((bar) => {
+    const reference = bar.time >= start ? officialBars.get(bar.time) : undefined;
+    if (bar.time >= start && !reference) throw new NikkeiCycleVerificationError(bar.time);
+    if (reference) verifiedDates.add(bar.time);
+    const priceChanged = !!reference && OHLC_FIELDS.some((field) =>
+      !Number.isFinite(bar[field]) || bar[field].toFixed(2) !== reference[field].toFixed(2));
+    const priced = priceChanged && reference ? {
+      ...bar,
+      open: reference.open, high: reference.high, low: reference.low, close: reference.close,
+      ohlcSource: { provider: "nikkei" as const, fetchedAt: official.fetchedAt },
+    } : bar;
+    const output = priceChanged || previousPriceChanged ? {
+      ...priced,
+      change: priced.close - previousClose,
+      changePercent: previousClose > 0 ? (priced.close / previousClose - 1) * 100 : 0,
+      amplitude: previousClose > 0 ? (priced.high - priced.low) / previousClose * 100 : 0,
+    } : priced;
+    previousClose = priced.close;
+    previousPriceChanged = priceChanged;
+    return output;
+  });
+  return { series: { ...series, bars }, verifiedDates };
+}
+
 export function mergeNikkeiMissingBars(
   primary: MarketSeries, official: MarketSeries, now = new Date(),
 ): MarketSeries {

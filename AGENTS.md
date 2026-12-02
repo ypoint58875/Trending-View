@@ -44,6 +44,28 @@
 - Exploratory studies, parameter sweeps, ablation checks, and backtest
   experiments for newly proposed rules may be developed and executed under
   `research/<topic>/`.
+- **Mandatory ablation and combination backtest rule**: Before adopting or
+  adding any new indicator or rule into Trend Analysis (`V5-Opt`) or Cycle
+  Validation, you MUST run both:
+  1. **Full-model leave-one-out ablation backtests** across **every active
+     indicator and rule in the entire model** (all existing entry,
+     holding/protection, risk-exit, and macro rules — never limited only to the
+     newly added indicator) to identify any redundant (zero/negligible impact)
+     or counterproductive (reverse) components; and
+  2. **Full-model combination and pruning optimization backtests** evaluating
+     both pruning subsets of existing redundant/weak/reverse rules and
+     combining with existing or candidate rules to verify whether a pruned or
+     combined rule set produces superior risk-adjusted returns.
+  - **Trend Analysis (`V5-Opt`)** may be evaluated via full-history (`2007-07-20`
+    onward) and subperiod (`2007-2015`, `2016-2021`, `2022-present`) causal
+    replays against the canonical Nikkei series and auxiliary snapshots.
+  - **Cycle Validation** MUST NOT rely on a single-strategy proxy: it MUST be
+    evaluated against a read-only export of the real multi-strategy layered
+    validated cycle account stored in the browser's IndexedDB
+    (`quantscope-validated-cycle-strategies`, up to 6 layered strategies with
+    EMA slope refinement and the saved screening objective), verified across
+    both the full saved evaluation interval and trailing 500/250/128-session
+    sub-windows.
 - Once a researched rule or feature is adopted and integrated into the main
   application (`lib/`, `app/`, `scripts/`, `tests/`), it must be completely
   decoupled from `research/`: production code, scripts, and tests must contain

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readValidatedCycles, publishValidatedCycle, appendValidatedCycle,
-  subscribeValidatedCycles, saveValidatedCyclePreview, promoteValidatedCycleRules } from "../lib/analysis/validated-cycle-strategy-store";
+  subscribeValidatedCycles, saveValidatedCyclePreview, promoteValidatedCycleRules,
+  importPortableValidatedCycles } from "../lib/analysis/validated-cycle-strategy-store";
 import { buildValidatedCyclePreview, cachedValidatedCyclePreview } from "../lib/analysis/validated-cycle-preview";
 import { DEFAULT_POSITION_OVERLAY_OPTIONS, ATR_POSITION_OVERLAY_OPTIONS, BIAS_ADD_POSITION_OVERLAY_OPTIONS, RANGE_POSITION_OVERLAY_OPTIONS, SAME_CLOSE_POSITION_OVERLAY_OPTIONS } from "../lib/analysis/sma-position-overlay";
 import { createValidatedCycleStrategy, ValidatedCycleError } from "../lib/analysis/validated-cycle-strategy";
@@ -77,13 +78,23 @@ function fixture(count = 25) {
     10, 5, { initialCash: 100_000, commissionRate: 0, slippageRate: 0, interval: "1d", executionPolicy: "hybrid" }) };
 }
 
-test("validated registry commits atomically, resumes without duplicates and reports storage failures", async () => {
+function officialResponse(input: MarketSeries): Response {
+  return Response.json({
+    ...input, source: "nikkei", instrument: { ...input.instrument, provider: "nikkei" },
+  });
+}
+
+test("validated registry commits atomically, resumes without duplicates and reports storage failures", async (t) => {
   const memory = memoryIndexedDB();
   const oldDatabase = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
   const oldWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const oldBroadcast = Object.getOwnPropertyDescriptor(globalThis, "BroadcastChannel");
   Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: memory.factory });
   Object.defineProperty(globalThis, "window", { configurable: true, value: new EventTarget() });
+  Object.defineProperty(globalThis, "BroadcastChannel", { configurable: true, value: undefined });
   let notifications = 0;
+  let official = fixture(26).series;
+  t.mock.method(globalThis, "fetch", async () => officialResponse(official));
   const unsubscribe = subscribeValidatedCycles(() => { notifications += 1; });
   try {
     const first = fixture();
@@ -93,6 +104,12 @@ test("validated registry commits atomically, resumes without duplicates and repo
     assert.equal(restored[0]!.revision, 1);
     assert.deepEqual(restored[0]!.report, first.profile.report);
     const next = fixture(26);
+    const incomplete = { ...official, bars: official.bars.slice(0, -1) };
+    official = incomplete;
+    await assert.rejects(appendValidatedCycle(next.series, next.snapshot(25), "unverified"),
+      { message: "Nikkei cycle OHLC could not be verified for 2024-01-26" });
+    assert.equal((await readValidatedCycles())[0]!.revision, 1);
+    official = next.series;
     const statuses = await Promise.all([
       appendValidatedCycle(next.series, next.snapshot(25), "first"),
       appendValidatedCycle(next.series, next.snapshot(25), "second"),
@@ -121,6 +138,7 @@ test("validated registry commits atomically, resumes without duplicates and repo
     assert.equal((await readValidatedCycles())[0]!.revision, 2);
     memory.failWrites(true);
     const failed = fixture(27);
+    official = failed.series;
     await assert.rejects(appendValidatedCycle(failed.series, failed.snapshot(26), "failed"),
       (error: unknown) => error instanceof ValidatedCycleError && error.code === "storage");
     assert.equal((await readValidatedCycles())[0]!.revision, 2);
@@ -136,6 +154,8 @@ test("validated registry commits atomically, resumes without duplicates and repo
     assert.equal(memory.records.size, 32);
   } finally {
     unsubscribe();
+    if (oldBroadcast) Object.defineProperty(globalThis, "BroadcastChannel", oldBroadcast);
+    else Reflect.deleteProperty(globalThis, "BroadcastChannel");
     if (oldDatabase) Object.defineProperty(globalThis, "indexedDB", oldDatabase);
     else Reflect.deleteProperty(globalThis, "indexedDB");
     if (oldWindow) Object.defineProperty(globalThis, "window", oldWindow);
@@ -174,7 +194,7 @@ for (const previousOptions of [BIAS_ADD_POSITION_OVERLAY_OPTIONS, RANGE_POSITION
   }
 });
 
-test("shared rule upgrade is atomic, idempotent, preserves a v7 backup and continues under the current overlay", async () => {
+test("shared rule upgrade is atomic, idempotent, preserves a v7 backup and continues under the current overlay", async (t) => {
   const memory = memoryIndexedDB();
   const oldDatabase = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
   const oldWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -182,6 +202,7 @@ test("shared rule upgrade is atomic, idempotent, preserves a v7 backup and conti
   Object.defineProperty(globalThis, "window", { configurable: true, value: new EventTarget() });
   try {
     const first = fixture(), following = fixture(26);
+    t.mock.method(globalThis, "fetch", async () => officialResponse(following.series));
     const legacy = createValidatedCycleStrategy(first.series, first.profile.snapshots, 10, 5,
       { ...first.profile.settings, positionOverlay: ATR_POSITION_OVERLAY_OPTIONS });
     legacy.pending = { series: following.series, snapshot: following.snapshot(25), provenance: "pending" };
@@ -221,6 +242,25 @@ test("shared rule upgrade is atomic, idempotent, preserves a v7 backup and conti
     assert.equal(await promoteValidatedCycleRules(missing, DEFAULT_POSITION_OVERLAY_OPTIONS,
       buildValidatedCyclePreview(missing, DEFAULT_POSITION_OVERLAY_OPTIONS)), false);
     assert.equal((await readValidatedCycles()).length, 1);
+    const newerPortable = fixture(27).profile;
+    assert.equal(await importPortableValidatedCycles([newerPortable]), true);
+    assert.equal((await readValidatedCycles())[0]!.series.bars.length, 27);
+    const correctedSeries = structuredClone(newerPortable.series);
+    const correctedBar = correctedSeries.bars.at(-1)!;
+    correctedBar.close *= 2;
+    correctedBar.high = correctedBar.close;
+    const correctedSchedule = buildStrategyCycleRollingSchedule(correctedSeries.bars, 10, 5)!;
+    const correctedPortable = {
+      ...createValidatedCycleStrategy(correctedSeries,
+        newerPortable.snapshots.filter((item) => correctedSchedule.decisionIndexes.includes(item.decisionIndex)),
+        10, 5, newerPortable.settings),
+      revision: newerPortable.revision + 1,
+    };
+    assert.ok(correctedPortable.snapshots.length < newerPortable.snapshots.length);
+    assert.equal(await importPortableValidatedCycles([correctedPortable]), true);
+    assert.equal(await importPortableValidatedCycles([newerPortable]), false);
+    assert.equal(await importPortableValidatedCycles([first.profile]), false);
+    assert.equal((await readValidatedCycles())[0]!.series.bars.length, 27);
   } finally {
     if (oldDatabase) Object.defineProperty(globalThis, "indexedDB", oldDatabase);
     else Reflect.deleteProperty(globalThis, "indexedDB");

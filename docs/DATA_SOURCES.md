@@ -1,5 +1,59 @@
 # Data Sources
 
+The institutional-flow study caches [CFTC TFF futures-only](https://publicreporting.cftc.gov/Commitments-of-Traders/TFF-Futures-Only/gpe5-46if)
+for Japanese yen contract `097741` (1,068 observations through 2026-11-24)
+and [MoF weekly international transactions in securities](https://www.mof.go.jp/english/policy/international_policy/reference/itn_transactions_in_securities/)
+inward equity and fund-share flow (1,142 through 2026-11-21). Both were
+accessed on 2026-12-02 at 21:46 Asia/Shanghai. URLs, query parameters,
+timestamps and hashes are in `research/nikkei-institutional-flows/data/`.
+Raw snapshots are retained locally and ignored by Git. The dry replay also
+uses the previously recorded USD/JPY research snapshot and local portable
+cycle-task mirror.
+
+The RSI versus price speed research uses the existing local Nikkei daily
+series export through 2022 and the [official Nikkei daily OHLC CSV](https://indexes.nikkei.co.jp/nkave/historical/nikkei_stock_average_daily_en.csv)
+from 2023-01-04 through 2026-12-02. The CSV was fetched on 2026-12-02 at
+21:15 Asia/Shanghai (956 sessions, no query parameters). The local raw copy
+is ignored by Git. SHA-256, source coverage, and overlap differences are
+recorded in `research/rsi-price-speed/output/manifest.json`.
+
+Cycle Validation fetches the existing [Nikkei Indexes daily OHLC CSV](https://indexes.nikkei.co.jp/nkave/historical/nikkei_stock_average_daily_en.csv)
+through the strict-provider market route with a fresh request. The browser
+keeps the response in its bounded market source snapshots. The reconciliation
+uses official OHLC and retains primary volume. On 2026-12-02 at 21:04
+Asia/Shanghai, the CSV covered the validation tail through 2026-12-02 and
+confirmed the 2026-11-12 close of 60,819.36.
+
+## 2026-12-02 Production VVIX, VIX3M, SKEW, LQD/IEF & MOVE snapshot and multi-source risk failover
+
+- `scripts/sync-vol-derivatives-snapshot.py` synced official Cboe daily CSVs (`https://cdn.cboe.com/api/global/us_indices/daily_prices/VVIX_History.csv`, 5,158 rows `2006-03-06 .. 2026-12-01`; and `VIX3M_History.csv`, 4,327 rows `2009-09-18 .. 2026-12-01`) alongside Yahoo Finance `^SKEW` (6,696 rows `2000-01-03 .. 2026-12-01`), `LQD/IEF` (6,125 rows `2002-07-30 .. 2026-12-01`), and `^MOVE` (5,947 rows `2002-11-12 .. 2026-12-01`) into `data/processed/v5-opt-vol-derivatives.json`, with raw backups in `data/raw/vol-derivatives/` and SHA-256 entries in `data/source_registry.jsonl`.
+- `lib/market/trend-risk-inputs.ts` now runs ordered failover for all 7 trend risk feeds: `vix`, `vvix`, and `vix3m` try Cboe official CSV (routed through `scripts/market-relay.mjs`, which allowlists `cdn.cboe.com/api/global/us_indices/daily_prices/`) before falling back to Yahoo Finance (`^VIX`, `^VVIX`, `^VIX3M`, with `query1`/`query2` failover); `skew` tries Yahoo `^SKEW` (`query1`/`query2`) before falling back to Cboe `SKEW_History.csv`; `move` tries Yahoo `^MOVE` (`query1`/`query2`); `credit` tries Yahoo `HYG/IEF` before falling back to overlap-scaled Yahoo `JNK/IEF`; and `igCredit` tries Yahoo `LQD/IEF` before falling back to overlap-scaled Yahoo `VCIT/IEF`. All feeds retain D1 `trend_risk_cache` and verified local snapshots as offline fallbacks.
+
+## 2026-12-02 Nikkei 4-pillar credit, corporate bond, dollar & derivatives research
+
+- `research/nikkei-credit-dollar-derivatives/fetch_data.py` fetched 8 public Yahoo Finance daily series (`^VIX3M`, `^SKEW`, `^VVIX`, `LQD`, `HYG`, `IEF`, `SHY`, `EMB`) on `2026-12-02` into `research/nikkei-credit-dollar-derivatives/data/raw/*.csv` and logged each endpoint URL, UTC access time, date range, row count, and SHA-256 hash to `research/nikkei-credit-dollar-derivatives/data/source_registry.jsonl`.
+- Attempted FRED OAS endpoints (`BAMLH0A0HYM2`, `BAMLC0A0CM`, `BAMLH0A3HYC` on `fred.stlouisfed.org`) timed out on this network and were excluded; duration-neutral Yahoo corporate bond ETF ratios (`HYG/SHY`, `HYG/LQD`, `LQD/IEF`, `EMB/IEF`) were used as public proxies alongside existing `DX-Y.NYB`, `JPY=X`, `^MOVE`, `VIX`, and `HYG/IEF`.
+- All external series are aligned strictly causally (`obs_date < nikkei_date`, max 10-day stale gap). No credentials are required and no production code or production data files were modified.
+
+## 2026-11-23 Nikkei 100-indicator research external series
+
+- `research/nikkei-100-indicators/fetch_x_factors.py` fetched 20 public Yahoo Finance daily series (`JPY=X`, `EURJPY=X`, `AUDJPY=X`, `DX-Y.NYB`, `1306.T`, `EWJ`, `DXJ`, `^SOX`, `^NDX`, `^GSPC`, `^KS11`, `^HSI`, `^TNX`, `^FVX`, `^IRX`, `HG=F`, `CL=F`, `GC=F`, `^MOVE`, `TLT`) on `2026-11-23` into `research/nikkei-100-indicators/data/raw_factors/*.csv` and logged each endpoint, date range, row count, and SHA256 to `research/nikkei-100-indicators/data/source_registry.jsonl`.
+- `research/nikkei-100-indicators/study_jgb10y_20y.py` also fetched official Ministry of Finance (MOF) JGB 10Y historical & current CSVs (`jgbcme_all.csv` and `jgbcme.csv`, `9,982` merged rows `1986-07-05 .. 2026-11-19`) on `2026-11-23` into `research/nikkei-100-indicators/data/raw_factors/{jgb_all,jgb_cur}.csv` and logged SHA256 hashes to `research/nikkei-100-indicators/data/source_registry.jsonl`.
+- US/FX/global series are aligned strictly causally (`obs_date < nikkei_date`, max 10-day stale gap); local JPX auxiliary inputs (`breadth`, `vi`, `rates`) reuse `data/processed/trend-auxiliary.json` and `data/processed/v5-opt-credit.json`. No credentials are required and no production data files were modified.
+
+## 2026-11-22 Trend risk input supplements
+
+- VIX uses the Cboe daily historical CSV at
+  `https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv`.
+  Use the close column and US session date, appending after the stored end.
+- HYG/IEF daily adjusted closes come from
+  `https://query1.finance.yahoo.com/v8/finance/chart/{symbol}` through the
+  existing Yahoo adapter and relay. The request starts on the latest stored
+  ratio date. Match HYG and IEF on common completed dates and scale the new
+  ratios to the stored overlap value to preserve the historical price basis.
+- Both live sources were verified on 2026-11-22 through the 2026-11-20
+  session. D1 records each supplement's last source date and write time.
+
 ## 2026-11-16 V5-Opt credit snapshot
 
 The HYG/IEF input is a local normalization of

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildWeeklyMarketContext, buildRawWeeklyContext, smoothWeeklyContext } from "../lib/analysis/weekly-market-context";
 import { buildTrendPanelQuantiles, buildTrendPanels, alignPriorTrendSeries, dailyTrendCandles, OTHER_TREND_TABS } from "../lib/analysis/trend-panels";
-import { buildContextCurves } from "../lib/analysis/market-context";
+import { buildContextCurves, buildRawContextCurves } from "../lib/analysis/market-context";
 import { isWorkspaceSeriesFresh, preferWorkspaceSeries, WORKSPACE_DEFAULT_INSTRUMENT } from "../lib/market/workspace-series";
 import type { MarketBar, MarketSeries } from "../lib/market/types";
 
@@ -46,6 +46,8 @@ test("auxiliary panels remain aligned and keep missing observations blank",()=>{
  const { bias, slope } = buildContextCurves(input);
  const keys = ["bias20", "bias60", "bias200", "slope20", "slope60", "slope200"] as const;
  assert.deepEqual(keys.map(key => result.panels[key][0].values), [...bias, ...slope]);
+ const raw = buildRawContextCurves(input);
+ assert.deepEqual(keys.map(key => result.panels[key][0].rawValues), [...raw.bias, ...raw.slope]);
 });
 test("the trend price chart uses one unaggregated candle per observed session",()=>{
  const input=bars(12),candles=dailyTrendCandles(input);

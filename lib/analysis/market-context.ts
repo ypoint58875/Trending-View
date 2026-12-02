@@ -44,10 +44,11 @@ export function buildContextQuantiles(times: readonly string[], values: NumericS
   for (let index = 0; index < times.length; index++) {
     const time = times[index];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(time) || (index && time <= times[index - 1])) throw new Error("Context quantiles require ordered daily dates");
-    const [year, month, day] = time.split("-").map(Number);
-    const cutoffYear = year - 3;
-    const cutoffDay = Math.min(day, new Date(Date.UTC(cutoffYear, month, 0)).getUTCDate());
-    const cutoff = `${cutoffYear}-${String(month).padStart(2, "0")}-${String(cutoffDay).padStart(2, "0")}`;
+    const cutoffYear = Number(time.slice(0, 4)) - 3;
+    const suffix = time.slice(4);
+    const cutoff = suffix === "-02-29"
+      ? `${cutoffYear}-02-${String(Math.min(29, new Date(Date.UTC(cutoffYear, 2, 0)).getUTCDate())).padStart(2, "0")}`
+      : `${cutoffYear}${suffix}`;
     while (start < index && times[start] < cutoff) {
       const expired = values[start++];
       if (expired !== null) sorted.splice(insertionIndex(expired), 1);
@@ -81,9 +82,12 @@ export function completedContextSeries(series: MarketSeries, now = new Date()): 
   }).format(now);
   // Earlier sessions are already complete. Apply the shared close gate only to
   // today's/future tail, avoiding thousands of expensive timezone conversions.
+  const tailBars = series.bars.filter((bar) => bar.time >= today);
+  if (!tailBars.length) return series;
   const confirmedTail = new Set(completedNikkeiCycleSeries({
-    ...series, bars: series.bars.filter((bar) => bar.time >= today),
+    ...series, bars: tailBars,
   }, now).bars.map((bar) => bar.time));
+  if (confirmedTail.size === tailBars.length) return series;
   const bars = series.bars.filter((bar) => bar.time < today || confirmedTail.has(bar.time));
   return { ...series, bars };
 }

@@ -19,6 +19,8 @@ import {
 import { encodeLocalScreeningJobRequest } from "../lib/analysis/screening-local-engine-bars";
 import { buildCheckpointIdentity } from "../lib/analysis/screening-worker-client";
 import { screeningCheckpointInterval } from "../lib/analysis/screening-memory-policy";
+import { cycleParameterProfile, NIKKEI_TEN_SESSION_PROFILE, withinCycleParameterProfile } from "../lib/analysis/cycle-parameter-profile";
+import { screeningJobRequest } from "../lib/analysis/screening-local-engine-client";
 import type { MarketBar } from "../lib/market/types";
 
 function makeBars(length: number): MarketBar[] {
@@ -61,6 +63,36 @@ test("uses a tighter screening checkpoint cadence for KS11-sized histories", () 
     screeningCheckpointInterval(1_000, 32 * 1_073_741_824),
     16_384,
   );
+});
+
+test("cycle tail limits apply only to the calibrated future search and travel with its identity", async () => {
+  const select = cycleParameterProfile;
+  const profile = NIKKEI_TEN_SESSION_PROFILE;
+  assert.equal(select(true, "2026-11-20", [10], "totalReturn", 6), profile);
+  assert.equal(select(true, "2026-11-19", [10], "totalReturn", 6), undefined);
+  assert.equal(select(false, "2026-11-20", [10], "totalReturn", 6), undefined);
+  assert.equal(select(true, "2026-11-20", [15], "totalReturn", 6), undefined);
+  assert.equal(select(true, "2026-11-20", [10], "sharpe", 6), undefined);
+  assert.equal(select(true, "2026-11-20", [10], "totalReturn", 5), undefined);
+  const all = buildScreeningCandidates();
+  const retained = all.filter(c => withinCycleParameterProfile(c, profile));
+  assert.equal(all.length - retained.length, 818);
+  assert.deepEqual(new Set(retained.map(c => c.strategyId)), new Set(all.map(c => c.strategyId)));
+  const options = { cycleParameterProfile: profile as typeof NIKKEI_TEN_SESSION_PROFILE, candidates: [
+    { strategyId: "mfi-reversal" as const, parameters: { period: 24, entry: 20, exit: 60 } },
+    { strategyId: "mfi-reversal" as const, parameters: { period: 25, entry: 20, exit: 60 } },
+  ] };
+  const bars = makeBars(50);
+  const settings = { interval: "1d" as const, initialCash: 100_000, commissionRate: 0, slippageRate: 0 };
+  const config = { mode: "sample" as const, periods: [{ sessions: 10, weight: 100 }] };
+  const identity = buildCheckpointIdentity(bars, settings, config, options);
+  assert.notEqual(identity.signature, buildCheckpointIdentity(bars, settings, config, { candidates: options.candidates }).signature);
+  const request = screeningJobRequest(bars, settings, config, options, identity);
+  assert.equal(request.options.cycleParameterProfile, profile);
+  const result = await runScreeningWithValidation(bars, settings, config, request.options);
+  assert.equal(result.failedCount, 0);
+  assert.equal(result.evaluatedCount, 1);
+  assert.deepEqual(result.singleResults[0]!.parameters, options.candidates[0]!.parameters);
 });
 
 test("changes the screening checkpoint identity when any market bar changes", () => {
