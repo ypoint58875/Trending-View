@@ -545,3 +545,20 @@ test("persistent routes share the localhost owner fallback", () => {
   assert.match(owner, /hostname === "127\.0\.0\.1"/);
   assert.match(owner, /"local@quantscope\.invalid"/);
 });
+
+
+test("launcher supports production preview mode and recognizes preview server processes", () => {
+  const rootPath = fileURLToPath(projectRoot);
+  const root = quotePowerShell(rootPath);
+  const vitePath = join(rootPath, "node_modules", "vite", "bin", "vite.js");
+  const prodCommand = quotePowerShell(
+    `node.exe "${vitePath}" preview --port 3000 --host 127.0.0.1 --strictPort`,
+  );
+  const result = runLauncherFunction(
+    `$prod = [pscustomobject]@{ Name = 'node.exe'; CommandLine = ${prodCommand}; ParentProcessId = 7001 }; Write-Output (Test-QuantScopeApplicationProcess -Process $prod -Root ${root} -Port 3000); Write-Output (New-QuantScopeServerCommand -Root ${root} -UseMarketRelay $true -Mode prod)`,
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^True\r?\n/);
+  assert.match(result.stdout, /npm\.cmd run local:prod/);
+});

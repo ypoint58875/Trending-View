@@ -24,6 +24,12 @@ uses official OHLC and retains primary volume. On 2026-12-02 at 21:04
 Asia/Shanghai, the CSV covered the validation tail through 2026-12-02 and
 confirmed the 2026-11-12 close of 60,819.36.
 
+On 2026-12-03 at 14:44 UTC+8, the local market route returned a completed
+2026-12-03 Yahoo `^N225` daily bar using strict provider selection, latest mode,
+and limit 1. Cycle validation uses this no-store Yahoo request for the current
+China date from 14:31 UTC+8. The official history request remains the authority
+for preceding dates and reconciles that bar once it becomes historical.
+
 ## 2026-12-02 Production VVIX, VIX3M, SKEW, LQD/IEF & MOVE snapshot and multi-source risk failover
 
 - `scripts/sync-vol-derivatives-snapshot.py` synced official Cboe daily CSVs (`https://cdn.cboe.com/api/global/us_indices/daily_prices/VVIX_History.csv`, 5,158 rows `2006-03-06 .. 2026-12-01`; and `VIX3M_History.csv`, 4,327 rows `2009-09-18 .. 2026-12-01`) alongside Yahoo Finance `^SKEW` (6,696 rows `2000-01-03 .. 2026-12-01`), `LQD/IEF` (6,125 rows `2002-07-30 .. 2026-12-01`), and `^MOVE` (5,947 rows `2002-11-12 .. 2026-12-01`) into `data/processed/v5-opt-vol-derivatives.json`, with raw backups in `data/raw/vol-derivatives/` and SHA-256 entries in `data/source_registry.jsonl`.

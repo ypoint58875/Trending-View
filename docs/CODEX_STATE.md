@@ -1,5 +1,47 @@
 # Codex State
 
+## 2026-12-03 Runtime architecture optimization (launcher, ETag/IDB, shared state, chart memoization)
+
+- **Production local runtime mode**: Added `"local:prod": "vite preview --port 3000 --host 127.0.0.1 --strictPort"` to `package.json` and updated `scripts/start-local.ps1` to default to production preview mode (`-Mode prod`, with `-Mode dev` / `QUANTSCOPE_LOCAL_MODE=dev` fallback), auto-rebuilding via `Test-QuantScopeProductionBuildFresh` only when source inputs or relay config change, and recognizing both `vinext dev` and `vite preview` in `Test-QuantScopeApplicationProcess`.
+- **ETag/304 & IndexedDB auxiliary cache**: Updated `app/api/trend-auxiliary/route.ts` to emit `ETag` from `X-Trend-Auxiliary-Identity` and return `304 Not Modified` on `If-None-Match` hits; replaced synchronous ~1.5 MB `localStorage` serialization in `WorkspaceMarketProvider.tsx` with async IndexedDB storage in `lib/market/trend-auxiliary-cache.ts` (clearing legacy `localStorage` key on write).
+- **Shared workspace state**: Lifted `validatedCycles` (IndexedDB load, subscription, portable sync, and rule-upgrade loop) and `savedBacktests` / `savedBacktestFolders` cache into `WorkspaceMarketProvider.tsx` so switching between Research and Cycle Validation reuses in-memory state without redundant reads or `/api/saved-backtests` fetches.
+- **Chart render isolation & ECharts/SSR**: Wrapped `PriceChart`, `BacktestChart`, `StrategyCycleRollingChart`, and `TrendAnalysisChart` in `React.memo`, stabilized inline array props (`EMPTY_STRATEGY_CONFIGURATIONS`, memoized `activeValidatedTradeMarkers`, hoisted pan zoom ID constants), enabled `lazyUpdate: true` in `EChart.tsx`, and replaced dynamic `generateMetadata()` (`await headers()`) in `app/layout.tsx` with static `metadata`.
+- **Verification**: `tsc --noEmit` (0 errors), `tsx --test tests/*.test.ts` (570 passed, 0 failed, 3 skipped, including new launcher production-mode test), `vinext build` (succeeded), and `node --test tests/rendered-html.test.mjs` (6 passed, 0 failed, including `/api/trend-auxiliary` `ETag`/`304` verification).
+
+## 2026-12-03 Bottom workspace tab switching optimization
+
+- Replaced native `<a>` anchors in `app/components/AppNavigation.tsx` with Next.js `<Link prefetch={false}>` so switching between Research, Cycle Validation, and Trend Analysis uses client-side navigation and preserves `WorkspaceMarketProvider` state instead of triggering full page reloads and repeated ~2 MB `/api/trend-auxiliary` reloads.
+- Added single-panel `buildTrendPanel` in `lib/analysis/trend-panels.ts` and updated `app/trend-analysis/TrendAnalysisChart.tsx` to compute only the active trend subplot on demand rather than all 18 panels on mount.
+- Memoized `completedNikkei` once inside `app/components/WorkspaceMarketProvider.tsx` and reused it in `TrendAnalysisWorkspace.tsx`, `useNikkeiCloseTargetChart`, and `MarketContextMonitor` so the `WeakMap` cache in `buildV5OptContext` hits across consumers.
+- Added `buildTrendPanel` parity coverage in `tests/weekly-market-context.test.ts`; full `npm test` passed (`tsc --noEmit`, 569 unit passes / 3 skipped / 0 failed, `vinext build`, and 6 rendered HTML checks).
+
+## 2026-12-03 Global indicator registry count regression
+
+- Updated the global indicator count assertion from 42 to 43 to account for
+  the registered `rsi10PriceSpeed` research pane. The community catalog still
+  contains 19 indicators and 23 strategies. All seven focused community and
+  indicator registry tests passed.
+- `npm test` passed type checking, 568 unit tests (three skipped), the
+  production build, and all six rendered checks.
+
+## 2026-12-03 Nikkei cycle verification before the China close
+
+- Cycle Validation and Research continuation use a fresh strict-provider Yahoo
+  daily response for the current China date. It must contain the completed
+  Nikkei 225 bar and have a retrieval timestamp at or after 14:31 UTC+8.
+  Yahoo daily bar timestamps can be date labels; the cutoff uses retrieval time.
+- The official Nikkei CSV verifies prior dates, including the previous session
+  on the next run after its China date has passed. A historical correction still
+  invalidates the affected screening suffix. Both workspaces distinguish Yahoo
+  readiness from missing official historical coverage.
+- Verified the shared flow via the live local market route on 2026-12-03. It
+  accepted the completed Yahoo December 3 bar and officially verified through
+  December 2. Regression tests exercise the 14:31 cutoff, historical coverage,
+  and next-day correction. Existing task persistence and resume behavior apply.
+- All 15 focused tests passed. `npm test` passed type checking and reported
+  567 unit passes, three skips, and one community-catalog count failure
+  (43 actual, 42 expected). The full command stopped before its build step.
+
 ## 2026-12-02 Cycle Validation v19 decoupled 1-day ordinary-cut execution buffer
 
 - Audited the proposed RSI10/price-speed `price-led-down` ordinary-cut deferral rule on the canonical 10-session Cycle Validation account (2,024 sessions `2018-08-10 .. 2026-12-02`, 1,305 saved selections, exact `+511.47%` v18 baseline) and rejected it after native state-machine integration dropped return to `+428.60%` (MaxDD `11.34%`), tightening `band` to `1.20` fell below baseline (`+499.81%`), only 6 episodes occurred, and unconditional 1-day ordinary-cut deferral outperformed it as a placebo.

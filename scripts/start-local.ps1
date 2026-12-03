@@ -1,3 +1,8 @@
+param(
+  [ValidateSet("prod", "dev")]
+  [string]$Mode = $(if ($env:QUANTSCOPE_LOCAL_MODE -eq "dev") { "dev" } else { "prod" })
+)
+
 $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -332,15 +337,28 @@ function Test-QuantScopeApplicationProcess {
     [Regex]::Escape($normalizedRoot) +
     '\\node_modules\\(?:\.bin\\\.\.\\)?vinext\\dist\\cli\.js' +
     '(?=$|[\s"])'
+  $vitePreviewPattern = '(?i)(?:^|[\s"])' +
+    [Regex]::Escape($normalizedRoot) +
+    '\\node_modules\\(?:\.bin\\\.\.\\)?vite\\bin\\vite\.js' +
+    '(?=$|[\s"])'
 
-  return [bool](
+  $isDevProcess =
     $normalizedCommandLine -match $vinextCliPattern -and
     (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument "dev") -and
     (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument "-p") -and
     (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument ([string]$Port)) -and
     (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument "-H") -and
     (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument $runtimeHost)
-  )
+
+  $isProdProcess =
+    $normalizedCommandLine -match $vitePreviewPattern -and
+    (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument "preview") -and
+    (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument "--port") -and
+    (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument ([string]$Port)) -and
+    (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument "--host") -and
+    (Test-CommandLineArgument -CommandLine $normalizedCommandLine -Argument $runtimeHost)
+
+  return [bool]($isDevProcess -or $isProdProcess)
 }
 
 function Test-QuantScopeRuntimeProcess {
@@ -860,16 +878,63 @@ function Open-QuantScope {
   Start-Process -FilePath $localUrl
 }
 
+function Test-QuantScopeProductionBuildFresh {
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$Root,
+    [bool]$RequireMarketRelay = $true
+  )
+
+  $serverEntry = Join-Path $Root "dist\server\index.js"
+  $wranglerConfig = Join-Path $Root "dist\server\wrangler.json"
+  if (-not (Test-Path -LiteralPath $serverEntry) -or -not (Test-Path -LiteralPath $wranglerConfig)) {
+    return $false
+  }
+
+  if ($RequireMarketRelay) {
+    try {
+      $configText = Get-Content -LiteralPath $wranglerConfig -Raw -ErrorAction Stop
+      if ($configText -notmatch 'QUANTSCOPE_LOCAL_MARKET_RELAY_URL') {
+        return $false
+      }
+    } catch {
+      return $false
+    }
+  }
+
+  $buildTime = (Get-Item -LiteralPath $serverEntry).LastWriteTimeUtc
+  foreach ($relativeDir in @("app", "lib", "worker", "data\processed")) {
+    $dirPath = Join-Path $Root $relativeDir
+    if (-not (Test-Path -LiteralPath $dirPath)) { continue }
+    $newer = Get-ChildItem -LiteralPath $dirPath -Recurse -File -ErrorAction SilentlyContinue |
+      Where-Object { $_.LastWriteTimeUtc -gt $buildTime } |
+      Select-Object -First 1
+    if ($newer) { return $false }
+  }
+
+  foreach ($relativeFile in @("package.json", "vite.config.ts", "wrangler.local.jsonc")) {
+    $filePath = Join-Path $Root $relativeFile
+    if ((Test-Path -LiteralPath $filePath) -and ((Get-Item -LiteralPath $filePath).LastWriteTimeUtc -gt $buildTime)) {
+      return $false
+    }
+  }
+
+  return $true
+}
+
 function New-QuantScopeServerCommand {
   param(
     [Parameter(Mandatory = $true)]
     [string]$Root,
     [bool]$UseMarketRelay = $false,
-    [bool]$StartMarketRelay = $true
+    [bool]$StartMarketRelay = $true,
+    [ValidateSet("dev", "prod")]
+    [string]$Mode = "dev"
   )
 
   $escapedRoot = $Root.Replace("'", "''")
-  $commandBody = "npm.cmd run local:dev"
+  $serverScript = if ($Mode -eq "prod") { "npm.cmd run local:prod" } else { "npm.cmd run local:dev" }
+  $commandBody = $serverScript
   if ($UseMarketRelay) {
     $marketRelayEnvironment = @"
 `$env:NODE_USE_ENV_PROXY = '1'
@@ -882,7 +947,7 @@ $marketRelayEnvironment
 `$relayArgument = '"' + `$relayScriptPath + '"'
 `$relayProcess = Start-Process -FilePath 'node.exe' -ArgumentList @(`$relayArgument) -WorkingDirectory '$escapedRoot' -WindowStyle Hidden -PassThru
 try {
-  npm.cmd run local:dev
+  $serverScript
 } finally {
   if (`$relayProcess -and -not `$relayProcess.HasExited) {
     Stop-Process -Id `$relayProcess.Id -Force
@@ -892,7 +957,7 @@ try {
     } else {
       $commandBody = @"
 $marketRelayEnvironment
-npm.cmd run local:dev
+$serverScript
 "@
     }
   }
@@ -1030,10 +1095,29 @@ if ($useMarketRelay -and -not (Test-QuantScopeMarketRelayReady)) {
   $startMarketRelay = $true
 }
 
+if ($Mode -eq "prod") {
+  if (-not (Test-QuantScopeProductionBuildFresh -Root $projectRoot -RequireMarketRelay $useMarketRelay)) {
+    Write-Host "Building QuantScope production bundle..."
+    $previousRelayFlag = $env:QUANTSCOPE_LOCAL_MARKET_RELAY_ENABLED
+    try {
+      if ($useMarketRelay) { $env:QUANTSCOPE_LOCAL_MARKET_RELAY_ENABLED = "1" }
+      & npm.cmd run build
+      if ($LASTEXITCODE -ne 0) { Stop-WithError "Production build failed." }
+    } finally {
+      if ($null -eq $previousRelayFlag) {
+        Remove-Item Env:QUANTSCOPE_LOCAL_MARKET_RELAY_ENABLED -ErrorAction SilentlyContinue
+      } else {
+        $env:QUANTSCOPE_LOCAL_MARKET_RELAY_ENABLED = $previousRelayFlag
+      }
+    }
+  }
+}
+
 $serverCommand = New-QuantScopeServerCommand `
   -Root $projectRoot `
   -UseMarketRelay $useMarketRelay `
-  -StartMarketRelay $startMarketRelay
+  -StartMarketRelay $startMarketRelay `
+  -Mode $Mode
 $encodedCommand = [Convert]::ToBase64String(
   [Text.Encoding]::Unicode.GetBytes($serverCommand)
 )

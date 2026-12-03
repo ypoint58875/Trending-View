@@ -1,16 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { completedContextSeries } from "@/lib/analysis/market-context";
 import type { MarketSeries } from "@/lib/market/types";
 import { resolveCanonicalMarketProfile } from "@/lib/market/canonical";
-import {
-  readValidatedCycles,
-  subscribeValidatedCycles,
-  promoteValidatedCycleRules,
-  syncPortableValidatedCycles,
-} from "@/lib/analysis/validated-cycle-strategy-store";
-import { requestValidatedCyclePreview } from "@/lib/analysis/validated-cycle-preview-client";
 import { validatedCycleRulesMatch } from "@/lib/analysis/validated-cycle-preview";
 import { CYCLE_POSITION_OVERLAY_OPTIONS } from "@/lib/analysis/sma-position-overlay";
 import type { ValidatedCycleStrategy } from "@/lib/analysis/validated-cycle-strategy";
@@ -18,57 +11,19 @@ import { zhCN } from "../i18n/zh-CN";
 import { useV5OptContext, useWorkspaceMarket } from "./WorkspaceMarketProvider";
 
 export function useValidatedCycles() {
-  const { publish } = useWorkspaceMarket();
-  const [records, setRecords] = useState<ValidatedCycleStrategy[]>([]);
-  const [error, setError] = useState(false);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let disposed = false;
-    let request = 0;
-    let upgrade: AbortController | null = null;
-    let portableSynced = false;
-    const refresh = () => {
-      const current = ++request;
-      upgrade?.abort();
-      const controller = new AbortController();
-      upgrade = controller;
-      void readValidatedCycles().then(async (value) => {
-        if (!disposed && request === current) {
-          setRecords(value);
-          setError(false);
-          setReady(true);
-          for (const record of value) {
-            if (record.series?.bars.length) publish(record.series);
-          }
-        }
-        if (!portableSynced) {
-          portableSynced = true;
-          void syncPortableValidatedCycles().catch(() => {});
-        }
-        for (const record of value) {
-          if (disposed || request !== current || controller.signal.aborted) return;
-          if (validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) continue;
-          const preview = await requestValidatedCyclePreview(record, CYCLE_POSITION_OVERLAY_OPTIONS, controller.signal);
-          if (disposed || request !== current || controller.signal.aborted) return;
-          const updated = await promoteValidatedCycleRules(record, CYCLE_POSITION_OVERLAY_OPTIONS, preview);
-          if (!updated && request === current) { refresh(); return; }
-        }
-      }).catch(() => { if (!disposed && request === current) { setError(true); setReady(true); } });
-    };
-    refresh();
-    const unsubscribe = subscribeValidatedCycles(refresh);
-    return () => { disposed = true; upgrade?.abort(); unsubscribe(); };
-  }, [publish]);
-  return { records, error, ready, upgrading: records.some((record) => !validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) };
+  return useWorkspaceMarket().validatedCycles;
 }
 
 export function MarketContextMonitor({ series, compact = false }: { series: MarketSeries; compact?: boolean }) {
   const text = zhCN.marketContext;
   const shared = useWorkspaceMarket();
   const completed = useMemo(() => {
+    if (shared.completedNikkei && (series === shared.completedNikkei || series === shared.nikkei)) {
+      return shared.completedNikkei.bars;
+    }
     try { return completedContextSeries(series).bars; }
     catch { return null; }
-  }, [series]);
+  }, [series, shared.completedNikkei, shared.nikkei]);
   const result = useV5OptContext(completed ?? undefined);
   const observation = result.observations.at(-1);
   const target = observation?.target ?? null;

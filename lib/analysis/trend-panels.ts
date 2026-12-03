@@ -29,6 +29,77 @@ export function alignPriorTrendSeries(dates: readonly string[], input: readonly 
     return cursor<0||Date.parse(date)-Date.parse(input[cursor].date)>7*86400000?null:input[cursor].value;
   });
 }
+export function buildTrendPanel(
+  bars: readonly MarketBar[],
+  tab: Exclude<TrendTab, "v5">,
+  auxiliary: TrendAuxiliary | null = null,
+): TrendPanelLine[] {
+  const biasIndex = BIAS_TREND_TABS.indexOf(tab as (typeof BIAS_TREND_TABS)[number]);
+  if (biasIndex >= 0) {
+    const { bias } = buildRawContextCurves(bars);
+    return [{ key: tab, values: smoothContext(bias[biasIndex]), rawValues: bias[biasIndex] }];
+  }
+  const slopeIndex = SLOPE_TREND_TABS.indexOf(tab as (typeof SLOPE_TREND_TABS)[number]);
+  if (slopeIndex >= 0) {
+    const { slope } = buildRawContextCurves(bars);
+    return [{ key: tab, values: smoothContext(slope[slopeIndex]), rawValues: slope[slopeIndex] }];
+  }
+  if (tab === "strength") {
+    const close = bars.map(b => b.close);
+    const strength = adx([...bars], 14);
+    const efficiency = close.map((v, i) => {
+      if (i < 20) return null;
+      let path = 0;
+      for (let j = i - 19; j <= i; j++) path += Math.abs(close[j] - close[j - 1]);
+      return path ? 100 * Math.abs(v - close[i - 20]) / path : 0;
+    });
+    return [{ key: "adx", values: strength.adx }, { key: "rsi", values: rsi(close, 14) }, { key: "efficiency", values: efficiency }];
+  }
+  if (tab === "atr") {
+    const volatility = atr([...bars], 14);
+    return [{ key: "atr", values: volatility.map((v, i) => v === null ? null : 100 * v / bars[i].close) }];
+  }
+  if (tab === "roc") {
+    return [{ key: "roc", values: roc(bars.map(b => b.close), 10) }];
+  }
+  if (tab === "macd") {
+    // The standalone reference uses EMA difference minus signal (without 2x).
+    return [{ key: "macd", values: macd(bars.map(b => b.close), 12, 26, 9).histogram.map(v => v === null ? null : v / 2) }];
+  }
+  if (tab === "dmi") {
+    const strength = adx([...bars], 14);
+    return [{ key: "dmi", values: strength.plusDi.map((v, i) => v === null || strength.minusDi[i] === null ? null : v - strength.minusDi[i]!) }];
+  }
+  const dates = bars.map(b => b.time);
+  const empty = () => bars.map(() => null);
+  const prior = (values: Observation[]) => alignPriorTrendSeries(dates, values);
+  if (tab === "breadth") {
+    const breadth = new Map(auxiliary?.breadth.map(row => [row.date, row]));
+    return ["above50", "above200", "above200YoY"].map(key => ({
+      key,
+      values: dates.map(date => {
+        const row = breadth.get(date);
+        return !row || row.coverage200 < .9 || row.coverage50 < .9 ? null : row[key as "above50"] ?? null;
+      }),
+    }));
+  }
+  if (tab === "vi") return [{ key: "vi", values: auxiliary ? prior(auxiliary.vi) : empty() }];
+  if (tab === "vix") return [{ key: "vix", values: auxiliary ? prior(auxiliary.vix) : empty() }];
+  if (tab === "spread") {
+    return [{ key: "spread", values: auxiliary ? prior(auxiliary.rates.map(r => ({ date: r.date, value: r.yield10 - r.yield2 }))) : empty() }];
+  }
+  if (tab === "rate") {
+    return [{ key: "rate", values: auxiliary ? prior(auxiliary.rates.map(r => ({ date: r.date, value: r.yield10 }))) : empty() }];
+  }
+  return ["rise20", "curve20"].map(key => ({
+    key,
+    values: auxiliary ? prior(auxiliary.rates.flatMap((r, i) => i < 20 ? [] : [{
+      date: r.date,
+      value: 100 * (key === "rise20" ? r.yield10 - auxiliary.rates[i - 20].yield10 : (r.yield10 - r.yield2) - (auxiliary.rates[i - 20].yield10 - auxiliary.rates[i - 20].yield2)),
+    }])) : empty(),
+  }));
+}
+
 export function buildTrendPanels(bars: readonly MarketBar[], auxiliary: TrendAuxiliary | null = null) {
   const close=bars.map(b=>b.close),volatility=atr([...bars],14),strength=adx([...bars],14);
   const panels={} as Record<Exclude<TrendTab,"v5">,TrendPanelLine[]>;

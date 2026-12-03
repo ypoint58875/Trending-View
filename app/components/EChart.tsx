@@ -295,7 +295,7 @@ export function EChart({
         : option;
 
     chart.setOption(nextOption, {
-      lazyUpdate: false,
+      lazyUpdate: true,
       replaceMerge: [
         ...chartReplaceMergeComponents(
           preserveDataZoom,

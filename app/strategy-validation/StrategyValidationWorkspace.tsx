@@ -27,7 +27,7 @@ import {
   resolveCycleEvaluationSessions,
   type CycleEvaluationHistory,
 } from "@/lib/analysis/cycle-validation-preferences";
-import { zhCN as copy, validatedCycleErrorMessage } from "@/app/i18n/zh-CN";
+import { zhCN as copy, nikkeiCycleVerificationMessage, validatedCycleErrorMessage } from "@/app/i18n/zh-CN";
 import { CommittedNumberInput } from "@/app/components/CommittedNumberInput";
 import { StrategyCycleRollingChart } from "@/app/components/StrategyCycleRollingChart";
 import {
@@ -197,10 +197,16 @@ function taskSignature(input: {
 }
 
 export function StrategyValidationWorkspace() {
-  const { nikkei, publish } = useWorkspaceMarket();
+  const {
+    nikkei,
+    publish,
+    savedBacktests: records,
+    savedBacktestsReady: shortcutsReady,
+    savedBacktestsError: shortcutLoadError,
+    refreshSavedBacktests,
+  } = useWorkspaceMarket();
   const c = copy.cycleValidation;
   const validatedCycles = useValidatedCycles();
-  const [records, setRecords] = useState<SavedBacktestRecord[]>([]);
   const [selectedKey, setSelectedKey] = useState("");
   const [evaluationHistory, setEvaluationHistory] = useState<CycleEvaluationHistory>({
     sessions: DEFAULT_CYCLE_EVALUATION_SESSIONS, endTime: null,
@@ -226,8 +232,6 @@ export function StrategyValidationWorkspace() {
   const [commissionPercent, setCommissionPercent] = useState(0.03);
   const [slippagePercent, setSlippagePercent] = useState(0.02);
   const [loading, setLoading] = useState(true);
-  const [shortcutsReady, setShortcutsReady] = useState(false);
-  const [shortcutLoadError, setShortcutLoadError] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState<ProgressState | null>(null);
@@ -342,21 +346,13 @@ export function StrategyValidationWorkspace() {
   }, [loading, screeningWindow, screeningWindowMaximum, screeningWindowStep, evaluationHistory]);
 
   useEffect(() => {
-    let active = true;
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 10_000);
-    void fetch("/api/saved-backtests", { cache: "no-store", signal: controller.signal }).then(async (response) => {
-      if (!response.ok) throw new Error("PERSISTENCE_UNAVAILABLE");
-      const payload = await response.json() as { savedBacktests?: SavedBacktestRecord[] };
-      if (!controller.signal.aborted) setRecords(payload.savedBacktests ?? []);
-    }).catch(() => {
-      if (active) setShortcutLoadError(true);
-    }).finally(() => {
+    void refreshSavedBacktests({ signal: controller.signal }).finally(() => {
       window.clearTimeout(timer);
-      if (active) setShortcutsReady(true);
     });
-    return () => { active = false; window.clearTimeout(timer); controller.abort(); };
-  }, []);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [refreshSavedBacktests]);
 
   useEffect(() => {
     if (!selectedGroup) {
@@ -517,11 +513,11 @@ export function StrategyValidationWorkspace() {
     }).catch((caught) => {
       if ((caught as Error).name === "AbortError") return;
       setError(caught instanceof NikkeiCycleVerificationError
-        ? c.officialVerificationPending.replace("{date}", caught.date ?? "—")
+        ? nikkeiCycleVerificationMessage(caught)
         : caught instanceof Error ? caught.message : c.marketError);
     });
     return () => controller.abort();
-  }, [c.marketError, c.officialVerificationPending, c.staleTask, calculateReports, rollingReports.length, running, storedTask,
+  }, [c.marketError, c.staleTask, calculateReports, rollingReports.length, running, storedTask,
     validatedCycles.ready, validatedCycles.records, selectedReportWindow, smaOverlay.ready]);
 
   const showValidatedCycle = useCallback((record: ValidatedCycleStrategy) => {
@@ -946,7 +942,7 @@ export function StrategyValidationWorkspace() {
           : caught instanceof ValidatedCycleError
           ? validatedCycleErrorMessage(caught)
           : caught instanceof NikkeiCycleVerificationError
-          ? c.officialVerificationPending.replace("{date}", caught.date ?? "—")
+          ? nikkeiCycleVerificationMessage(caught)
           : caught instanceof LocalScreeningEngineProtocolError
           ? c.localEngineRestartRequired
           : caught instanceof LocalScreeningEngineSubmissionError

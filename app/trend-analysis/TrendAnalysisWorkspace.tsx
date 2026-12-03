@@ -1,11 +1,10 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useWorkspaceMarket } from "../components/WorkspaceMarketProvider";
 import { MarketContextMonitor } from "../components/ValidatedCycleShortcuts";
 import { IndicatorTabs } from "../components/IndicatorTabs";
 import { DEFAULT_CHART_VISIBLE_SESSIONS } from "../components/EChart";
-import { completedContextSeries } from "@/lib/analysis/market-context";
 import { VISIBLE_TREND_TABS, type TrendTab } from "@/lib/analysis/trend-panels";
 import { TrendAnalysisChart } from "./TrendAnalysisChart";
 import { zhCN } from "../i18n/zh-CN";
@@ -14,7 +13,7 @@ const TREND_WINDOWS = [DEFAULT_CHART_VISIBLE_SESSIONS, 250, 500, 1000, 10000];
 
 export function TrendAnalysisWorkspace() {
   const L = zhCN.trendAnalysis;
-  const { nikkei, nikkeiLoading, nikkeiError, refreshNikkei, auxiliary, auxiliaryLoading, reloadAuxiliary } = useWorkspaceMarket();
+  const { completedNikkei: series, nikkeiLoading, nikkeiError, refreshNikkei, auxiliary, auxiliaryLoading, reloadAuxiliary } = useWorkspaceMarket();
   const [tab, setTab] = useState<TrendTab>("v5");
   const [candles, setCandles] = useState(true);
   const [window, setWindow] = useState(DEFAULT_CHART_VISIBLE_SESSIONS);
@@ -22,7 +21,6 @@ export function TrendAnalysisWorkspace() {
   useEffect(() => {
     refreshNikkei();
   }, [refreshNikkei]);
-  const series = useMemo(() => (nikkei ? completedContextSeries(nikkei) : null), [nikkei]);
   const showLoading = nikkeiLoading && !series;
   const auxiliaryDates = auxiliary ? [auxiliary.breadth.at(-1)?.date, auxiliary.vi.at(-1)?.date, auxiliary.vix.at(-1)?.date, auxiliary.rates.at(-1)?.date, auxiliary.credit.at(-1)?.date, auxiliary.vvix?.at(-1)?.date, auxiliary.vix3m?.at(-1)?.date, auxiliary.move?.at(-1)?.date] : [];
   const showTab = (key: string) => setTab(key as TrendTab);

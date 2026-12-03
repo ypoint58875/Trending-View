@@ -11,7 +11,7 @@ import {
   type CanonicalMarketSourceDefinition,
 } from "./canonical";
 import { DAILY_HISTORY_LIMIT } from "./history";
-import { NikkeiCycleVerificationError, supplementNikkeiMissingBars, verifyNikkeiCycleOhlc } from "./nikkei-freshness";
+import { nikkeiCycleChinaDate, NikkeiCycleVerificationError, supplementNikkeiMissingBars, verifyNikkeiCycleOhlc } from "./nikkei-freshness";
 import { measureMarketSeriesQuality } from "./quality";
 import {
   mergeCanonicalMarketSeries,
@@ -112,17 +112,25 @@ export async function verifyNikkeiCycleMarketSeries(series: MarketSeries, signal
   const profile = resolveCanonicalMarketProfile(series.instrument);
   const definition = profile.backups.find((item) => item.provider === "nikkei");
   if (!definition) throw new NikkeiCycleVerificationError();
-  let official: MarketSeries;
-  try {
-    official = await requestMarketSeries(definition, "history", DAILY_HISTORY_LIMIT, { signal }, true);
-    await writeMarketSourceSnapshot(official, profile, "history");
-    signal.throwIfAborted();
-  } catch (error) {
+  const now = new Date();
+  const today = nikkeiCycleChinaDate(now);
+  const tail = series.bars.at(-1)?.time;
+  const officialRequest = requestMarketSeries(definition, "history", DAILY_HISTORY_LIMIT, { signal }, true).catch((error) => {
     if ((error as Error).name === "AbortError") throw error;
-    throw new NikkeiCycleVerificationError(series.bars.at(-1)?.time);
-  }
-  return verifyNikkeiCycleOhlc(series, through
-    ? { ...official, bars: official.bars.filter((bar) => bar.time <= through) } : official, anchor);
+    throw new NikkeiCycleVerificationError(tail);
+  });
+  const yahooRequest = tail === today
+    ? requestMarketSeries(profile.primary, "latest", 1, { signal }).catch((error) => {
+        if ((error as Error).name === "AbortError") throw error;
+        throw new NikkeiCycleVerificationError(tail, "yahoo-today");
+      })
+    : undefined;
+  const [official, yahooToday] = await Promise.all([officialRequest, yahooRequest]);
+  await writeMarketSourceSnapshot(official, profile, "history");
+  signal.throwIfAborted();
+  const historical = { ...official, bars: official.bars.filter((bar) =>
+    bar.time < today && (!through || bar.time <= through)) };
+  return verifyNikkeiCycleOhlc(series, historical, anchor, now, yahooToday);
 }
 
 export async function refreshShortcutMarketInstrument(

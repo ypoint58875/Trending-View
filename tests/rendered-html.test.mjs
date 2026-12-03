@@ -41,14 +41,14 @@ test("three integrated pages share bottom navigation and native trend tabs", asy
   assert.match(styles, /min-width:\s*1180px/);
 });
 
-async function render(path = "/") {
+async function render(path = "/", extraHeaders = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
     new Request(`http://localhost${path}`, {
-      headers: { accept: "text/html" },
+      headers: { accept: "text/html", ...extraHeaders },
     }),
     {
       ASSETS: {
@@ -79,6 +79,11 @@ test("served trend auxiliary snapshot includes the bounded V5-Opt inputs", async
   const identity = response.headers.get("X-Trend-Auxiliary-Identity") ?? "";
   assert.match(identity, /^[a-f0-9]{64}:[a-f0-9]{64}:[a-f0-9]{64}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}$/);
   assert.ok(identity.endsWith(`:${vix.at(-1).date}:${credit.at(-1).date}:${vvix.at(-1).date}:${vix3m.at(-1).date}:${move.at(-1).date}`));
+  const etag = response.headers.get("ETag");
+  assert.equal(etag, `"${identity}"`);
+  const notModified = await render("/api/trend-auxiliary", { "If-None-Match": etag });
+  assert.equal(notModified.status, 304);
+  assert.equal(await notModified.text(), "");
 });
 
 test("server-renders the QuantScope research workspace", async () => {
@@ -397,8 +402,9 @@ test("server-renders the strategy cycle validation route", async () => {
   assert.match(workspace, /validatedCycleRulesMatch\(record, smaOverlay\.settings\)/);
   assert.match(workspace, /setRollingReports\(synchronized \? \[record\.report\] : \[\]\)/);
   const validatedShortcuts = await readFile(new URL("../app/components/ValidatedCycleShortcuts.tsx", import.meta.url), "utf8");
-  assert.match(validatedShortcuts, /requestValidatedCyclePreview\(record, CYCLE_POSITION_OVERLAY_OPTIONS, controller\.signal\)/);
-  assert.match(validatedShortcuts, /promoteValidatedCycleRules\(record, CYCLE_POSITION_OVERLAY_OPTIONS, preview\)/);
+  const workspaceMarketProvider = await readFile(new URL("../app/components/WorkspaceMarketProvider.tsx", import.meta.url), "utf8");
+  assert.match(workspaceMarketProvider, /requestValidatedCyclePreview\(record, CYCLE_POSITION_OVERLAY_OPTIONS, controller\.signal\)/);
+  assert.match(workspaceMarketProvider, /promoteValidatedCycleRules\(record, CYCLE_POSITION_OVERLAY_OPTIONS, preview\)/);
   assert.match(validatedShortcuts, /text\.rulesUpdating/);
   const cycleChart = await readFile(new URL("../app/components/StrategyCycleRollingChart.tsx", import.meta.url), "utf8");
   assert.match(cycleChart, /horizontalPanDirection="content"/);

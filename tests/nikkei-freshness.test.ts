@@ -63,6 +63,38 @@ test("cycle verification blocks missing official closes and primary gaps", () =>
     (error) => error instanceof NikkeiCycleVerificationError && error.date === dates[2]);
 });
 
+test("cycle uses a fresh post-close Yahoo bar only for the current China date", () => {
+  const dates = ["2026-12-02", "2026-12-03"];
+  const primary = series(dates);
+  const official = series(dates.slice(0, 1), "nikkei");
+  const yahoo = series(dates.slice(1));
+  yahoo.bars[0]!.close = 102;
+  yahoo.fetchedAt = "2026-12-03T06:31:00Z";
+  const now = new Date(yahoo.fetchedAt);
+  const verified = verifyNikkeiCycleOhlc(primary, official, undefined, now, yahoo);
+  assert.deepEqual([...verified.verifiedDates], [dates[0]]);
+  assert.equal(verified.series.bars[1]!.close, 102);
+  assert.deepEqual(verified.series.bars[1]!.ohlcSource, { provider: "yahoo", fetchedAt: yahoo.fetchedAt });
+
+  const pendingYahoo = (error: unknown) => error instanceof NikkeiCycleVerificationError && error.source === "yahoo-today";
+  for (const invalid of [
+    { ...yahoo, fetchedAt: "2026-12-03T06:30:59Z" },
+    { ...yahoo, latestBarStatus: "in-progress" as const },
+    { ...yahoo, bars: official.bars },
+  ]) {
+    assert.throws(() => verifyNikkeiCycleOhlc(primary, official, undefined, now, invalid), pendingYahoo);
+  }
+  assert.throws(() => verifyNikkeiCycleOhlc(primary, { ...official, bars: [] }, undefined, now, yahoo),
+    (error: unknown) => error instanceof NikkeiCycleVerificationError && error.date === dates[0]);
+
+  const tomorrow = new Date("2026-12-04T02:00:00Z");
+  const updatedOfficial = series(dates, "nikkei");
+  updatedOfficial.bars[1]!.close = 100;
+  const reconciled = verifyNikkeiCycleOhlc(verified.series, updatedOfficial, undefined, tomorrow);
+  assert.deepEqual([...reconciled.verifiedDates], dates);
+  assert.equal(reconciled.series.bars[1]!.close, 100);
+});
+
 test("supplements missing Nikkei dates without switching primary, changing existing bars, or duplicating fills", () => {
   const primary = series(["2026-10-20", "2026-10-22"]);
   const official = series(["2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23"], "nikkei");

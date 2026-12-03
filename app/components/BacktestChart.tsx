@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import type { EChartsOption } from "echarts";
 import type { BacktestPerformance } from "@/lib/analysis/backtest";
 import { EChart } from "./EChart";
@@ -14,7 +14,7 @@ interface BacktestChartProps {
   };
 }
 
-export function BacktestChart({
+export const BacktestChart = memo(function BacktestChart({
   result,
   ariaLabel,
   labels,
@@ -98,4 +98,4 @@ export function BacktestChart({
   return (
     <EChart option={option} className="backtest-chart" ariaLabel={ariaLabel} />
   );
-}
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import type { EChartsOption } from "echarts";
 import type { AllocationRebalance } from "@/lib/analysis/backtest";
 import type { MarketBar } from "@/lib/market/types";
@@ -135,7 +135,12 @@ interface StrategyCycleRollingChartProps {
   dataKey: string;
 }
 
-export function StrategyCycleRollingChart({
+const CYCLE_ROLLING_PAN_ZOOM_IDS = [
+  "cycle-rolling-zoom-inside",
+  "cycle-rolling-zoom-slider",
+] as const;
+
+export const StrategyCycleRollingChart = memo(function StrategyCycleRollingChart({
   bars,
   contextBars,
   rebalances,
@@ -148,5 +153,5 @@ export function StrategyCycleRollingChart({
     () => buildStrategyCycleRollingChartOption(bars, rebalances, labels, areas),
     [bars, rebalances, labels, areas],
   );
-  return <EChart option={option} className="cycle-transition-chart" height={430} ariaLabel={ariaLabel} preserveDataZoom dataZoomResetKey={dataKey} horizontalPanDataZoomIds={["cycle-rolling-zoom-inside", "cycle-rolling-zoom-slider"]} horizontalPanDirection="content" />;
-}
+  return <EChart option={option} className="cycle-transition-chart" height={430} ariaLabel={ariaLabel} preserveDataZoom dataZoomResetKey={dataKey} horizontalPanDataZoomIds={CYCLE_ROLLING_PAN_ZOOM_IDS} horizontalPanDirection="content" />;
+});

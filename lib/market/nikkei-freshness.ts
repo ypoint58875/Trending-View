@@ -1,7 +1,7 @@
 import { canonicalMarketInstrumentKey } from "./canonical";
 import { classifyMarketProviderError } from "./provider-errors";
 import { normalizeMarketBars } from "./series";
-import { resolveLatestDailyBarStatus } from "./session";
+import { MARKET_DISPLAY_TIME_ZONE, resolveLatestDailyBarStatus } from "./session";
 import type { MarketBar, MarketSeries } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -53,14 +53,19 @@ const CYCLE_OHLC_REVIEW_SESSIONS = 32;
 const OHLC_FIELDS = ["open", "high", "low", "close"] as const;
 
 export class NikkeiCycleVerificationError extends Error {
-  constructor(readonly date?: string) {
-    super(date ? `Nikkei cycle OHLC could not be verified for ${date}` : "Official Nikkei cycle OHLC is unavailable");
+  constructor(readonly date?: string, readonly source: "official" | "yahoo-today" = "official") {
+    super(source === "yahoo-today" ? `Completed Yahoo Nikkei daily bar unavailable after 14:31 UTC+8 (${date})`
+      : date ? `Nikkei cycle OHLC could not be verified for ${date}` : "Official Nikkei cycle OHLC is unavailable");
   }
+}
+
+export function nikkeiCycleChinaDate(now: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: MARKET_DISPLAY_TIME_ZONE }).format(now);
 }
 
 /** Recheck a bounded recent tail plus every session since the oldest account anchor. */
 export function verifyNikkeiCycleOhlc(
-  series: MarketSeries, official: MarketSeries, anchor?: string, now = new Date(),
+  series: MarketSeries, official: MarketSeries, anchor?: string, now = new Date(), yahooToday?: MarketSeries,
 ): { series: MarketSeries; verifiedDates: ReadonlySet<string> } {
   const tail = series.bars.at(-1);
   if (!tail || official.source !== "nikkei" || official.interval !== "1d" ||
@@ -71,8 +76,17 @@ export function verifyNikkeiCycleOhlc(
   const reviewStart = series.bars.at(-CYCLE_OHLC_REVIEW_SESSIONS)?.time ?? series.bars[0]!.time;
   const start = anchor && anchor < reviewStart ? anchor : reviewStart;
   const today = tokyoParts(now).date;
+  const yahooDate = yahooToday && nikkeiCycleChinaDate(now);
+  const yahooBar = yahooToday?.bars.at(-1);
+  if (yahooToday && (!yahooBar || tail.time !== yahooDate || yahooBar.time !== yahooDate ||
+    yahooToday.source !== "yahoo" || yahooToday.interval !== "1d" ||
+    canonicalMarketInstrumentKey(yahooToday.instrument) !== "index:N225" ||
+    yahooToday.latestBarStatus !== "complete" || !validOhlc(yahooBar) ||
+    !(Date.parse(yahooToday.fetchedAt) >= Date.parse(`${yahooDate}T14:31:00+08:00`)))) {
+    throw new NikkeiCycleVerificationError(tail.time, "yahoo-today");
+  }
   const officialBars = new Map(official.bars.filter((bar) =>
-    bar.time >= start && validOhlc(bar) &&
+    bar.time >= start && (!yahooDate || bar.time < yahooDate) && validOhlc(bar) &&
     resolveLatestDailyBarStatus(bar.time, "JPX", now) === "complete" &&
     (bar.time < today || official.latestBarStatus === "complete"),
   ).map((bar) => [bar.time, bar]));
@@ -87,15 +101,18 @@ export function verifyNikkeiCycleOhlc(
   let previousClose = series.previousClose;
   let previousPriceChanged = false;
   const bars = series.bars.map((bar) => {
-    const reference = bar.time >= start ? officialBars.get(bar.time) : undefined;
+    const isYahooToday = bar.time === yahooDate;
+    const reference = isYahooToday ? yahooBar : officialBars.get(bar.time);
     if (bar.time >= start && !reference) throw new NikkeiCycleVerificationError(bar.time);
-    if (reference) verifiedDates.add(bar.time);
+    if (reference && !isYahooToday) verifiedDates.add(bar.time);
     const priceChanged = !!reference && OHLC_FIELDS.some((field) =>
       !Number.isFinite(bar[field]) || bar[field].toFixed(2) !== reference[field].toFixed(2));
     const priced = priceChanged && reference ? {
       ...bar,
       open: reference.open, high: reference.high, low: reference.low, close: reference.close,
-      ohlcSource: { provider: "nikkei" as const, fetchedAt: official.fetchedAt },
+      ohlcSource: isYahooToday && yahooToday
+        ? { provider: "yahoo" as const, fetchedAt: yahooToday.fetchedAt }
+        : { provider: "nikkei" as const, fetchedAt: official.fetchedAt },
     } : bar;
     const output = priceChanged || previousPriceChanged ? {
       ...priced,

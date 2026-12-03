@@ -53,7 +53,7 @@ import type {
   StrategyLineLabels,
 } from "./components/PriceChart";
 import { CommittedNumberInput } from "./components/CommittedNumberInput";
-import { zhCN as copy, validatedCycleErrorMessage } from "./i18n/zh-CN";
+import { zhCN as copy, nikkeiCycleVerificationMessage, validatedCycleErrorMessage } from "./i18n/zh-CN";
 import {
   runAllocationBacktest,
   runBacktest,
@@ -460,6 +460,7 @@ const compactFormatter = new Intl.NumberFormat("zh-CN", {
 });
 
 const EMPTY_PRICE_CHART_TRADES: BacktestTrade[] = [];
+const EMPTY_STRATEGY_CONFIGURATIONS: ChartStrategyConfiguration[] = [];
 
 const updateTimeFormatter = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
@@ -1196,7 +1197,7 @@ export function MarketWorkspace() {
     const controller = new AbortController();
     void seedCompletedValidatedCycles(series, CYCLE_POSITION_OVERLAY_OPTIONS, controller.signal).catch((error) => {
       if (!controller.signal.aborted) setCycleSyncNotice(error instanceof NikkeiCycleVerificationError
-        ? copy.cycleValidation.officialVerificationPending.replace("{date}", error.date ?? "—")
+        ? nikkeiCycleVerificationMessage(error)
         : error instanceof ValidatedCycleError ? validatedCycleErrorMessage(error) : copy.validatedCycle.errors.storage);
     });
     return () => controller.abort();
@@ -1261,12 +1262,16 @@ export function MarketWorkspace() {
   });
   const [savedBacktests, setSavedBacktests] = useState<
     SavedBacktestRecord[]
-  >([]);
+  >(() => sharedMarket.savedBacktests);
   const [savedBacktestFolders, setSavedBacktestFolders] = useState<
     SavedBacktestFolder[]
-  >([]);
-  const [savedBacktestsLoading, setSavedBacktestsLoading] = useState(true);
-  const [savedBacktestsError, setSavedBacktestsError] = useState(false);
+  >(() => sharedMarket.savedBacktestFolders);
+  const [savedBacktestsLoading, setSavedBacktestsLoading] = useState(
+    () => !sharedMarket.savedBacktestsReady,
+  );
+  const [savedBacktestsError, setSavedBacktestsError] = useState(
+    () => sharedMarket.savedBacktestsError,
+  );
   const [expandedSavedBacktestGroups, setExpandedSavedBacktestGroups] =
     useState<string[]>([]);
   const [collapsedSavedBacktestFolderIds, setCollapsedSavedBacktestFolderIds] =
@@ -2478,6 +2483,11 @@ export function MarketWorkspace() {
     screenProgressRef.current = screenProgress;
   }, [screenProgress]);
 
+  const {
+    savedBacktestsReady: sharedSavedBacktestsReady,
+    setSavedBacktestsCache,
+  } = sharedMarket;
+
   const loadSavedBacktests = useCallback(
     async (signal?: AbortSignal) => {
       setSavedBacktestsLoading(true);
@@ -2492,8 +2502,11 @@ export function MarketWorkspace() {
           savedBacktestFolders?: SavedBacktestFolder[];
         };
         if (!response.ok) throw new Error("PERSISTENCE_UNAVAILABLE");
-        setSavedBacktests(payload.savedBacktests ?? []);
-        setSavedBacktestFolders(payload.savedBacktestFolders ?? []);
+        const nextRecords = payload.savedBacktests ?? [];
+        const nextFolders = payload.savedBacktestFolders ?? [];
+        setSavedBacktests(nextRecords);
+        setSavedBacktestFolders(nextFolders);
+        setSavedBacktestsCache(nextRecords, nextFolders);
       } catch (error) {
         if ((error as Error).name !== "AbortError") {
           setSavedBacktestsError(true);
@@ -2502,10 +2515,11 @@ export function MarketWorkspace() {
         if (!signal?.aborted) setSavedBacktestsLoading(false);
       }
     },
-    [],
+    [setSavedBacktestsCache],
   );
 
   useEffect(() => {
+    if (sharedSavedBacktestsReady) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       void loadSavedBacktests(controller.signal);
@@ -2514,7 +2528,18 @@ export function MarketWorkspace() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [loadSavedBacktests]);
+  }, [loadSavedBacktests, sharedSavedBacktestsReady]);
+
+  useEffect(() => {
+    if (savedBacktestsLoading || savedBacktestsError) return;
+    setSavedBacktestsCache(savedBacktests, savedBacktestFolders);
+  }, [
+    savedBacktests,
+    savedBacktestFolders,
+    savedBacktestsLoading,
+    savedBacktestsError,
+    setSavedBacktestsCache,
+  ]);
 
   const startShortcutRefreshCooldown = useCallback(() => {
     if (shortcutRefreshCooldownTimerRef.current !== null) {
@@ -3322,6 +3347,13 @@ export function MarketWorkspace() {
       appliedStrategyPlan,
       appliedStrategyPlanVolumeUnavailable,
     ],
+  );
+  const activeValidatedTradeMarkers = useMemo(
+    () =>
+      activeValidated
+        ? buildAllocationTradeMarkers(activeValidated.report.rebalances)
+        : undefined,
+    [activeValidated],
   );
   const appliedTradeMarkers = useMemo<TradeMarkers | undefined>(() => {
     if (appliedBacktests.length === 0) return undefined;
@@ -5101,7 +5133,7 @@ export function MarketWorkspace() {
       const code = error instanceof ValidatedCycleError ? error.code : "storage";
       setCycleSyncNeedsRepair(code === "gap" || code === "history" || error instanceof NikkeiCycleVerificationError);
       setCycleSyncNotice(error instanceof NikkeiCycleVerificationError
-        ? copy.cycleValidation.officialVerificationPending.replace("{date}", error.date ?? "—")
+        ? nikkeiCycleVerificationMessage(error)
         : error instanceof ValidatedCycleError ? validatedCycleErrorMessage(error) : copy.validatedCycle.errors.storage);
     }
   };
@@ -6426,13 +6458,13 @@ export function MarketWorkspace() {
                     ? appliedBacktest.trades
                     : EMPTY_PRICE_CHART_TRADES
                 }
-                tradeMarkers={activeValidated ? buildAllocationTradeMarkers(activeValidated.report.rebalances) : appliedTradeMarkers}
+                tradeMarkers={activeValidated ? activeValidatedTradeMarkers : appliedTradeMarkers}
                 dayDiagnostics={activeValidated?.report.dayDiagnostics}
                 dataKey={activeValidated ? `validated:${activeValidated.key}:${validatedChartOpenRevision}` : `${activeInstrument.provider}:${activeInstrument.secid}:${researchInterval}${appliedChartRange.kind === "saved-recent" ? `:shortcut:${savedChartOpenRevision}` : ""}`}
                 focusRange={appliedChartFocusRange}
                 chartType={chartType}
                 visibleIndicators={chartIndicators}
-                strategyConfigurations={activeValidated ? [] : strategyConfigurations}
+                strategyConfigurations={activeValidated ? EMPTY_STRATEGY_CONFIGURATIONS : strategyConfigurations}
                 ariaLabel={copy.chart.aria}
                 labels={priceChartLabels}
                />

@@ -14,6 +14,24 @@ import {
   resolveMarketAutoRefreshPolicy,
 } from "@/lib/market/session";
 import type { TrendAuxiliary } from "@/lib/analysis/trend-panels";
+import {
+  readCachedTrendAuxiliary,
+  writeCachedTrendAuxiliary,
+} from "@/lib/market/trend-auxiliary-cache";
+import type {
+  SavedBacktestFolder,
+  SavedBacktestRecord,
+} from "@/lib/analysis/saved-backtests";
+import type { ValidatedCycleStrategy } from "@/lib/analysis/validated-cycle-strategy";
+import {
+  promoteValidatedCycleRules,
+  readValidatedCycles,
+  subscribeValidatedCycles,
+  syncPortableValidatedCycles,
+} from "@/lib/analysis/validated-cycle-strategy-store";
+import { requestValidatedCyclePreview } from "@/lib/analysis/validated-cycle-preview-client";
+import { validatedCycleRulesMatch } from "@/lib/analysis/validated-cycle-preview";
+import { CYCLE_POSITION_OVERLAY_OPTIONS } from "@/lib/analysis/sma-position-overlay";
 import { buildV5OptChartAreas } from "@/lib/analysis/context-chart";
 import { completedContextSeries } from "@/lib/analysis/market-context";
 import { buildV5OptContext } from "@/lib/analysis/v5-opt-context";
@@ -22,71 +40,49 @@ import type { MarketBar } from "@/lib/market/types";
 
 const AUTO_REFRESH_CHECK_INTERVAL_MS = 60 * 1_000;
 const AUXILIARY_REFRESH_INTERVAL_MS = 15 * 60_000;
-const AUXILIARY_RISK_CACHE_KEY = "quantscope.trend-auxiliary-risk.v1";
 
-function readCachedAuxiliaryRisk(): TrendAuxiliary | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(AUXILIARY_RISK_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<TrendAuxiliary>;
-    if (
-      parsed?.metadata?.model !== "trend-auxiliary-snapshot-v1" ||
-      !Array.isArray(parsed.vix) ||
-      !Array.isArray(parsed.credit)
-    ) {
-      return null;
-    }
-    return {
-      metadata: parsed.metadata,
-      breadth: [],
-      vi: [],
-      rates: [],
-      vix: parsed.vix,
-      credit: parsed.credit,
-      ...(Array.isArray(parsed.vvix) ? { vvix: parsed.vvix } : {}),
-      ...(Array.isArray(parsed.vix3m) ? { vix3m: parsed.vix3m } : {}),
-      ...(Array.isArray(parsed.skew) ? { skew: parsed.skew } : {}),
-      ...(Array.isArray(parsed.igCredit) ? { igCredit: parsed.igCredit } : {}),
-      ...(Array.isArray(parsed.move) ? { move: parsed.move } : {}),
-    };
-  } catch {
-    return null;
-  }
+export interface WorkspaceValidatedCyclesState {
+  records: ValidatedCycleStrategy[];
+  error: boolean;
+  ready: boolean;
+  upgrading: boolean;
 }
 
-function writeCachedAuxiliaryRisk(value: TrendAuxiliary): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      AUXILIARY_RISK_CACHE_KEY,
-      JSON.stringify({
-        metadata: value.metadata,
-        vix: value.vix,
-        credit: value.credit,
-        ...(Array.isArray(value.vvix) ? { vvix: value.vvix } : {}),
-        ...(Array.isArray(value.vix3m) ? { vix3m: value.vix3m } : {}),
-        ...(Array.isArray(value.skew) ? { skew: value.skew } : {}),
-        ...(Array.isArray(value.igCredit) ? { igCredit: value.igCredit } : {}),
-        ...(Array.isArray(value.move) ? { move: value.move } : {}),
-      }),
-    );
-  } catch {
-    // Ignore storage quota errors
-  }
-}
+const EMPTY_VALIDATED_CYCLES: WorkspaceValidatedCyclesState = {
+  records: [],
+  error: false,
+  ready: false,
+  upgrading: false,
+};
 
 const Context = createContext<{
   series: MarketSeries | null; nikkei: MarketSeries | null;
+  completedNikkei: MarketSeries | null;
   nikkeiLoading: boolean; nikkeiError: boolean;
   auxiliary: TrendAuxiliary | null; auxiliaryLoading: boolean;
+  validatedCycles: WorkspaceValidatedCyclesState;
+  savedBacktests: SavedBacktestRecord[];
+  savedBacktestFolders: SavedBacktestFolder[];
+  savedBacktestsReady: boolean;
+  savedBacktestsLoading: boolean;
+  savedBacktestsError: boolean;
   publish: (series: MarketSeries) => void;
   refreshNikkei: (options?: { force?: boolean }) => void;
   reloadAuxiliary: () => void;
+  refreshSavedBacktests: (options?: { force?: boolean; signal?: AbortSignal }) => Promise<void>;
+  setSavedBacktestsCache: (records: SavedBacktestRecord[], folders?: SavedBacktestFolder[]) => void;
 }>({
-  series: null, nikkei: null, nikkeiLoading: false, nikkeiError: false,
+  series: null, nikkei: null, completedNikkei: null, nikkeiLoading: false, nikkeiError: false,
   auxiliary: null, auxiliaryLoading: false,
+  validatedCycles: EMPTY_VALIDATED_CYCLES,
+  savedBacktests: [],
+  savedBacktestFolders: [],
+  savedBacktestsReady: false,
+  savedBacktestsLoading: false,
+  savedBacktestsError: false,
   publish: () => {}, refreshNikkei: () => {}, reloadAuxiliary: () => {},
+  refreshSavedBacktests: async () => {},
+  setSavedBacktestsCache: () => {},
 });
 
 export function WorkspaceMarketProvider({ children }: { children: ReactNode }) {
@@ -97,7 +93,18 @@ export function WorkspaceMarketProvider({ children }: { children: ReactNode }) {
   const [auxiliary, setAuxiliary] = useState<TrendAuxiliary | null>(null);
   const [auxiliaryLoading, setAuxiliaryLoading] = useState(true);
   const [auxiliaryRevision, setAuxiliaryRevision] = useState(0);
+  const [validatedCycleRecords, setValidatedCycleRecords] = useState<ValidatedCycleStrategy[]>([]);
+  const [validatedCyclesError, setValidatedCyclesError] = useState(false);
+  const [validatedCyclesReady, setValidatedCyclesReady] = useState(false);
+  const [savedBacktests, setSavedBacktests] = useState<SavedBacktestRecord[]>([]);
+  const [savedBacktestFolders, setSavedBacktestFolders] = useState<SavedBacktestFolder[]>([]);
+  const [savedBacktestsReady, setSavedBacktestsReady] = useState(false);
+  const [savedBacktestsLoading, setSavedBacktestsLoading] = useState(false);
+  const [savedBacktestsError, setSavedBacktestsError] = useState(false);
+  const savedBacktestsReadyRef = useRef(false);
+  const savedBacktestsInflightRef = useRef<Promise<void> | null>(null);
   const nikkeiRef = useRef<MarketSeries | null>(null);
+  const auxiliaryIdentityRef = useRef<string | null>(null);
   const inflightRef = useRef<AbortController | null>(null);
   const lastAttemptAtRef = useRef(0);
   const failureRef = useRef({ count: 0, retryAfter: 0 });
@@ -109,47 +116,61 @@ export function WorkspaceMarketProvider({ children }: { children: ReactNode }) {
   const reloadAuxiliary = useCallback(() => setAuxiliaryRevision(value => value + 1), []);
 
   useEffect(() => {
+    let disposed = false;
     let controller: AbortController | null = null;
     let attemptedAt = 0;
-    const cachedRisk = readCachedAuxiliaryRisk();
-    if (cachedRisk) {
-      setLiveSkewAndIgCreditObservations(cachedRisk.skew, cachedRisk.igCredit, cachedRisk.vvix);
-      setAuxiliary(current => current ?? cachedRisk);
-    }
     const refresh = (force = false) => {
-      if (controller || (!force && Date.now() - attemptedAt < AUXILIARY_REFRESH_INTERVAL_MS)) return;
+      if (disposed || controller || (!force && Date.now() - attemptedAt < AUXILIARY_REFRESH_INTERVAL_MS)) return;
       const request = new AbortController();
       controller = request;
       attemptedAt = Date.now();
       setAuxiliaryLoading(true);
+      const headers: HeadersInit = !force && auxiliaryIdentityRef.current
+        ? { "If-None-Match": `"${auxiliaryIdentityRef.current}"` }
+        : {};
       void fetch(force ? "/api/trend-auxiliary?refresh=1" : "/api/trend-auxiliary", {
-        signal: request.signal, cache: "no-store",
+        signal: request.signal, cache: "no-store", headers,
       })
       .then(async response => {
+        if (response.status === 304) return;
         if (!response.ok) throw new Error("Trend auxiliary data unavailable");
         const value = await response.json() as TrendAuxiliary;
         if (value.metadata?.model !== "trend-auxiliary-snapshot-v1" || !Array.isArray(value.credit))
           throw new Error("Invalid trend auxiliary data");
-        if (!request.signal.aborted) {
+        if (!request.signal.aborted && !disposed) {
+          const identity = response.headers.get("X-Trend-Auxiliary-Identity")?.trim() || null;
+          auxiliaryIdentityRef.current = identity;
           setLiveSkewAndIgCreditObservations(value.skew, value.igCredit, value.vvix);
-          writeCachedAuxiliaryRisk(value);
+          void writeCachedTrendAuxiliary(value, identity);
           setAuxiliary(value);
         }
       }).catch((error: unknown) => {
-        if (!request.signal.aborted) console.warn("Trend auxiliary refresh failed", error);
+        if (!request.signal.aborted && !disposed) console.warn("Trend auxiliary refresh failed", error);
       }).finally(() => {
         controller = null;
-        if (!request.signal.aborted) setAuxiliaryLoading(false);
+        if (!request.signal.aborted && !disposed) setAuxiliaryLoading(false);
       });
     };
     const refreshVisible = () => {
       if (document.visibilityState === "visible") refresh();
     };
-    refresh(auxiliaryRevision > 0);
+    void readCachedTrendAuxiliary()
+      .then((cached) => {
+        if (disposed) return;
+        if (cached) {
+          auxiliaryIdentityRef.current = cached.identity;
+          setLiveSkewAndIgCreditObservations(cached.value.skew, cached.value.igCredit, cached.value.vvix);
+          setAuxiliary(current => current ?? cached.value);
+        }
+      })
+      .finally(() => {
+        if (!disposed) refresh(auxiliaryRevision > 0);
+      });
     const timer = window.setInterval(refreshVisible, AUTO_REFRESH_CHECK_INTERVAL_MS);
     window.addEventListener("focus", refreshVisible);
     document.addEventListener("visibilitychange", refreshVisible);
     return () => {
+      disposed = true;
       controller?.abort();
       window.clearInterval(timer);
       window.removeEventListener("focus", refreshVisible);
@@ -242,10 +263,129 @@ export function WorkspaceMarketProvider({ children }: { children: ReactNode }) {
     };
   }, [publish, refreshNikkei]);
 
+  useEffect(() => {
+    let disposed = false;
+    let request = 0;
+    let upgrade: AbortController | null = null;
+    let portableSynced = false;
+    const refresh = () => {
+      const current = ++request;
+      upgrade?.abort();
+      const controller = new AbortController();
+      upgrade = controller;
+      void readValidatedCycles().then(async (value) => {
+        if (!disposed && request === current) {
+          setValidatedCycleRecords(value);
+          setValidatedCyclesError(false);
+          setValidatedCyclesReady(true);
+          for (const record of value) {
+            if (record.series?.bars.length) publish(record.series);
+          }
+        }
+        if (!portableSynced) {
+          portableSynced = true;
+          void syncPortableValidatedCycles().catch(() => {});
+        }
+        for (const record of value) {
+          if (disposed || request !== current || controller.signal.aborted) return;
+          if (validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS)) continue;
+          const preview = await requestValidatedCyclePreview(record, CYCLE_POSITION_OVERLAY_OPTIONS, controller.signal);
+          if (disposed || request !== current || controller.signal.aborted) return;
+          const updated = await promoteValidatedCycleRules(record, CYCLE_POSITION_OVERLAY_OPTIONS, preview);
+          if (!updated && request === current) { refresh(); return; }
+        }
+      }).catch(() => {
+        if (!disposed && request === current) {
+          setValidatedCyclesError(true);
+          setValidatedCyclesReady(true);
+        }
+      });
+    };
+    refresh();
+    const unsubscribe = subscribeValidatedCycles(refresh);
+    return () => { disposed = true; upgrade?.abort(); unsubscribe(); };
+  }, [publish]);
+
+  const setSavedBacktestsCache = useCallback(
+    (records: SavedBacktestRecord[], folders?: SavedBacktestFolder[]) => {
+      setSavedBacktests(records);
+      if (folders !== undefined) setSavedBacktestFolders(folders);
+      savedBacktestsReadyRef.current = true;
+      setSavedBacktestsReady(true);
+      setSavedBacktestsError(false);
+    },
+    [],
+  );
+
+  const refreshSavedBacktests = useCallback(
+    async (options?: { force?: boolean; signal?: AbortSignal }) => {
+      const force = options?.force === true;
+      if (!force && savedBacktestsReadyRef.current) return;
+      if (!force && savedBacktestsInflightRef.current) {
+        return savedBacktestsInflightRef.current;
+      }
+      setSavedBacktestsLoading(true);
+      setSavedBacktestsError(false);
+      let task!: Promise<void>;
+      task = (async () => {
+        try {
+          const response = await fetch("/api/saved-backtests", {
+            signal: options?.signal,
+            cache: "no-store",
+          });
+          const payload = (await response.json()) as {
+            savedBacktests?: SavedBacktestRecord[];
+            savedBacktestFolders?: SavedBacktestFolder[];
+          };
+          if (!response.ok) throw new Error("PERSISTENCE_UNAVAILABLE");
+          if (!options?.signal?.aborted) {
+            setSavedBacktests(payload.savedBacktests ?? []);
+            setSavedBacktestFolders(payload.savedBacktestFolders ?? []);
+            savedBacktestsReadyRef.current = true;
+            setSavedBacktestsReady(true);
+          }
+        } catch (error) {
+          if ((error as Error).name !== "AbortError") {
+            setSavedBacktestsError(true);
+            setSavedBacktestsReady(true);
+          }
+        } finally {
+          if (!options?.signal?.aborted) setSavedBacktestsLoading(false);
+          if (savedBacktestsInflightRef.current === task) {
+            savedBacktestsInflightRef.current = null;
+          }
+        }
+      })();
+      savedBacktestsInflightRef.current = task;
+      return task;
+    },
+    [],
+  );
+
+  const validatedCycles = useMemo<WorkspaceValidatedCyclesState>(() => ({
+    records: validatedCycleRecords,
+    error: validatedCyclesError,
+    ready: validatedCyclesReady,
+    upgrading: validatedCycleRecords.some(
+      (record) => !validatedCycleRulesMatch(record, CYCLE_POSITION_OVERLAY_OPTIONS),
+    ),
+  }), [validatedCycleRecords, validatedCyclesError, validatedCyclesReady]);
+
+  const completedNikkei = useMemo(
+    () => (nikkei ? completedContextSeries(nikkei) : null),
+    [nikkei],
+  );
   const value = useMemo(() => ({
-    series, nikkei, nikkeiLoading, nikkeiError, auxiliary, auxiliaryLoading,
-    publish, refreshNikkei, reloadAuxiliary,
-  }), [series, nikkei, nikkeiLoading, nikkeiError, auxiliary, auxiliaryLoading, publish, refreshNikkei, reloadAuxiliary]);
+    series, nikkei, completedNikkei, nikkeiLoading, nikkeiError, auxiliary, auxiliaryLoading,
+    validatedCycles, savedBacktests, savedBacktestFolders, savedBacktestsReady,
+    savedBacktestsLoading, savedBacktestsError,
+    publish, refreshNikkei, reloadAuxiliary, refreshSavedBacktests, setSavedBacktestsCache,
+  }), [
+    series, nikkei, completedNikkei, nikkeiLoading, nikkeiError, auxiliary, auxiliaryLoading,
+    validatedCycles, savedBacktests, savedBacktestFolders, savedBacktestsReady,
+    savedBacktestsLoading, savedBacktestsError,
+    publish, refreshNikkei, reloadAuxiliary, refreshSavedBacktests, setSavedBacktestsCache,
+  ]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useWorkspaceMarket = () => useContext(Context);
@@ -262,12 +402,10 @@ export function useNikkeiCloseTargetChart(
   fallbackBars: readonly MarketBar[] | undefined,
   { useSharedHistory = true }: { useSharedHistory?: boolean } = {},
 ) {
-  const { nikkei } = useWorkspaceMarket();
-  const sharedSeries = useSharedHistory && fallbackBars ? nikkei : null;
-  const history = useMemo(
-    () => sharedSeries ? completedContextSeries(sharedSeries).bars : fallbackBars,
-    [sharedSeries, fallbackBars],
-  );
+  const { completedNikkei } = useWorkspaceMarket();
+  const history = useSharedHistory && fallbackBars && completedNikkei
+    ? completedNikkei.bars
+    : fallbackBars;
   const { observations } = useV5OptContext(history);
   const areas = useMemo(
     () => buildV5OptChartAreas(observations, visibleBars.map(bar => bar.time), "target"),

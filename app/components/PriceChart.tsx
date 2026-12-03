@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import type {
   EChartsOption,
   GridComponentOption,
@@ -1699,7 +1699,12 @@ export function buildVisiblePriceAxisRange(
   };
 }
 
-export function PriceChart({
+const PRICE_CHART_PAN_ZOOM_IDS = [
+  "price-zoom-inside",
+  "price-zoom-slider",
+] as const;
+
+export const PriceChart = memo(function PriceChart({
   bars,
   latestBarStatus,
   contextSeries,
@@ -1993,11 +1998,8 @@ export function PriceChart({
       preserveDataZoom
       dataZoomResetKey={zoomDataKey}
       onDataZoomChange={handleDataZoomChange}
-      horizontalPanDataZoomIds={[
-        "price-zoom-inside",
-        "price-zoom-slider",
-      ]}
+      horizontalPanDataZoomIds={PRICE_CHART_PAN_ZOOM_IDS}
     />
     </div>
   );
-}
+});

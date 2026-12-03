@@ -1549,7 +1549,8 @@ export const zhCN = {
     noMatrix: "完成趋势触发筛选后显示每次更新与同期基准收益。",
     invalidPeriods: "筛选窗口或更新间隔无效。",
     marketError: "无法获取该标的的完整历史行情。",
-    officialVerificationPending: "日经官方日线核验未通过（{date}）。已保留上一次的正式报告，请待官方行情发布或行情恢复后继续验证。",
+    officialVerificationPending: "日经历史日线核验未通过（{date}）。已保留上一次的正式报告，请待官方行情恢复后继续验证。",
+    yahooTodayPending: "尚未取得北京时间 14:31 起的 Yahoo 日经收盘日线（{date}）。已保留上一次报告，请稍后继续验证。",
     staleTask: "行情日期或任务参数已变化；请点击继续验证，按当前数据重新计算。",
     localEngineError: "无法把完整验证队列提交给本机计算引擎。",
     localEngineSubmissionFailed: "验证队列提交失败（HTTP {status}）：{detail}。已提交任务保留，可点击继续重试。",
@@ -1569,6 +1570,12 @@ export const zhCN = {
   footer:
     "行情可能延迟或缺失。指数与商品期货行情均为研究代理；商品回测未模拟换月、合约乘数、保证金、到期和交割。",
 } as const;
+
+export function nikkeiCycleVerificationMessage(error: { date?: string; source: "official" | "yahoo-today" }) {
+  const copy = zhCN.cycleValidation;
+  return (error.source === "yahoo-today" ? copy.yahooTodayPending : copy.officialVerificationPending)
+    .replace("{date}", error.date ?? "—");
+}
 
 export function validatedCycleErrorMessage(error: {
   code: keyof typeof zhCN.validatedCycle.errors; dates: readonly string[]; detail?: string;

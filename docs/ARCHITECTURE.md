@@ -586,6 +586,11 @@ The strategy-cycle page is Nikkei 225 only (`index:N225`, daily interval).
 explicit complete status for today's newest bar after 15:30 JST (14:30 UTC+8).
 Earlier sessions are complete. JPX extended the close from 15:00 to 15:30 JST
 on 2024-11-05; the present China operating window is 14:30-15:00 UTC+8.
+Cycle validation accepts the current China date only from a fresh completed
+Yahoo daily response fetched at or after 14:31 UTC+8. The official Nikkei CSV
+verifies earlier dates. Once the current session becomes historical, the next
+verification pass checks it against the official CSV and invalidates affected
+screening decisions if the official OHLC differs.
 
 Each screening decision consumes an inclusive causal prefix. The first
 decision is at the first evaluation close, with subsequent trend triggers

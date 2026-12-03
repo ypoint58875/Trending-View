@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildWeeklyMarketContext, buildRawWeeklyContext, smoothWeeklyContext } from "../lib/analysis/weekly-market-context";
-import { buildTrendPanelQuantiles, buildTrendPanels, alignPriorTrendSeries, dailyTrendCandles, OTHER_TREND_TABS } from "../lib/analysis/trend-panels";
+import { buildTrendPanel, buildTrendPanelQuantiles, buildTrendPanels, alignPriorTrendSeries, dailyTrendCandles, OTHER_TREND_TABS, VISIBLE_TREND_TABS } from "../lib/analysis/trend-panels";
 import { buildContextCurves, buildRawContextCurves } from "../lib/analysis/market-context";
 import { isWorkspaceSeriesFresh, preferWorkspaceSeries, WORKSPACE_DEFAULT_INSTRUMENT } from "../lib/market/workspace-series";
 import type { MarketBar, MarketSeries } from "../lib/market/types";
@@ -103,4 +103,21 @@ test("workspace series freshness avoids redundant fetches after sync and trigger
  assert.equal(isWorkspaceSeriesFresh(truncated,afterClose),false);
  assert.equal(isWorkspaceSeriesFresh(make("2026-11-19","2026-11-19T07:00:00Z","complete"),afterClose),true);
  assert.equal(isWorkspaceSeriesFresh(make("2026-11-18","2026-11-18T07:00:00Z","complete"),afterClose),false);
+});
+
+test("buildTrendPanel matches buildTrendPanels for every non-v5 trend tab",()=>{
+ const input=bars(260),dates=input.map(b=>b.time);
+ const auxiliary={
+  metadata:{model:"trend-auxiliary-snapshot-v1",identity:"t",candidateHash:"c",ratesHash:"r"},
+  breadth:dates.map((date,i)=>({date,above50:40+(i%30),above200:50+(i%25),above200YoY:(i%10)-5,coverage50:0.95,coverage200:0.95})),
+  vi:dates.map((date,i)=>({date,value:18+(i%8)})),
+  vix:dates.map((date,i)=>({date,value:16+(i%12)})),
+  credit:dates.map((date,i)=>({date,value:0.85+0.001*(i%10)})),
+  rates:dates.map((date,i)=>({date,yield2:0.4+0.01*(i%5),yield10:1.1+0.015*(i%7)})),
+ };
+ const {panels}=buildTrendPanels(input,auxiliary);
+ const tabs=[...VISIBLE_TREND_TABS.filter((tab):tab is Exclude<typeof tab,"v5">=>tab!=="v5"),...OTHER_TREND_TABS];
+ for(const tab of new Set(tabs)){
+  assert.deepEqual(buildTrendPanel(input,tab,auxiliary),panels[tab],`mismatch for tab ${tab}`);
+ }
 });

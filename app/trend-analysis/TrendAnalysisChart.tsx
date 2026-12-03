@@ -1,24 +1,23 @@
 "use client";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import type { EChartsOption, SeriesOption } from "echarts";
 import { EChart } from "../components/EChart";
-import { buildTrendPanelQuantiles, buildTrendPanels, dailyTrendCandles, type TrendPanelLine, type TrendTab, type TrendAuxiliary } from "@/lib/analysis/trend-panels";
+import { buildTrendPanel, buildTrendPanelQuantiles, dailyTrendCandles, type TrendPanelLine, type TrendTab, type TrendAuxiliary } from "@/lib/analysis/trend-panels";
 import type { MarketSeries } from "@/lib/market/types";
 import { zhCN } from "../i18n/zh-CN";
 import { buildContextBandSeries } from "@/lib/analysis/context-chart";
 import { useNikkeiCloseTargetChart } from "../components/WorkspaceMarketProvider";
 
 const palette=["#45d5b3","#8daeff","#c69de8","#ecbb70","#ee8999","#a9cc80"];
-export function TrendAnalysisChart({series,auxiliary,tab,candles,window,windowVersion}:{series:MarketSeries;auxiliary:TrendAuxiliary|null;tab:TrendTab;candles:boolean;window:number;windowVersion:number}) {
+export const TrendAnalysisChart = memo(function TrendAnalysisChart({series,auxiliary,tab,candles,window,windowVersion}:{series:MarketSeries;auxiliary:TrendAuxiliary|null;tab:TrendTab;candles:boolean;window:number;windowVersion:number}) {
   const L=zhCN.trendAnalysis;
-  const { panels }=useMemo(()=>buildTrendPanels(series.bars,auxiliary),[series.bars,auxiliary]);
   const { observations, areas }=useNikkeiCloseTargetChart(series.bars, series.bars);
   const dates=useMemo(()=>series.bars.map(b=>b.time),[series.bars]);
   const candleData=useMemo(()=>dailyTrendCandles(series.bars),[series.bars]);
   const closeData=useMemo(()=>series.bars.map(b=>b.close),[series.bars]);
   const rows=useMemo<TrendPanelLine[]>(()=>tab === "v5" ? [
     { key: "target", values: observations.map(row => row.target) },
-  ] : panels[tab],[tab,observations,panels]);
+  ] : buildTrendPanel(series.bars, tab, auxiliary),[tab,observations,series.bars,auxiliary]);
   const quantiles=useMemo(()=>buildTrendPanelQuantiles(dates,tab,rows),[dates,tab,rows]);
   const option=useMemo<EChartsOption>(()=>{
     const {bars}=series;
@@ -67,4 +66,4 @@ export function TrendAnalysisChart({series,auxiliary,tab,candles,window,windowVe
       dataZoom:[{id:"trend-inside",type:"inside",xAxisIndex:[0,1],startValue:Math.max(0,bars.length-window),endValue:bars.length-1,filterMode:"filter",minValueSpan:5},{id:"trend-slider",type:"slider",xAxisIndex:[0,1],startValue:Math.max(0,bars.length-window),endValue:bars.length-1,height:24,bottom:12,filterMode:"filter"}],series:chartSeries};
   },[series,dates,candleData,closeData,rows,quantiles,areas,tab,candles,window,L]);
   return <EChart option={option} height={810} ariaLabel={L.title+" · "+L.tabs[tab]} preserveDataZoom dataZoomResetKey={series.instrument.code+":"+windowVersion} />;
-}
+});
