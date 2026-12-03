@@ -1438,3 +1438,13 @@ research, frozen inputs, event outcomes, and continuous comparisons live under
 The validation workspace merges matching completed task snapshots with published selections by date and window. The published report stores the closing account, benchmark, previous-winner comparison and overlay state in the same validated-cycle record. A compatible report advances through appended bars or rewinds to the last unchanged close for recent revisions. The chart and publication share the same computed report when they use the same history and execution settings. The existing history and pending-unit limits apply. Regression coverage lives in `tests/validated-cycle-strategy.test.ts`.
 
 The same validation flow repairs recent primary-bar revisions and backfills the full missing suffix. A missing overlap with the five-bar refresh requires a verified history bridge. Tests cover two revised bars on the same terminal date, nine missing sessions, and rejection of changes outside the revision window.
+
+## 2026-12-03 S/R Break retrospective level display
+
+- Chart: `app/components/PriceChart.tsx`; copy: `app/i18n/zh-CN.ts`;
+  regression coverage: `tests/chart-config.test.ts`.
+- Confirmed support/resistance lines backpaint left by rightBars (default 15),
+  retaining discontinuities and an empty shifted tail. The chart provides
+  historical pivot context, not evidence of real-time availability at the pivot.
+- `lib/analysis/indicators.ts` retains causal outputs; breakout/wick markers,
+  strategy execution, screening and cycle validation retain their dates/rules.

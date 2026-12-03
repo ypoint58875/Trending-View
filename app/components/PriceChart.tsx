@@ -847,15 +847,21 @@ export function buildIndicatorSeries(
         parameters.rightBars,
         parameters.volumeThreshold,
       );
+    // Backpaint levels for visual context only; signals retain causal dates.
+    const displayOffset = Math.max(1, Math.floor(parameters.rightBars ?? 15));
+    const displayLevels = (levels: NumericSeries): NumericSeries => {
+      const segments = breakLineAtValueChanges(levels);
+      return segments.map((_, index) => segments[index + displayOffset] ?? null);
+    };
     return [
       indicatorLine(
         pivotName(labels.supportLevel),
-        breakLineAtValueChanges(values.support),
+        displayLevels(values.support),
         colors.up,
       ),
       indicatorLine(
         pivotName(labels.resistanceLevel),
-        breakLineAtValueChanges(values.resistance),
+        displayLevels(values.resistance),
         colors.down,
       ),
       markerSeries(

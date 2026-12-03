@@ -532,7 +532,7 @@ export const zhCN = {
     supportResistanceBreaks: {
       name: "支撑/阻力突破",
       short: "S/R Break",
-      description: "确认型枢轴、成交量过滤突破与影线信号，不回绘",
+      description: "枢轴确认后支撑阻力线向左回画，突破与影线信号保留实际日期",
     },
     adaptiveRegressionBreakout: {
       name: "自适应回归突破图",

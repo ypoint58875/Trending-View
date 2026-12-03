@@ -768,7 +768,7 @@ test("preserves square trade legend paths and sell direction without shortening 
   assert.equal(legend.data?.[3]?.icon, undefined);
 });
 
-test("renders confirmed support, resistance, and break markers without backpainting", () => {
+test("backpaints confirmed support and resistance while keeping break markers on causal dates", () => {
   const bars = [
     { high: 10, low: 8, close: 9 },
     { high: 12, low: 9, close: 11 },
@@ -797,8 +797,8 @@ test("renders confirmed support, resistance, and break markers without backpaint
       2,
     ) as unknown as IndicatorSeries[];
 
-  assert.deepEqual(support.data, [null, null, null, null, 6, 6, 6, null, 5]);
-  assert.deepEqual(resistance.data, [null, null, 12, 12, 12, 12, null, 13, 13]);
+  assert.deepEqual(support.data, [null, null, null, 6, 6, 6, null, 5, null]);
+  assert.deepEqual(resistance.data, [null, 12, 12, 12, 12, null, 13, 13, null]);
   assert.deepEqual(bullishBreak.data, [
     null,
     null,
@@ -828,6 +828,33 @@ test("renders confirmed support, resistance, and break markers without backpaint
   assert.equal(bullishBreak.type, "scatter");
   assert.equal(bearishBreak.xAxisIndex, 2);
   assert.equal(bearishBreak.yAxisIndex, 2);
+});
+
+test("S/R display waits for confirmation before backpainting by the default 15 bars", () => {
+  const bars = Array.from({ length: 50 }, (_, index) => ({
+    ...chartBars[0],
+    open: 9,
+    close: 9,
+    high: index === 15 ? 50 : 10 + index * 0.01,
+    low: index === 15 ? 1 : 8 - index * 0.01,
+  }));
+  const render = (count: number) => buildIndicatorSeries(
+    bars.slice(0, count),
+    "supportResistanceBreaks",
+    { leftBars: 15, rightBars: 15, volumeThreshold: 20 },
+    indicatorLabels,
+    0,
+    0,
+  ) as unknown as IndicatorSeries[];
+  assert.ok(render(30).slice(0, 2).every((series) =>
+    series.data?.every((value) => value === null)));
+  const [support, resistance] = render(50);
+  // The transition bar is a gap; the horizontal segment starts beside the pivot.
+  assert.equal(support.data?.[16], 1);
+  assert.equal(resistance.data?.[16], 50);
+  assert.equal(resistance.data?.[34], 50);
+  assert.ok(resistance.data?.slice(35).every((value) => value === null));
+  assert.equal(resistance.data?.length, bars.length);
 });
 
 test("renders only useful strategy price lines with matching thin dashed legend styles", () => {

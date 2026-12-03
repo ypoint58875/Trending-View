@@ -6214,3 +6214,18 @@ Implemented:
 - Recover by reopening Strategy Cycle Validation and selecting Continue. An incompatible history bridge stops the run. The existing report publication revision checks, 10,000-bar history capacity and 2,048 pending-screen limit remain in effect.
 
 - Verification passed with the full npm test gate, production build, route rendering, and 50 focused cycle, validated-history and overlay tests. The local strategy-validation route responded with HTTP 200. Core and test lint passed. The workspace retains its pre-existing React hook lint findings.
+
+## 2026-12-03 S/R Break display backpainting
+
+- `app/components/PriceChart.tsx` shifts confirmed S/R level segments left by
+  the normalized right-bars setting (default 15), preserving transition gaps
+  and leaving the shifted-away tail empty. Historical lines appear beside
+  their source pivots only after confirmation; they are retrospective visuals.
+- Core indicator values and all break/wick marker dates remain causal and
+  unchanged. No strategy, optimizer, or cycle-account rule changes.
+- `app/i18n/zh-CN.ts` explicitly describes backpainting. Regression coverage in
+  `tests/chart-config.test.ts` checks confirmation, default/custom offsets,
+  null tails, and unshifted break markers.
+- This bounded in-memory display transform adds no durable job or cache;
+  checkpoints and resume machinery are unnecessary for this short operation.
+- Verification: full npm test passed (typecheck, all TypeScript tests, production build, and six rendered-route tests); git diff --check passed.
