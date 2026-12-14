@@ -1,0 +1,12 @@
+{
+  "source": "cftc-yen",
+  "url": "https://publicreporting.cftc.gov/resource/gpe5-46if.csv?cftc_contract_market_code=097741&%24select=report_date_as_yyyy_mm_dd%2Copen_interest_all%2Clev_money_positions_long%2Clev_money_positions_short&%24order=report_date_as_yyyy_mm_dd+asc&%24limit=5000",
+  "parameters": {
+    "cftc_contract_market_code": "097741",
+    "$select": "report_date_as_yyyy_mm_dd,open_interest_all,lev_money_positions_long,lev_money_positions_short",
+    "$order": "report_date_as_yyyy_mm_dd asc",
+    "$limit": 5000
+  },
+  "accessedAt": "2026-12-02T13:46:51.497980+00:00",
+  "sha256": "4a5dfcb98d286571449218a3af58b9dff12eda755f51efca6142a70cd3966299"
+}

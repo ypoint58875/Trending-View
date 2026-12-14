@@ -1,0 +1,222 @@
+{
+  "usdjpy": {
+    "key": "usdjpy",
+    "symbol": "JPY=X",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPY=X",
+    "accessed_at_utc": "2026-11-23T10:11:58.529295+00:00",
+    "rows": 7243,
+    "start": "1999-01-01",
+    "end": "2026-11-23",
+    "sha256": "717463ca959d850f959cbf46092294bb1d096d23b7394acf8f44aa77ed3aa7f4",
+    "path": "data\\raw_factors\\usdjpy.csv"
+  },
+  "eurjpy": {
+    "key": "eurjpy",
+    "symbol": "EURJPY=X",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/EURJPY=X",
+    "accessed_at_utc": "2026-11-23T10:12:00.869343+00:00",
+    "rows": 6187,
+    "start": "2003-01-23",
+    "end": "2026-11-23",
+    "sha256": "72d35120d469041613416554c608db9d0908206331b890d5f857a5af41d68549",
+    "path": "data\\raw_factors\\eurjpy.csv"
+  },
+  "audjpy": {
+    "key": "audjpy",
+    "symbol": "AUDJPY=X",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AUDJPY=X",
+    "accessed_at_utc": "2026-11-23T10:12:02.978398+00:00",
+    "rows": 5981,
+    "start": "2003-12-01",
+    "end": "2026-11-23",
+    "sha256": "a0855bcfd3a1f8c0aca642d63bcc932e0997cdfac5fbbab64659d46c2fac4f5c",
+    "path": "data\\raw_factors\\audjpy.csv"
+  },
+  "dxy": {
+    "key": "dxy",
+    "symbol": "DX-Y.NYB",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB",
+    "accessed_at_utc": "2026-11-23T10:12:04.720985+00:00",
+    "rows": 7052,
+    "start": "1999-01-01",
+    "end": "2026-11-23",
+    "sha256": "a20654e67a6177b5ee20ab75f8288862fde613909389ecdbcf3628234feff2ec",
+    "path": "data\\raw_factors\\dxy.csv"
+  },
+  "topix_etf": {
+    "key": "topix_etf",
+    "symbol": "1306.T",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/1306.T",
+    "accessed_at_utc": "2026-11-23T10:12:07.964059+00:00",
+    "rows": 4390,
+    "start": "2009-01-05",
+    "end": "2026-11-20",
+    "sha256": "839537c9cd495b2862a9d305f1d08783f41c2d073bd8370faee66e441f68d6bb",
+    "path": "data\\raw_factors\\topix_etf.csv"
+  },
+  "ewj": {
+    "key": "ewj",
+    "symbol": "EWJ",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/EWJ",
+    "accessed_at_utc": "2026-11-23T10:12:09.680424+00:00",
+    "rows": 7015,
+    "start": "1999-01-04",
+    "end": "2026-11-20",
+    "sha256": "8f27a1d025a9a6c8811867ad1a16d7c792e01515b5866d4d0a4eea2e99ffe94d",
+    "path": "data\\raw_factors\\ewj.csv"
+  },
+  "dxj": {
+    "key": "dxj",
+    "symbol": "DXJ",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/DXJ",
+    "accessed_at_utc": "2026-11-23T10:12:11.491794+00:00",
+    "rows": 5141,
+    "start": "2006-06-16",
+    "end": "2026-11-20",
+    "sha256": "dbf7fabd67b67d5df95e171a2e56b4c8bdab43d2f57e8d9b349db49f383a0e16",
+    "path": "data\\raw_factors\\dxj.csv"
+  },
+  "sox": {
+    "key": "sox",
+    "symbol": "^SOX",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^SOX",
+    "accessed_at_utc": "2026-11-23T10:12:13.071388+00:00",
+    "rows": 7015,
+    "start": "1999-01-04",
+    "end": "2026-11-20",
+    "sha256": "4ecaed91a6a9828ca0b1c857aec9b257c8ea8e2b6f77df559a90956c8eb3f40e",
+    "path": "data\\raw_factors\\sox.csv"
+  },
+  "ndx": {
+    "key": "ndx",
+    "symbol": "^NDX",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^NDX",
+    "accessed_at_utc": "2026-11-23T10:12:14.707539+00:00",
+    "rows": 7015,
+    "start": "1999-01-04",
+    "end": "2026-11-20",
+    "sha256": "28b9c595661ec17fe475466cb2242908b30cb09c65c1f354e6946c3e90a83c96",
+    "path": "data\\raw_factors\\ndx.csv"
+  },
+  "spx": {
+    "key": "spx",
+    "symbol": "^GSPC",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^GSPC",
+    "accessed_at_utc": "2026-11-23T10:12:16.339242+00:00",
+    "rows": 7015,
+    "start": "1999-01-04",
+    "end": "2026-11-20",
+    "sha256": "967623bcbe2e3ec969f39ab8e049da5fde5175712f94e64368deb11f66775286",
+    "path": "data\\raw_factors\\spx.csv"
+  },
+  "kospi": {
+    "key": "kospi",
+    "symbol": "^KS11",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^KS11",
+    "accessed_at_utc": "2026-11-23T10:12:18.148329+00:00",
+    "rows": 6870,
+    "start": "1999-01-04",
+    "end": "2026-11-23",
+    "sha256": "73db77e042a66ce6076b91a6eaa5fb42324d347be63d7c3ceff12fa3da67de4d",
+    "path": "data\\raw_factors\\kospi.csv"
+  },
+  "hsi": {
+    "key": "hsi",
+    "symbol": "^HSI",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^HSI",
+    "accessed_at_utc": "2026-11-23T10:12:19.899706+00:00",
+    "rows": 6873,
+    "start": "1999-01-04",
+    "end": "2026-11-23",
+    "sha256": "4b7c675a482f4e1027501baac7027622829930d370ae67085edce476d78887ab",
+    "path": "data\\raw_factors\\hsi.csv"
+  },
+  "us10y": {
+    "key": "us10y",
+    "symbol": "^TNX",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^TNX",
+    "accessed_at_utc": "2026-11-23T10:12:21.800045+00:00",
+    "rows": 7007,
+    "start": "1999-01-04",
+    "end": "2026-11-20",
+    "sha256": "ff68e2213563a308647d9629c9557c72bc3468c4dfc4ee1f7eb4f9591f3a4785",
+    "path": "data\\raw_factors\\us10y.csv"
+  },
+  "us5y": {
+    "key": "us5y",
+    "symbol": "^FVX",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^FVX",
+    "accessed_at_utc": "2026-11-23T10:12:23.461088+00:00",
+    "rows": 7007,
+    "start": "1999-01-04",
+    "end": "2026-11-20",
+    "sha256": "140f5a1c0efdaf2b53f9a1648a34c84c9ef9d16f17a2424751dff61dddc7f09d",
+    "path": "data\\raw_factors\\us5y.csv"
+  },
+  "us3m": {
+    "key": "us3m",
+    "symbol": "^IRX",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^IRX",
+    "accessed_at_utc": "2026-11-23T10:12:25.012882+00:00",
+    "rows": 7007,
+    "start": "1999-01-04",
+    "end": "2026-11-20",
+    "sha256": "3e7971a98e485cda6625d76d4e5410a824f12e8c1dfba30b719f022b2007a15d",
+    "path": "data\\raw_factors\\us3m.csv"
+  },
+  "copper": {
+    "key": "copper",
+    "symbol": "HG=F",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HG=F",
+    "accessed_at_utc": "2026-11-23T10:12:26.642312+00:00",
+    "rows": 6588,
+    "start": "2000-08-30",
+    "end": "2026-11-23",
+    "sha256": "83fe21539846031b00d847a529d9be2ec3bed4821b69408bb18c3639f7e66b62",
+    "path": "data\\raw_factors\\copper.csv"
+  },
+  "oil": {
+    "key": "oil",
+    "symbol": "CL=F",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL=F",
+    "accessed_at_utc": "2026-11-23T10:12:28.180738+00:00",
+    "rows": 6592,
+    "start": "2000-08-23",
+    "end": "2026-11-23",
+    "sha256": "bd8ce0a767b7e10309ef7f9fcf0c73370a09905da23d09e2ffa4f9fc243475ad",
+    "path": "data\\raw_factors\\oil.csv"
+  },
+  "gold": {
+    "key": "gold",
+    "symbol": "GC=F",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F",
+    "accessed_at_utc": "2026-11-23T10:12:29.742857+00:00",
+    "rows": 6584,
+    "start": "2000-08-30",
+    "end": "2026-11-23",
+    "sha256": "1665baf11497d370d209ceadeda1d679bc2f57d4a2335702b59d65401f32870d",
+    "path": "data\\raw_factors\\gold.csv"
+  },
+  "move": {
+    "key": "move",
+    "symbol": "^MOVE",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/^MOVE",
+    "accessed_at_utc": "2026-11-23T10:12:31.264927+00:00",
+    "rows": 5941,
+    "start": "2002-11-12",
+    "end": "2026-11-20",
+    "sha256": "941651154e9a947f7eb7836b5ade754c1a4b9c89afb101bed28f4de1bf69ffc9",
+    "path": "data\\raw_factors\\move.csv"
+  },
+  "tlt": {
+    "key": "tlt",
+    "symbol": "TLT",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/TLT",
+    "accessed_at_utc": "2026-11-23T10:12:32.838618+00:00",
+    "rows": 6119,
+    "start": "2002-07-30",
+    "end": "2026-11-20",
+    "sha256": "7ebfdc4e5458b96a18bb2ecacc08dab82fc211970baf63e07a289582107b589f",
+    "path": "data\\raw_factors\\tlt.csv"
+  }
+}

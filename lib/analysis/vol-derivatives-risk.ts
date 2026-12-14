@@ -25,42 +25,48 @@ let liveIgCreditObservations: readonly RiskObservation[] | null = null;
 let liveVvixObservations: readonly RiskObservation[] | null = null;
 let liveSkewIgVersion = 0;
 
-/**
- * Allows the browser workspace to publish live-refreshed SKEW, LQD/IEF, and
- * VVIX observations (from /api/trend-auxiliary) so synchronous Cycle Validation
- * v18 overlays use the newest completed US session without async fetches.
- */
+let riskIdentity = volDerivativesSnapshot.source.sha256;
+
+function revisedSeries(
+  current: readonly RiskObservation[] | null,
+  next?: readonly RiskObservation[] | null,
+) {
+  if (!next) return current;
+  if (next.length > DAILY_HISTORY_LIMIT) throw new Error("Risk history exceeds limit");
+  if (current && current.length === next.length &&
+      current.every((row, i) => row.date === next[i].date && row.value === next[i].value)) return current;
+  return next.map(({ date, value }) => ({ date, value }));
+}
+
+/** Publish all three inputs together. Partial updates retain unspecified feeds. */
 export function setLiveSkewAndIgCreditObservations(
   skew: readonly RiskObservation[] | null | undefined,
   igCredit: readonly RiskObservation[] | null | undefined,
-  vvix?: readonly RiskObservation[] | null | undefined,
+  vvix?: readonly RiskObservation[] | null,
+  identity?: string,
 ): void {
-  let changed = false;
-  if (skew?.length) {
-    const curLast = liveSkewObservations?.at(-1)?.date ?? "";
-    const nextLast = skew.at(-1)?.date ?? "";
-    if (!liveSkewObservations || liveSkewObservations.length !== skew.length || curLast !== nextLast) {
-      liveSkewObservations = skew;
-      changed = true;
-    }
+  const nextSkew = revisedSeries(liveSkewObservations, skew);
+  const nextCredit = revisedSeries(liveIgCreditObservations, igCredit);
+  const nextVvix = revisedSeries(liveVvixObservations, vvix);
+  if (nextSkew !== liveSkewObservations || nextCredit !== liveIgCreditObservations ||
+      nextVvix !== liveVvixObservations) {
+    liveSkewObservations = nextSkew;
+    liveIgCreditObservations = nextCredit;
+    liveVvixObservations = nextVvix;
+    liveSkewIgVersion++;
+    riskIdentity = identity ?? "local-" + liveSkewIgVersion;
+  } else if (identity) {
+    riskIdentity = identity;
   }
-  if (igCredit?.length) {
-    const curLast = liveIgCreditObservations?.at(-1)?.date ?? "";
-    const nextLast = igCredit.at(-1)?.date ?? "";
-    if (!liveIgCreditObservations || liveIgCreditObservations.length !== igCredit.length || curLast !== nextLast) {
-      liveIgCreditObservations = igCredit;
-      changed = true;
-    }
-  }
-  if (vvix?.length) {
-    const curLast = liveVvixObservations?.at(-1)?.date ?? "";
-    const nextLast = vvix.at(-1)?.date ?? "";
-    if (!liveVvixObservations || liveVvixObservations.length !== vvix.length || curLast !== nextLast) {
-      liveVvixObservations = vvix;
-      changed = true;
-    }
-  }
-  if (changed) liveSkewIgVersion += 1;
+}
+
+export function activeCycleRiskSnapshot() {
+  return {
+    identity: riskIdentity,
+    skew: getActiveSkewObservations(),
+    igCredit: getActiveIgCreditObservations(),
+    vvix: getActiveVvixObservations(),
+  };
 }
 
 export function getActiveSkewObservations(): readonly RiskObservation[] {
@@ -217,4 +223,48 @@ export function buildSkewIgCreditStressMask(
     return (s !== null && s >= SKEW_STRESS_THRESHOLD) || Boolean(vvixSpike[index]);
   });
   return { alignedSkew, alignedIgCredit, alignedVvix, mask };
+}
+
+export type RiskFeedKey = "vix" | "credit" | "vvix" | "vix3m" | "move" | "skew" | "igCredit";
+
+/**
+ * Returns risk feed keys whose latest observation strictly prior to `latestMarketDate`
+ * is missing or lags by more than `maxLagDays` calendar days (default 4, covering
+ * normal weekends and 3-day US holiday weekends without false positives).
+ */
+export function findStaleRiskFeeds(
+  latestMarketDate: string | null | undefined,
+  feeds: Partial<Record<RiskFeedKey, readonly RiskObservation[] | undefined>>,
+  maxLagDays = 4,
+): RiskFeedKey[] {
+  if (!latestMarketDate || !/^\d{4}-\d{2}-\d{2}$/.test(latestMarketDate)) return [];
+  const targetMs = Date.parse(`${latestMarketDate}T00:00:00Z`);
+  if (!Number.isFinite(targetMs)) return [];
+  const maxLagMs = Math.max(1, maxLagDays) * 86_400_000;
+  const keys: RiskFeedKey[] = ["vix", "credit", "vvix", "vix3m", "move", "skew", "igCredit"];
+  const stale: RiskFeedKey[] = [];
+  for (const key of keys) {
+    const rows = feeds[key];
+    if (!rows?.length) {
+      stale.push(key);
+      continue;
+    }
+    let latestPrior: string | null = null;
+    for (let i = rows.length - 1; i >= 0; i -= 1) {
+      const date = rows[i]?.date;
+      if (date && date < latestMarketDate && Number.isFinite(rows[i]?.value)) {
+        latestPrior = date;
+        break;
+      }
+    }
+    if (!latestPrior) {
+      stale.push(key);
+      continue;
+    }
+    const priorMs = Date.parse(`${latestPrior}T00:00:00Z`);
+    if (!Number.isFinite(priorMs) || targetMs - priorMs > maxLagMs) {
+      stale.push(key);
+    }
+  }
+  return stale;
 }

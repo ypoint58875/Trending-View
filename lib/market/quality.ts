@@ -53,11 +53,12 @@ export function assessMarketVolumeCoverage(
 export function missingPublishedVolumeRepairKey(
   bars: readonly Pick<MarketBar, "time" | "volume">[],
   lookbackBars = MISSING_VOLUME_REPAIR_LOOKBACK_BARS,
+  includeLatest = false,
 ): string {
-  const completedCandidates = bars.slice(
-    -Math.max(Math.trunc(lookbackBars), MINIMUM_RELIABLE_VOLUME_BARS) - 1,
-    -1,
-  );
+  const windowSize = Math.max(Math.trunc(lookbackBars), MINIMUM_RELIABLE_VOLUME_BARS);
+  const completedCandidates = includeLatest
+    ? bars.slice(-windowSize)
+    : bars.slice(-windowSize - 1, -1);
   if (!assessMarketVolumeCoverage(completedCandidates).reliable) return "";
   return completedCandidates
     .filter((bar) => !Number.isFinite(bar.volume) || bar.volume <= 0)

@@ -29,26 +29,47 @@ export function MarketContextMonitor({ series, compact = false }: { series: Mark
   const target = observation?.target ?? null;
   const unavailable = !completed || result.error ? text.invalid : shared.auxiliaryLoading ? text.loading
     : !shared.auxiliary ? text.auxiliaryUnavailable : completed.length ? text.warmup : text.unavailable;
-  const missingNotice = observation && (observation.vix === null || observation.credit === null || observation.vvix === null || observation.vix3m === null || observation.move === null)
+  const missingRiskData = Boolean(
+    observation &&
+    (observation.vix === null || observation.credit === null || observation.vvix === null ||
+      observation.vix3m === null || observation.move === null || observation.jointDataMissing),
+  );
+  const missingNotice = missingRiskData && observation
     ? [
       observation.vix === null ? text.vixMissing : "",
       observation.credit === null ? text.creditMissing : "",
       (observation.vvix === null || observation.vix3m === null) ? text.volDerivativesMissing : "",
       observation.move === null ? text.moveMissing : "",
+      observation.jointDataMissing ? text.jointMissing : "",
     ].filter(Boolean).join(" · ")
     : "";
   const title = missingNotice ? `${text.rule} ${text.note} ${missingNotice}` : `${text.rule} ${text.note}`;
+  const stateClass = missingRiskData
+    ? "context-warning"
+    : target === 100
+      ? "context-up"
+      : target === 0
+        ? "context-down"
+        : target === 40
+          ? "context-warning"
+          : target === 10 ? "context-reduced" : "";
+  const stateLabel = missingRiskData
+    ? (shared.auxiliaryLoading ? text.missingDataBackfilling : text.missingDataBlocked)
+    : target === null
+      ? unavailable
+      : `${text.target} ${target}%`;
   return <span className="market-context-monitor" title={title}>
     <strong>{text.title}</strong>
-    <span className={`context-state ${target === 100 ? "context-up" : target === 0 ? "context-down" : target === 40 ? "context-warning" : ""}`}>
-      {target === null ? unavailable : `${text.target} ${target}%`}
+    <span className={`context-state ${stateClass}`}>
+      {stateLabel}
     </span>
     <span>{text.basis} {completed?.at(-1)?.time ?? "—"}</span>
     {!compact && <>
-      {observation?.effective != null && <span>{text.effective} {observation.effective}%</span>}
-      {observation?.reason && <span>{text.reasons[observation.reason]}</span>}
-      {observation?.changedAt && <span>{text.changed} {observation.changedAt}</span>}
-      {missingNotice && <span>{missingNotice}</span>}
+      {!missingRiskData && observation?.effective != null && <span>{text.effective} {observation.effective}%</span>}
+      {!missingRiskData && observation?.reason && <span>{text.reasons[observation.reason]}</span>}
+      {!missingRiskData && observation?.changedAt && <span>{text.changed} {observation.changedAt}</span>}
+      {missingNotice && <span role="alert">{missingNotice}</span>}
+      {missingRiskData && <button type="button" disabled={shared.auxiliaryLoading} onClick={() => shared.reloadAuxiliary()}>{text.backfillAction}</button>}
     </>}
   </span>;
 }

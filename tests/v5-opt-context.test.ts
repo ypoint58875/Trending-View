@@ -6,7 +6,7 @@ import { isInsideSma200RiskBand } from "../lib/analysis/sma200-risk";
 import { buildContextBandSeries, buildV5OptChartAreas, V5_OPT_AREA_COLORS } from "../lib/analysis/context-chart";
 import type { MarketBar } from "../lib/market/types";
 
-function bars(count: number, closeAt = (_index: number) => 100): MarketBar[] {
+function bars(count: number, closeAt: (index: number) => number = () => 100): MarketBar[] {
   return Array.from({ length: count }, (_, i) => {
     const timestamp = Date.UTC(2020, 0, 6 + i + Math.floor(i / 5) * 2);
     const close = closeAt(i);
@@ -15,6 +15,93 @@ function bars(count: number, closeAt = (_index: number) => 100): MarketBar[] {
       amplitude: 0, change: 0, changePercent: 0, turnoverRate: 0 };
   });
 }
+
+test("overheated weekly recovery waits without resetting its timer or overriding VIX recovery", () => {
+  const history = bars(255, i => i < 240 ? 100 + i * 0.25 : i === 240 ? 150 : 170 + (i - 241) * 0.5);
+  const vix = history.map(({ time }) => ({ date: time, value: 25 }));
+  const input = { vix, credit: [] };
+  const archived = buildV5OptReferenceContext(history, input);
+  const live = buildV5OptContext(history, input);
+  assert.equal(archived[245].reason, "normal-recovery");
+  assert.equal(archived[245].target, 100);
+  assert.equal(live[240].reason, "atr-shock");
+  assert.equal(live[245].reason, "weekly-heat-hold");
+  assert.equal(live[246].changedAt, history[240].time);
+  assert.equal(live[246].target, 0);
+  assert.equal(live[247].target, 100);
+  assert.equal(live[247].effective, 0);
+  assert.equal(live[248].effective, 100);
+  const recovery = buildV5OptContext(history, { ...input,
+    vix: vix.map((row, i) => i === 243 ? { ...row, value: 32 } : row) });
+  assert.equal(recovery[245].reason, "vix-recovery");
+  assert.equal(recovery[245].target, 100);
+  assert.deepEqual(buildV5OptContext(history.slice(0, 246), input), live.slice(0, 246));
+});
+
+function deepRecovery() {
+  const history = bars(250, i => i < 240 ? 100 : [85, 101, 98, 95, 92, 96][i-240] ?? 110);
+  const input = {
+    vix: history.map(({time}, i) => ({date: time, value: i === 239 ? 32 : i === 240 ? 24 : 20})),
+    credit: history.map(({time}, i) => ({date: time, value: i < 239 ? 1 : 0.6})),
+    skew: history.map(({time}, i) => ({date: time, value: i === 243 ? 145 : 130})),
+    igCredit: history.map(({time}, i) => ({date: time, value: i === 243 ? 0.8 : 1})),
+  };
+  return { history, input };
+}
+
+test("a joint deferral keeps the published ceiling through a return to the neutral band", () => {
+  const { history, input } = deepRecovery();
+  const live = buildV5OptContext(history, input);
+  assert.equal(live[244].reason, "joint-risk-hold");
+  assert.equal(live[244].target, 0);
+  assert.equal(live[245].reason, "sma200-hold");
+  assert.equal(live[245].target, 0);
+  assert.equal(live[245].changedAt, history[240].time);
+  assert.equal(live[246].target, 100);
+  assert.equal(live[246].effective, 0);
+  assert.equal(live[247].effective, 100);
+  assert.deepEqual(buildV5OptContext(history.slice(0,245), input), live.slice(0,245));
+  const noJoint = buildV5OptContext(history, { ...input, skew: [] });
+  assert.equal(noJoint[244].target, 100);
+  assert.equal(noJoint[244].jointDataMissing, true);
+  const sameDay = buildV5OptContext(history, { ...input,
+    skew: input.skew.map((row, i) => ({...row, value:i === 244 ? 155 : 130})) });
+  assert.equal(sameDay[244].target, 100);
+  const vvixOnly = buildV5OptContext(history, { ...input, skew: [],
+    vvix: history.map(({time}, i) => ({date:time, value:i === 243 ? 140 : 90})) });
+  assert.equal(vvixOnly[244].reason, "joint-risk-hold");
+  assert.equal(vvixOnly[244].jointDataMissing, false);
+
+  // A warning after a veto must never buy 40% from a flat published account.
+  const warning = bars(250, i => i >= 246 ? 93 : history[i].close);
+  input.vix[245].value = 27;
+  assert.equal(buildV5OptReferenceContext(warning, input)[246].target, 40);
+  const deferred = buildV5OptContext(warning, input);
+  assert.equal(deferred[244].reason, "joint-risk-hold");
+  assert.equal(deferred[246].target, 0);
+  assert.equal(deferred[246].effective, 0);
+  assert.equal(deferred[246].changedAt, history[240].time);
+
+  // Solve today's close using the other 199 observations of the SMA.
+  const sum = history.slice(45, 244).reduce((total, bar) => total + bar.close, 0);
+  const atBias = (ratio: number) => bars(250, i => i === 244 ? ratio * sum / (200 - ratio) : history[i].close);
+  assert.equal(buildV5OptContext(atBias(0.94), input)[244].reason, "sma200-hold");
+  assert.equal(buildV5OptContext(atBias(0.93999), input)[244].reason, "joint-risk-hold");
+});
+
+test("joint stress neither reduces a held target nor prevents an ATR exit", () => {
+  const { input } = deepRecovery();
+  // A gradual, narrow-range decline isolates the joint gate from elevated ATR.
+  const history = bars(250, i => i < 233 ? 100 : i <= 244 ? 100 - 0.65 * (i-232) : 70)
+    .map(bar => ({ ...bar, high: bar.close + 0.35, low: bar.close - 0.35 }));
+  const signals = buildV5OptContext(history, { ...input,
+    vix: [], skew: input.skew.map(row => ({ ...row, value: 150 })),
+    igCredit: input.igCredit.map((row,i) => ({ ...row, value: i>=243 ? 0.8 : 1 })) });
+  assert.equal(signals[244].target, 100);
+  assert.equal(signals[245].reason, "atr-shock");
+  assert.equal(signals[245].target, 0);
+  assert.equal(signals[245].effective, 100);
+});
 
 test("VIX recovery waits for a close above SMA20 and applies at the next open", () => {
   const history = bars(246, i => i === 240 ? 85 : i === 241 ? 97 : i >= 242 ? 102 : 100);
@@ -58,6 +145,64 @@ test("five-session warning hold and projected 40% band use strictly prior VIX", 
   assert.equal(limited[241].target, 40);
   assert.equal(limited[246].target, 40);
   assert.equal(limited[246].reason, "sma200-hold");
+});
+
+test("realized volatility cuts to 10% until an allowed recovery, with distinct close and open bands", () => {
+  const history = bars(252, i => i === 240 ? 103 : i === 241 ? 99.5 : i >= 248 ? 110 : i >= 243 ? 103 : 100);
+  const vix = history.map(({ time }, i) => ({ date: time, value: i === 241 ? 32 : i === 242 ? 24 : 19 }));
+  const input = { vix, credit: [] };
+  const archived = buildV5OptReferenceContext(history, input);
+  const live = buildV5OptContext(history, input);
+  assert.equal(archived[241].target, 40);
+  assert.equal(live[241].reason, "realized-volatility");
+  assert.equal(live[241].effective, 100);
+  assert.equal(live[241].target, 10);
+  assert.equal(live[242].effective, 10);
+  assert.equal(archived[243].target, 100);
+  assert.equal(live[243].reason, "sma200-hold");
+  assert.equal(live[247].target, 10);
+  assert.equal(live[247].changedAt, history[241].time);
+  assert.equal(live[248].target, 100);
+  assert.equal(live[248].effective, 10);
+  assert.equal(live[249].effective, 100);
+  assert.deepEqual(buildV5OptContext(history.slice(0, 242), input), live.slice(0, 242));
+  const dates = history.slice(240).map(bar => bar.time);
+  const color = V5_OPT_AREA_COLORS[10];
+  assert.equal(new Set(Object.values(V5_OPT_AREA_COLORS)).size, 4);
+  assert.deepEqual(buildV5OptChartAreas(live, dates, "target")[1], { firstIndex: 1, lastIndex: 7, color });
+  assert.deepEqual(buildV5OptChartAreas(live, dates)[1], { firstIndex: 2, lastIndex: 8, color });
+
+  // A simultaneous prior VIX spike wins. The same warning cannot be resized retroactively.
+  const spike = buildV5OptContext(history, { ...input,
+    vix: vix.map((row, i) => i === 240 ? { ...row, value: 30 } : row) });
+  assert.equal(spike[241].reason, "vix-spike");
+  assert.equal(spike[241].target, 40);
+  assert.equal(spike[247].target, 40);
+});
+
+test("a realized warning cannot open from flat or prevent a subsequent ATR exit", () => {
+  const history = bars(250, i => [85, 101, 98, 101, 98, 97, 93, 93][i - 240] ?? 100);
+  const vix = history.map(({ time }, i) => ({ date: time, value: i === 239 ? 32 : i === 240 ? 24 : 20 }));
+  const input = { vix, credit: [] };
+  const live = buildV5OptContext(history, input);
+  assert.equal(buildV5OptReferenceContext(history, input)[246].reason, "realized-volatility");
+  assert.equal(live[246].target, 0);
+  assert.equal(live[246].changedAt, history[240].time);
+
+  const shock = bars(250, i => i === 240 ? 103 : i === 241 ? 99.5 : i >= 245 ? 80 : 100);
+  const exit = buildV5OptContext(shock, { vix: [], credit: [] });
+  assert.equal(exit[241].target, 10);
+  assert.equal(exit[245].effective, 10);
+  assert.equal(exit[245].reason, "atr-shock");
+  assert.equal(exit[245].target, 0);
+  assert.equal(exit[246].effective, 0);
+});
+
+test("a gradual elevated downtrend retains the 40% warning", () => {
+  const history = bars(255, i => i < 210 ? 100 : 100 - (i - 210) * 0.5);
+  const vix = history.map(({ time }) => ({ date: time, value: 23 }));
+  const signal = buildV5OptContext(history, { vix, credit: [] }).find(row => row.reason === "elevated");
+  assert.equal(signal?.target, 40);
 });
 
 test("a first green day at the right edge covers its full band after zoom", () => {

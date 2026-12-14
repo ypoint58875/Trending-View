@@ -12,7 +12,7 @@ import {
 } from "./canonical";
 import { DAILY_HISTORY_LIMIT } from "./history";
 import { nikkeiCycleChinaDate, NikkeiCycleVerificationError, supplementNikkeiMissingBars, verifyNikkeiCycleOhlc } from "./nikkei-freshness";
-import { measureMarketSeriesQuality } from "./quality";
+import { measureMarketSeriesQuality, missingPublishedVolumeRepairKey, MISSING_VOLUME_REPAIR_LOOKBACK_BARS } from "./quality";
 import {
   mergeCanonicalMarketSeries,
   mergePreferredTemporaryQuote,
@@ -146,10 +146,18 @@ export async function refreshShortcutMarketInstrument(
   const requiredDates = options.requiredDates ?? [];
   const cachedDates = new Set(canonical?.bars.map(bar => bar.time));
   const missingRequiredDate = requiredDates.some(date => !cachedDates.has(date));
+  const needsVolumeRepair = Boolean(
+    canonical &&
+    missingPublishedVolumeRepairKey(
+      canonical.bars,
+      MISSING_VOLUME_REPAIR_LOOKBACK_BARS,
+      canonical.latestBarStatus === "complete",
+    ),
+  );
   const replacesHistory = !!canonical &&
     (canonicalSeriesNeedsFullHistoryReplacement(profile, canonical) || missingRequiredDate);
-  const mode = canonical && !replacesHistory ? "latest" : "history";
-  const limit = canonical && !replacesHistory ? 5 : DAILY_HISTORY_LIMIT;
+  const mode = canonical && !replacesHistory && !needsVolumeRepair ? "latest" : "history";
+  const limit = canonical && !replacesHistory && !needsVolumeRepair ? 5 : DAILY_HISTORY_LIMIT;
   let knownHealth = await readMarketSourceHealth(profile.key);
 
   const loadTrackedSeries = async (
@@ -204,7 +212,9 @@ export async function refreshShortcutMarketInstrument(
   );
   if (
     missingRequiredDate ||
+    needsVolumeRepair ||
     (profile.key === "index:N225" && replacesHistory) ||
+    (profile.key === "index:N225" && canonical !== null && canonical.source !== profile.primary.provider) ||
     !initialSelection.configuredPrimaryDegraded ||
     initialSelection.shouldProbeConfiguredPrimary
   ) {

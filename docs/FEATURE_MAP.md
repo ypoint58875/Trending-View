@@ -1,7 +1,62 @@
 # Feature Map
 
+## 2026-12-13 Archived v10 and v11 cycle regression tests
+
+tests/range-position-policy.test.ts and tests/same-close-bias-position-policy.test.ts
+use tests/helpers/frozen-nikkei-cycle.ts with the pinned Nikkei cycle fixture
+under tests/fixtures. The independent v10 and v11 models still compare
+historical fills, targets, totals and serialized resumes. No research
+directory, local account, production module or network setup is required
+to load the fixture. See DATA_SOURCES.md and DEBUGGING.md for recovery.
+
+## 2026-12-13 Candidate verification
+
+Research only. research/nikkei-recovery/study.ts exposes volatility
+warning starts and optional cutoff perturbations. weight-validation.ts
+checks fused V5 signals, recovery schedules and saved layered cycle
+allocations against weights.json. See README.md and weight-validation.json
+in that directory. No UI, configuration or production dependency changes.
+
+## 2026-12-13 Isolated exposure research
+
+research/nikkei-recovery/export.mjs and audit.ts accept --weights for a
+separate read-only account copy. weights.ts and weights.json cover layered
+cycle allocation, published tiers, V5 warning reasons and entry confidence.
+See the local README for the replay contract. No production linkage.
+
+## 2026-12-13 V5-Opt recovery fusion
+
+| Feature | Implementation | Checks |
+| --- | --- | --- |
+| Weekly recovery heat and deep joint hold | lib/analysis/v5-opt-context.ts uses sma200-risk, weekly-market-context and vol-derivatives-risk. WorkspaceMarketProvider supplies the existing seven feeds. ValidatedCycleShortcuts and app/i18n/zh-CN.ts show decisions and missing inputs across desktop monitors. | tests/v5-opt-context.test.ts and tests/vol-derivatives-risk.test.ts verify source independence, timing, cache revisions, exposure and history bounds. |
+| Independent model checks | research/nikkei-recovery/study.ts, fusion.ts, fusion.json and README.md | Old reference parity, 300 jobs, three causal prefixes and full production parity. No runtime or test imports from research. |
+
+## 2026-12-13 Historical quote review and deep recovery research
+
+- Cycle Validation links lib/market/nikkei-freshness.ts, cycle-validation-service,
+  validated-cycle-strategy and its store, StrategyValidationWorkspace and
+  app/i18n/zh-CN.ts. The oldest disputed OHLC extends verification during
+  continuation, restoration and seeding. The task card distinguishes errors
+  from saved progress. Regression coverage is in nikkei-freshness,
+  cycle-validation-service, validated-cycle-strategy, store and rendered-html tests.
+- Trend Analysis research is isolated in research/nikkei-recovery/deep-risk.ts,
+  deep-risk.json and README.md. No model, protocol, settings or trading changes.
+
+## 2026-12-13 Offline Nikkei reconciliation and V5 recovery research
+
+| Study | Implementation | Evidence and verification |
+| --- | --- | --- |
+| Ten-session V19 reconciliation | research/nikkei-recovery/export.mjs and audit.ts use a read-only Edge copy, official OHLC checks, account alignment, schedule, rule locks and the production rolling report | results.json audit and verify.ts cover frozen history, three lock extensions, volume repairs and a separate task sensitivity. The old task digest is unresolved. |
+| Historical release and weekly recovery | research/nikkei-recovery/study.ts compares V5-Opt, weekly confirmation, gated staging, execution caps, ablations and pruning | README.md, results.json and verify.ts cover causal prefixes, next-open allocations, stress and resume. No runtime dependency, trading change or UI change. |
+
 | Feature | Implementation | Contract | Verification |
 | --- | --- | --- | --- |
+| Risk feed refresh, missing-data guard, volume backfill & cycle subtask bar | `lib/market/trend-risk-inputs.ts`, `lib/analysis/vol-derivatives-risk.ts`, `WorkspaceMarketProvider.tsx`, `ValidatedCycleShortcuts.tsx`, `lib/market/{quality,series,workspace-series,shortcut-refresh}.ts`, `screening-local-engine-{protocol,client}.ts`, `scripts/screening-engine-coordinator.mjs`, `cycle-validation-service.ts`, `StrategyValidationWorkspace.tsx`, `zh-CN.ts` | Eliminate Workerd zombie background refresh promises; auto-backfill stale risk feeds via `?refresh=1`; withhold V5-Opt conclusion when required latest risk feeds are missing; trigger full-window volume repair when completed bars lack volume; expose per-subtask live progress bars (`第 X 个子任务`) in Cycle Validation. | `npm test` (576 unit + build + 6 rendered-html), live `/api/trend-auxiliary?refresh=1` backfill through 2026-12-11, and `research/v5-opt-stale-release-ablation/` |
+| Risk snapshot and preview version | app/api/trend-auxiliary/route.ts, lib/market/fingerprint.ts and trend-auxiliary-cache.ts, WorkspaceMarketProvider, vol-derivatives-risk, v5-opt-context, sma-position-overlay, validated-cycle-preview, its client and Worker | Digest all seven feeds, compare same-date values and send the risk snapshot to preview workers. Preserve published history. | vol-derivatives-risk, validated-cycle-preview and rendered-html tests |
+| Research desktop | app/MarketWorkspace.tsx, app/research hooks, panels and workspace-shared.tsx | Retain daily chart, indicator, strategy, screening and saved shortcut behavior. | rendered-html and screening-parameter-library tests |
+| Shared saved backtests | WorkspaceMarketProvider, useSavedBacktests, saved-backtests-client, useResearchState, useResearchEffects, useScreeningActions and StrategyValidationWorkspace | One shared list and folder cache, bounded read and stale-response guard. | saved-backtests-client tests and desktop navigation smoke |
+| Cycle scheduling | StrategyValidationWorkspace, cycle-validation-service, strategy-cycle-validation-store, screening-local-engine-client and screening-worker-client | Preserve the Nikkei policy, acknowledged IDs, resume signatures, pending limit and ordered completion. | cycle-validation-service, strategy-cycle-validation, screening-engine-coordinator and rendered-html tests |
+| Engine modules | lib/analysis/strategy-combinations.ts, combination-model, combination-timeline, combination-execution, combination-candidates, combination-ranking, combination-optimizer, backtest.ts, backtest-model, backtest-allocation, backtest-execution and backtest-performance | Stable public imports, ordering, fees, fill timing, accounting and checkpoint formats. | analysis, screening-exact-performance, screening-validation and strategy-cycle-validation tests |
 | Research RSI10 / price speed ratio | `indicators.ts`, `indicator-registry.ts`, `PriceChart.tsx`, `EChart.tsx`, `MarketWorkspace.tsx`, `zh-CN.ts` | Optional momentum pane compares the signed, 252-session normalized RSI10 and price moves over a configurable window. It excludes opposing moves, negligible price changes, and the unconfirmed tail. Reference lines at ±1 show equal speed. | Registry, causal ratio and chart tests, plus the independent RSI10 event study |
 | Cycle Validation Nikkei OHLC verification | `nikkei-freshness.ts`, `shortcut-refresh.ts`, `/api/market`, Cycle Validation and Research workspaces, validated cycle history and stores, `zh-CN.ts` | Require official OHLC for historical sessions in the latest 32-session review or longer account interval. Today's completed session uses a fresh Yahoo daily response retrieved at or after 14:31 UTC+8. Later official corrections rescreen the affected suffix. A Research winner cannot publish with mismatched prices. Same-date sync ranks revisions before selection counts. | Official 2026-11-12 regression, 14:31 Yahoo cutoff, historical coverage guard, next-day reconciliation |
 
@@ -41,7 +96,7 @@ Cycle report cards and chart omit five explanatory captions; titles, legends, da
 
 | Feature | Implementation | Rule and scope | Verification |
 |---|---|---|---|
-| V5-Opt enhanced risk replay | `lib/analysis/v5-opt-context.ts`, `sma200-risk.ts`, `weekly-market-context.ts` | 0/40/100 targets at completed close; next-open effective allocation; VIX exhaustion requires close > SMA20; stale/missing VIX blocks `normal-recovery` while close < SMA20; seven-condition `severe` branch removed; inclusive BIAS200 ±6% gates increases and 40% warning tier never increases from 0% | `tests/v5-opt-context.test.ts`; independent day-by-day comparison |
+| V5-Opt enhanced risk replay | `lib/analysis/v5-opt-context.ts`, `sma200-risk.ts`, `weekly-market-context.ts` | 0/10/40/100 completed-close targets take effect next open. A realized-volatility warning from full exposure uses 10% (orange). VIX spikes take precedence at 40%. Neither warning opens from flat. VIX exhaustion requires close > SMA20. Stale/missing VIX blocks normal recovery below SMA20. Inclusive BIAS200 ±6% gates increases. | `tests/v5-opt-context.test.ts` and independent daily comparison |
 | Shared risk presentation | `WorkspaceMarketProvider`, `ValidatedCycleShortcuts`, `PriceChart`, `StrategyCycleRollingChart`, `TrendAnalysisChart`, `TrendAnalysisWorkspace`, `context-chart.ts`, `zh-CN.ts` | The side monitor shows the latest close target and flags stale VIX or credit. Chart bands use the allocation timing documented below. | `market-context`, `strategy-cycle-rolling-chart`, and `rendered-html` tests |
 | Trend price and indicator views | `TrendAnalysisWorkspace`, `TrendAnalysisChart`, `trend-panels.ts`, `zh-CN.ts` | Daily candles by default with a daily close line option. V5-Opt, six 20/60/200-session BIAS and slope indicators, and four auxiliary tabs share the daily axis; non-V5 panels compute lazily via `buildTrendPanel`. Single-line continuous tabs (BIAS, slope, ATR, VIX, spread, etc.) display rolling 3-year causal P5/P10/P90/P95 quantile lines, keeping missing auxiliary intervals blank. | `weekly-market-context`, `strategy-cycle-rolling-chart`, and `rendered-html` tests |
 | Shared Nikkei auto-sync & SPA navigation | `AppNavigation.tsx`, `WorkspaceMarketProvider`, `trend-auxiliary-cache.ts`, `workspace-series.ts`, `TrendAnalysisWorkspace`, `StrategyValidationWorkspace`, `ValidatedCycleShortcuts`, `app/api/trend-auxiliary/route.ts` | Bottom tabs use Next.js `<Link prefetch={false}>` client navigation so `WorkspaceMarketProvider` retains Nikkei history, memoized `completedNikkei`, `validatedCycles`, `savedBacktests`, and IndexedDB-backed auxiliary risk snapshots (`ETag`/`304`) across workspace switches without full reloads; runs session-aware 5-minute auto-refresh during JPX trading and post-close windows. | `weekly-market-context`, `local-launcher`, and `rendered-html` tests |
@@ -1448,3 +1503,21 @@ The same validation flow repairs recent primary-bar revisions and backfills the 
   historical pivot context, not evidence of real-time availability at the pivot.
 - `lib/analysis/indicators.ts` retains causal outputs; breakout/wick markers,
   strategy execution, screening and cycle validation retain their dates/rules.
+
+## 2026-12-14 Japan chart coverage and core gate visibility
+- WorkspaceMarketProvider compares breadth, VI and rates with the last completed
+  Nikkei bar. The shared trend-auxiliary route uses trend-japan-inputs.ts,
+  the processed Japan seed, trend_risk_cache and trend-auxiliary-cache.ts.
+  TrendAnalysisWorkspace displays ten source dates with zh-CN guidance.
+  See DATA_SOURCES.md, scripts/refresh-trend-japan.ts and tests/trend-japan.test.ts.
+- Research useStrategyAnalysis excludes the applied relative-long slot only
+  from PriceChart strategy configurations. Core execution and tactical lines
+  remain intact. See tests/rendered-html.test.mjs.
+
+### Recent auxiliary gap detection
+`lib/market/trend-freshness.ts` compares the last 20 completed chart sessions
+with three Japanese feeds. The API accepts optional sessions on refresh as
+a bounded fetch hint only. US inputs are checked against New York weekday
+close and dates shared by at least four of seven feeds. Missing dates can
+trigger an earlier anchor in `lib/market/trend-risk-inputs.ts`. The shared
+workspace and Trend Analysis use the same check. See tests/trend-freshness.test.ts.

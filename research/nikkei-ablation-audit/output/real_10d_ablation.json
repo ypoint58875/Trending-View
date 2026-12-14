@@ -1,0 +1,563 @@
+{
+  "prodV17": {
+    "exactUpdateReturn": 447.76,
+    "full": {
+      "ret": 448.02,
+      "dd": -14.19,
+      "fills": 128
+    },
+    "d500": {
+      "ret": 73.9,
+      "dd": -14.19,
+      "fills": 24
+    },
+    "d250": {
+      "ret": 28.38,
+      "dd": -14.19,
+      "fills": 12
+    },
+    "d128": {
+      "ret": -4.52,
+      "dd": -14.19,
+      "fills": 6
+    }
+  },
+  "prodV18": {
+    "exactUpdateReturn": 435.4,
+    "full": {
+      "ret": 435.66,
+      "dd": -14.19,
+      "fills": 126
+    },
+    "d500": {
+      "ret": 75.07,
+      "dd": -14.19,
+      "fills": 24
+    },
+    "d250": {
+      "ret": 28.38,
+      "dd": -14.19,
+      "fills": 12
+    },
+    "d128": {
+      "ret": -4.52,
+      "dd": -14.19,
+      "fills": 6
+    }
+  },
+  "cases": [
+    {
+      "label": "v17 Baseline (no VVIX)",
+      "full": {
+        "ret": 326.15,
+        "dd": -14.19,
+        "calmar": 1.393,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 54.34,
+        "dd": -14.19,
+        "calmar": 1.722,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v18 (VVIX/SMA60>=1.20)",
+      "full": {
+        "ret": 308.68,
+        "dd": -14.19,
+        "calmar": 1.35,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 55.38,
+        "dd": -14.19,
+        "calmar": 1.752,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 + PlanB (VVIX & VIX/VIX3M)",
+      "full": {
+        "ret": 317.23,
+        "dd": -14.19,
+        "calmar": 1.371,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 55.38,
+        "dd": -14.19,
+        "calmar": 1.752,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 + V5-Opt 0% EntryGate",
+      "full": {
+        "ret": 188.64,
+        "dd": -10.13,
+        "calmar": 1.392,
+        "fills": 101
+      },
+      "d500": {
+        "ret": 74.84,
+        "dd": -8.25,
+        "calmar": 3.944,
+        "fills": 28
+      },
+      "d250": {
+        "ret": 35.66,
+        "dd": -8.25,
+        "calmar": 4.364,
+        "fills": 14
+      },
+      "d128": {
+        "ret": 2.73,
+        "dd": -8.25,
+        "calmar": 0.66,
+        "fills": 5
+      }
+    },
+    {
+      "label": "v17 + V5-Opt Cap (min alloc)",
+      "full": {
+        "ret": 201.07,
+        "dd": -9.27,
+        "calmar": 1.586,
+        "fills": 113
+      },
+      "d500": {
+        "ret": 63.49,
+        "dd": -6.43,
+        "calmar": 4.374,
+        "fills": 32
+      },
+      "d250": {
+        "ret": 26.44,
+        "dd": -6.43,
+        "calmar": 4.151,
+        "fills": 18
+      },
+      "d128": {
+        "ret": -0.37,
+        "dd": -6.43,
+        "calmar": -0.114,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP wmaGate",
+      "full": {
+        "ret": 226.63,
+        "dd": -19.46,
+        "calmar": 0.816,
+        "fills": 273
+      },
+      "d500": {
+        "ret": 34.81,
+        "dd": -19.46,
+        "calmar": 0.835,
+        "fills": 64
+      },
+      "d250": {
+        "ret": 25.32,
+        "dd": -11.5,
+        "calmar": 2.221,
+        "fills": 30
+      },
+      "d128": {
+        "ret": 1.43,
+        "dd": -10.48,
+        "calmar": 0.27,
+        "fills": 18
+      }
+    },
+    {
+      "label": "v17 - DROP biasAddGate",
+      "full": {
+        "ret": 327.09,
+        "dd": -14.19,
+        "calmar": 1.396,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 54.34,
+        "dd": -14.19,
+        "calmar": 1.722,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP engulf",
+      "full": {
+        "ret": 284.09,
+        "dd": -14.19,
+        "calmar": 1.285,
+        "fills": 142
+      },
+      "d500": {
+        "ret": 54.03,
+        "dd": -14.19,
+        "calmar": 1.713,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP emaTurn",
+      "full": {
+        "ret": 84.44,
+        "dd": -12.11,
+        "calmar": 0.654,
+        "fills": 102
+      },
+      "d500": {
+        "ret": 9.63,
+        "dd": -12.11,
+        "calmar": 0.392,
+        "fills": 21
+      },
+      "d250": {
+        "ret": -5.74,
+        "dd": -12.11,
+        "calmar": -0.478,
+        "fills": 10
+      },
+      "d128": {
+        "ret": -7.95,
+        "dd": -8.65,
+        "calmar": -1.739,
+        "fills": 2
+      }
+    },
+    {
+      "label": "v17 - DROP shapeE",
+      "full": {
+        "ret": 340.02,
+        "dd": -9.27,
+        "calmar": 2.185,
+        "fills": 141
+      },
+      "d500": {
+        "ret": 68.8,
+        "dd": -8.25,
+        "calmar": 3.662,
+        "fills": 31
+      },
+      "d250": {
+        "ret": 35.66,
+        "dd": -8.25,
+        "calmar": 4.364,
+        "fills": 14
+      },
+      "d128": {
+        "ret": 2.73,
+        "dd": -8.25,
+        "calmar": 0.66,
+        "fills": 5
+      }
+    },
+    {
+      "label": "v17 - DROP recovery",
+      "full": {
+        "ret": 326.15,
+        "dd": -14.19,
+        "calmar": 1.393,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 54.34,
+        "dd": -14.19,
+        "calmar": 1.722,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP earlyStop",
+      "full": {
+        "ret": 326.15,
+        "dd": -14.19,
+        "calmar": 1.393,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 54.34,
+        "dd": -14.19,
+        "calmar": 1.722,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP earlyStop+recovery",
+      "full": {
+        "ret": 326.15,
+        "dd": -14.19,
+        "calmar": 1.393,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 54.34,
+        "dd": -14.19,
+        "calmar": 1.722,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP atrShock",
+      "full": {
+        "ret": 346.23,
+        "dd": -14.15,
+        "calmar": 1.446,
+        "fills": 143
+      },
+      "d500": {
+        "ret": 65.9,
+        "dd": -14.15,
+        "calmar": 2.054,
+        "fills": 32
+      },
+      "d250": {
+        "ret": 34.22,
+        "dd": -14.15,
+        "calmar": 2.441,
+        "fills": 15
+      },
+      "d128": {
+        "ret": 1.64,
+        "dd": -14.15,
+        "calmar": 0.231,
+        "fills": 6
+      }
+    },
+    {
+      "label": "v17 - DROP shapeExit",
+      "full": {
+        "ret": 315.67,
+        "dd": -14.19,
+        "calmar": 1.367,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 54.34,
+        "dd": -14.19,
+        "calmar": 1.722,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP hold7",
+      "full": {
+        "ret": 209.52,
+        "dd": -15.1,
+        "calmar": 1,
+        "fills": 157
+      },
+      "d500": {
+        "ret": 23.26,
+        "dd": -14.19,
+        "calmar": 0.783,
+        "fills": 39
+      },
+      "d250": {
+        "ret": 4.31,
+        "dd": -14.19,
+        "calmar": 0.306,
+        "fills": 18
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v17 - DROP sma11Clear",
+      "full": {
+        "ret": 193.52,
+        "dd": -19.98,
+        "calmar": 0.718,
+        "fills": 189
+      },
+      "d500": {
+        "ret": 38.69,
+        "dd": -19.98,
+        "calmar": 0.897,
+        "fills": 46
+      },
+      "d250": {
+        "ret": 9.74,
+        "dd": -19.98,
+        "calmar": 0.491,
+        "fills": 26
+      },
+      "d128": {
+        "ret": -9.78,
+        "dd": -19.98,
+        "calmar": -0.918,
+        "fills": 13
+      }
+    },
+    {
+      "label": "v17 - DROP range3",
+      "full": {
+        "ret": 312.35,
+        "dd": -14.19,
+        "calmar": 1.359,
+        "fills": 164
+      },
+      "d500": {
+        "ret": 56.79,
+        "dd": -14.19,
+        "calmar": 1.792,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 26.86,
+        "dd": -14.19,
+        "calmar": 1.909,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    },
+    {
+      "label": "v18 - DROP earlyStop+recovery",
+      "full": {
+        "ret": 308.68,
+        "dd": -14.19,
+        "calmar": 1.35,
+        "fills": 144
+      },
+      "d500": {
+        "ret": 55.38,
+        "dd": -14.19,
+        "calmar": 1.752,
+        "fills": 33
+      },
+      "d250": {
+        "ret": 24.87,
+        "dd": -14.19,
+        "calmar": 1.768,
+        "fills": 16
+      },
+      "d128": {
+        "ret": -5.44,
+        "dd": -14.19,
+        "calmar": -0.734,
+        "fills": 7
+      }
+    }
+  ]
+}

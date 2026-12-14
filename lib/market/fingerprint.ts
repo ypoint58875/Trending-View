@@ -1,6 +1,6 @@
 import type { MarketReferenceSeries, MarketSeries } from "./types";
 
-async function sha256(payload: string): Promise<string> {
+export async function sha256(payload: string): Promise<string> {
   const bytes = new TextEncoder().encode(payload);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))

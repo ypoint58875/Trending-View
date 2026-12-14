@@ -1,0 +1,41 @@
+[    4500ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[    4531ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[    4808ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js?v=d84289f9:14338
+[   14549ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[   14721ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[   16213ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[   16220ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[   17757ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[   17875ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[   18010ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[   18146ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[   18219ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[   18338ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[   25526ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[   30631ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[   30675ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[   30714ms] [WARNING] 收盘线 series not exists. Legend data should be same with series name or data name. @ http://127.0.0.1:3000/node_modules/.vite/deps/echarts_components.js?v=d84289f9:11523
+[  163703ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  163712ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  163862ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js?v=d84289f9:14338
+[  167595ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  167704ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  168150ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  168160ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  170045ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  170192ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  456433ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  456442ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  456478ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js?v=d84289f9:14338
+[  461918ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  462200ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  462740ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  462756ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  464957ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  465199ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://127.0.0.1:3000/favicon.svg:1
+[  646317ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3000/trend-analysis.rsc?_rsc:1
+[  646318ms] [ERROR] [vinext] RSC HMR error: Error: Connection closed.
+    at close (http://127.0.0.1:3000/node_modules/.vite/deps/react-server-dom-webpack_client__browser.js?v=d84289f9:2364:36)
+    at progress (http://127.0.0.1:3000/node_modules/.vite/deps/react-server-dom-webpack_client__browser.js?v=d84289f9:2437:28) @ http://127.0.0.1:3000/node_modules/vinext/dist/server/app-browser-entry.js?v=d84289f9:584
+[  648971ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3000/trend-analysis:1
+[  649613ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:3000/favicon.ico:1

@@ -381,6 +381,7 @@ export async function waitForScreeningBatchInLocalEngine(
     jobId: string,
     outcome: ScreeningValidationOutcome,
   ) => Promise<readonly string[] | void> | readonly string[] | void,
+  onStatus?: (jobs: readonly LocalScreeningJobBatchStatus[]) => void,
 ): Promise<void> {
   const pending = new Set(jobIds);
   let batchStatusSupported = true;
@@ -445,6 +446,7 @@ export async function waitForScreeningBatchInLocalEngine(
               return {
                 jobId,
                 status: snapshot.status,
+                progress: snapshot.progress,
                 error: snapshot.error,
               };
             } catch (error) {
@@ -456,6 +458,7 @@ export async function waitForScreeningBatchInLocalEngine(
         jobs.push(...snapshots);
       }
     }
+    onStatus?.(jobs.filter((job) => pending.has(job.jobId)));
     const completed = jobs.filter(
       (job) => pending.has(job.jobId) && job.status === "completed",
     );

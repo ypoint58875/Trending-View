@@ -1,0 +1,1090 @@
+{
+  "baseline": {
+    "full": {
+      "ret": 448.02,
+      "cagr": 23.59,
+      "dd": -14.19,
+      "calmar": 1.662,
+      "fills": 128
+    },
+    "d500": {
+      "ret": 73.99,
+      "cagr": 32.2,
+      "dd": -14.19,
+      "calmar": 2.268,
+      "fills": 23
+    },
+    "d250": {
+      "ret": 28.38,
+      "cagr": 28.63,
+      "dd": -14.19,
+      "calmar": 2.017,
+      "fills": 12
+    },
+    "d128": {
+      "ret": -4.47,
+      "cagr": -8.61,
+      "dd": -14.19,
+      "calmar": -0.607,
+      "fills": 5
+    }
+  },
+  "exactUpdateReturn": 447.7563233798267,
+  "singlesAndJoints": [
+    {
+      "id": "jnt_dxy50_and_hyg_lqd",
+      "group": "4_Joint",
+      "stressPct": 21.2,
+      "tag": "HELPFUL  ",
+      "bestMode": "cap40",
+      "full": {
+        "ret": 354.68,
+        "cagr": 20.75,
+        "dd": -9.19,
+        "calmar": 2.259,
+        "fills": 194
+      },
+      "dRet": -93.34,
+      "dDd": 5,
+      "dCal": 0.597,
+      "d500": -1.79,
+      "d250": 7.46,
+      "d128": 5.56,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "drv_vvix_sma60_120",
+      "group": "1_Derivatives",
+      "stressPct": 5.58,
+      "tag": "HELPFUL  ",
+      "bestMode": "cap0_exit",
+      "full": {
+        "ret": 451.16,
+        "cagr": 23.68,
+        "dd": -10.51,
+        "calmar": 2.253,
+        "fills": 136
+      },
+      "dRet": 3.14,
+      "dDd": 3.68,
+      "dCal": 0.591,
+      "d500": 5.72,
+      "d250": 5.51,
+      "d128": 4.1,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "usd_dxy_above_sma50",
+      "group": "3_USDollar",
+      "stressPct": 56.18,
+      "tag": "HELPFUL  ",
+      "bestMode": "cap40",
+      "full": {
+        "ret": 224.93,
+        "cagr": 15.8,
+        "dd": -7.11,
+        "calmar": 2.224,
+        "fills": 207
+      },
+      "dRet": -223.09,
+      "dDd": 7.08,
+      "dCal": 0.562,
+      "d500": -18.4,
+      "d250": -7.11,
+      "d128": 2.09,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "drv_skew_145",
+      "group": "1_Derivatives",
+      "stressPct": 28.66,
+      "tag": "HELPFUL  ",
+      "bestMode": "cap40",
+      "full": {
+        "ret": 314.28,
+        "cagr": 19.36,
+        "dd": -8.84,
+        "calmar": 2.19,
+        "fills": 232
+      },
+      "dRet": -133.74,
+      "dDd": 5.35,
+      "dCal": 0.528,
+      "d500": -19.11,
+      "d250": 6.22,
+      "d128": 8.46,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "bond_lqd_ief_sma63",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 37.2,
+      "tag": "HELPFUL  ",
+      "bestMode": "cap0_exit",
+      "full": {
+        "ret": 226.82,
+        "cagr": 15.89,
+        "dd": -7.77,
+        "calmar": 2.044,
+        "fills": 143
+      },
+      "dRet": -221.2,
+      "dDd": 6.42,
+      "dCal": 0.382,
+      "d500": -1.22,
+      "d250": 7.99,
+      "d128": 9.01,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "drv_vix_term_105",
+      "group": "1_Derivatives",
+      "stressPct": 3.41,
+      "tag": "HELPFUL  ",
+      "bestMode": "entry_gate",
+      "full": {
+        "ret": 437.88,
+        "cagr": 23.3,
+        "dd": -11.97,
+        "calmar": 1.947,
+        "fills": 128
+      },
+      "dRet": -10.14,
+      "dDd": 2.22,
+      "dCal": 0.285,
+      "d500": 6.3,
+      "d250": 3.33,
+      "d128": 2.48,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "bond_hyg_lqd_sma63",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 40.86,
+      "tag": "HELPFUL  ",
+      "bestMode": "cap40",
+      "full": {
+        "ret": 247.51,
+        "cagr": 16.78,
+        "dd": -9.19,
+        "calmar": 1.826,
+        "fills": 211
+      },
+      "dRet": -200.51,
+      "dDd": 5,
+      "dCal": 0.164,
+      "d500": -14.53,
+      "d250": 5.91,
+      "d128": 5.56,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "drv_vix_term_100",
+      "group": "1_Derivatives",
+      "stressPct": 8.15,
+      "tag": "HELPFUL  ",
+      "bestMode": "entry_gate",
+      "full": {
+        "ret": 382.64,
+        "cagr": 21.65,
+        "dd": -11.97,
+        "calmar": 1.809,
+        "fills": 126
+      },
+      "dRet": -65.38,
+      "dDd": 2.22,
+      "dCal": 0.147,
+      "d500": -1.61,
+      "d250": 3.33,
+      "d128": 2.48,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "jnt_yen_and_vix_term",
+      "group": "4_Joint",
+      "stressPct": 1.09,
+      "tag": "HELPFUL  ",
+      "bestMode": "cap0_exit",
+      "full": {
+        "ret": 473.16,
+        "cagr": 24.28,
+        "dd": -14.19,
+        "calmar": 1.711,
+        "fills": 134
+      },
+      "dRet": 25.14,
+      "dDd": 0,
+      "dCal": 0.049,
+      "d500": 4.88,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_dxy3_and_vix_term",
+      "group": "4_Joint",
+      "stressPct": 0.84,
+      "tag": "HELPFUL  ",
+      "bestMode": "entry_gate",
+      "full": {
+        "ret": 454.47,
+        "cagr": 23.77,
+        "dd": -14.19,
+        "calmar": 1.675,
+        "fills": 128
+      },
+      "dRet": 6.45,
+      "dDd": 0,
+      "dCal": 0.013,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "drv_vvix_115",
+      "group": "1_Derivatives",
+      "stressPct": 19.07,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "bond_hyg_shy_drop25",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 5.63,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "bond_hyg_lqd_drop25",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 5.78,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "bond_lqd_ief_drop2",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 4.15,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "usd_dxy_spike3",
+      "group": "3_USDollar",
+      "stressPct": 4.05,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "usd_dxy_spike4",
+      "group": "3_USDollar",
+      "stressPct": 0.99,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "usd_yen_surge25",
+      "group": "3_USDollar",
+      "stressPct": 3.31,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_vvix_and_vix_term",
+      "group": "4_Joint",
+      "stressPct": 3.31,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_dxy3_and_hyg63",
+      "group": "4_Joint",
+      "stressPct": 1.33,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_dxy3_and_hyg_drop3",
+      "group": "4_Joint",
+      "stressPct": 0.54,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_dxy3_credit_vix",
+      "group": "4_Joint",
+      "stressPct": 0.44,
+      "tag": "REDUNDANT",
+      "bestMode": "entry_gate",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_yen_and_hyg_drop2",
+      "group": "4_Joint",
+      "stressPct": 1.09,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_vix_term_lqd_drop2",
+      "group": "4_Joint",
+      "stressPct": 2.03,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_dual_credit",
+      "group": "4_Joint",
+      "stressPct": 1.73,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_vix_term_and_move",
+      "group": "4_Joint",
+      "stressPct": 3.11,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_vote_3of4",
+      "group": "4_Joint",
+      "stressPct": 2.12,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "jnt_vote_2of4_yen",
+      "group": "4_Joint",
+      "stressPct": 4.25,
+      "tag": "REDUNDANT",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 448.02,
+        "cagr": 23.59,
+        "dd": -14.19,
+        "calmar": 1.662,
+        "fills": 128
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": true
+    },
+    {
+      "id": "bond_hyg_ief_drop3",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 5.63,
+      "tag": "REVERSE  ",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 445.56,
+        "cagr": 23.52,
+        "dd": -14.19,
+        "calmar": 1.657,
+        "fills": 128
+      },
+      "dRet": -2.46,
+      "dDd": 0,
+      "dCal": -0.005,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "bond_emb_ief_drop3",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 5.78,
+      "tag": "REVERSE  ",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 445.56,
+        "cagr": 23.52,
+        "dd": -14.19,
+        "calmar": 1.657,
+        "fills": 128
+      },
+      "dRet": -2.46,
+      "dDd": 0,
+      "dCal": -0.005,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "jnt_vix_term_hyg_drop3",
+      "group": "4_Joint",
+      "stressPct": 2.82,
+      "tag": "REVERSE  ",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 445.56,
+        "cagr": 23.52,
+        "dd": -14.19,
+        "calmar": 1.657,
+        "fills": 128
+      },
+      "dRet": -2.46,
+      "dDd": 0,
+      "dCal": -0.005,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "jnt_vote_2of4",
+      "group": "4_Joint",
+      "stressPct": 5.09,
+      "tag": "REVERSE  ",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 445.56,
+        "cagr": 23.52,
+        "dd": -14.19,
+        "calmar": 1.657,
+        "fills": 128
+      },
+      "dRet": -2.46,
+      "dDd": 0,
+      "dCal": -0.005,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "drv_move_spike25",
+      "group": "1_Derivatives",
+      "stressPct": 11.17,
+      "tag": "REVERSE  ",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 444.38,
+        "cagr": 23.49,
+        "dd": -14.19,
+        "calmar": 1.655,
+        "fills": 128
+      },
+      "dRet": -3.64,
+      "dDd": 0,
+      "dCal": -0.007,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": false
+    },
+    {
+      "id": "bond_hyg_ief_sma63",
+      "group": "2_CorpBond_Credit",
+      "stressPct": 32.11,
+      "tag": "REVERSE  ",
+      "bestMode": "holding_add_veto",
+      "full": {
+        "ret": 440.61,
+        "cagr": 23.38,
+        "dd": -14.19,
+        "calmar": 1.647,
+        "fills": 127
+      },
+      "dRet": -7.41,
+      "dDd": 0,
+      "dCal": -0.015,
+      "d500": 0,
+      "d250": 0,
+      "d128": 0,
+      "allWinNonNeg": false
+    }
+  ],
+  "topCombos": [
+    {
+      "name": "drv_vvix_sma60_120 OR drv_vix_term_105",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 436.82,
+        "cagr": 23.27,
+        "dd": -8.58,
+        "calmar": 2.712,
+        "fills": 142
+      },
+      "dRet": -11.2,
+      "dDd": 5.61,
+      "dCal": 1.05,
+      "d500": 4.76,
+      "d250": 8.99,
+      "d128": 6.69,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_vvix_sma60_120 OR drv_skew_145",
+      "mode": "cap40",
+      "full": {
+        "ret": 326.44,
+        "cagr": 19.79,
+        "dd": -7.53,
+        "calmar": 2.629,
+        "fills": 236
+      },
+      "dRet": -121.58,
+      "dDd": 6.66,
+      "dCal": 0.967,
+      "d500": -11.58,
+      "d250": 10.61,
+      "d128": 11.85,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_skew_145 OR drv_vix_term_105",
+      "mode": "cap40",
+      "full": {
+        "ret": 298.39,
+        "cagr": 18.78,
+        "dd": -7.53,
+        "calmar": 2.495,
+        "fills": 243
+      },
+      "dRet": -149.63,
+      "dDd": 6.66,
+      "dCal": 0.833,
+      "d500": -21.03,
+      "d250": 6.22,
+      "d128": 8.46,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_vvix_sma60_120 OR drv_skew_145",
+      "mode": "entry_gate",
+      "full": {
+        "ret": 379.04,
+        "cagr": 21.54,
+        "dd": -8.73,
+        "calmar": 2.468,
+        "fills": 120
+      },
+      "dRet": -68.98,
+      "dDd": 5.46,
+      "dCal": 0.806,
+      "d500": 14.36,
+      "d250": 14.47,
+      "d128": 8.25,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_skew_145 AND bond_lqd_ief_sma63",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 484.87,
+        "cagr": 24.6,
+        "dd": -10.13,
+        "calmar": 2.429,
+        "fills": 150
+      },
+      "dRet": 36.85,
+      "dDd": 4.06,
+      "dCal": 0.767,
+      "d500": 19.39,
+      "d250": 12.41,
+      "d128": 4.53,
+      "allWinNonNeg": true
+    },
+    {
+      "name": "usd_dxy_above_sma50 AND drv_skew_145",
+      "mode": "cap40",
+      "full": {
+        "ret": 383.27,
+        "cagr": 21.67,
+        "dd": -9.02,
+        "calmar": 2.401,
+        "fills": 200
+      },
+      "dRet": -64.75,
+      "dDd": 5.17,
+      "dCal": 0.739,
+      "d500": -2.65,
+      "d250": 8.33,
+      "d128": 6.75,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "usd_dxy_above_sma50 AND drv_skew_145",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 342.59,
+        "cagr": 20.35,
+        "dd": -8.84,
+        "calmar": 2.302,
+        "fills": 188
+      },
+      "dRet": -105.43,
+      "dDd": 5.35,
+      "dCal": 0.64,
+      "d500": -4.99,
+      "d250": 13.9,
+      "d128": 11.39,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_vvix_sma60_120 AND bond_lqd_ief_sma63",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 468,
+        "cagr": 24.14,
+        "dd": -10.51,
+        "calmar": 2.297,
+        "fills": 130
+      },
+      "dRet": 19.98,
+      "dDd": 3.68,
+      "dCal": 0.635,
+      "d500": 9.28,
+      "d250": 5.51,
+      "d128": 4.1,
+      "allWinNonNeg": true
+    },
+    {
+      "name": "drv_vvix_sma60_120 OR drv_skew_145",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 257.24,
+        "cagr": 17.18,
+        "dd": -7.53,
+        "calmar": 2.282,
+        "fills": 202
+      },
+      "dRet": -190.78,
+      "dDd": 6.66,
+      "dCal": 0.62,
+      "d500": -19.9,
+      "d250": 17.65,
+      "d128": 20.33,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "jnt_dxy50_and_hyg_lqd OR drv_vvix_sma60_120",
+      "mode": "cap40",
+      "full": {
+        "ret": 358,
+        "cagr": 20.86,
+        "dd": -9.19,
+        "calmar": 2.27,
+        "fills": 196
+      },
+      "dRet": -90.02,
+      "dDd": 5,
+      "dCal": 0.608,
+      "d500": -0.74,
+      "d250": 7.46,
+      "d128": 5.56,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "jnt_dxy50_and_hyg_lqd AND usd_dxy_above_sma50",
+      "mode": "cap40",
+      "full": {
+        "ret": 354.68,
+        "cagr": 20.75,
+        "dd": -9.19,
+        "calmar": 2.259,
+        "fills": 194
+      },
+      "dRet": -93.34,
+      "dDd": 5,
+      "dCal": 0.597,
+      "d500": -1.79,
+      "d250": 7.46,
+      "d128": 5.56,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "jnt_dxy50_and_hyg_lqd OR drv_vix_term_105",
+      "mode": "cap40",
+      "full": {
+        "ret": 349.99,
+        "cagr": 20.59,
+        "dd": -9.19,
+        "calmar": 2.242,
+        "fills": 198
+      },
+      "dRet": -98.03,
+      "dDd": 5,
+      "dCal": 0.58,
+      "d500": -3.92,
+      "d250": 7.46,
+      "d128": 5.56,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_vvix_sma60_120 OR usd_dxy_above_sma50",
+      "mode": "cap40",
+      "full": {
+        "ret": 227.3,
+        "cagr": 15.91,
+        "dd": -7.11,
+        "calmar": 2.239,
+        "fills": 209
+      },
+      "dRet": -220.72,
+      "dDd": 7.08,
+      "dCal": 0.577,
+      "d500": -17.45,
+      "d250": -7.11,
+      "d128": 2.09,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_vvix_sma60_120 AND usd_dxy_above_sma50",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 444.66,
+        "cagr": 23.5,
+        "dd": -10.51,
+        "calmar": 2.236,
+        "fills": 136
+      },
+      "dRet": -3.36,
+      "dDd": 3.68,
+      "dCal": 0.574,
+      "d500": 3.95,
+      "d250": 5.51,
+      "d128": 4.1,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "jnt_dxy50_and_hyg_lqd AND drv_vvix_sma60_120",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 443.8,
+        "cagr": 23.47,
+        "dd": -10.51,
+        "calmar": 2.233,
+        "fills": 134
+      },
+      "dRet": -4.22,
+      "dDd": 3.68,
+      "dCal": 0.571,
+      "d500": 3.95,
+      "d250": 5.51,
+      "d128": 4.1,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "jnt_dxy50_and_hyg_lqd OR usd_dxy_above_sma50",
+      "mode": "cap40",
+      "full": {
+        "ret": 224.93,
+        "cagr": 15.8,
+        "dd": -7.11,
+        "calmar": 2.224,
+        "fills": 207
+      },
+      "dRet": -223.09,
+      "dDd": 7.08,
+      "dCal": 0.562,
+      "d500": -18.4,
+      "d250": -7.11,
+      "d128": 2.09,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "usd_dxy_above_sma50 OR drv_vix_term_105",
+      "mode": "cap40",
+      "full": {
+        "ret": 222.82,
+        "cagr": 15.71,
+        "dd": -7.11,
+        "calmar": 2.211,
+        "fills": 210
+      },
+      "dRet": -225.2,
+      "dDd": 7.08,
+      "dCal": 0.549,
+      "d500": -20.32,
+      "d250": -7.11,
+      "d128": 2.09,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "drv_vvix_sma60_120 OR drv_vix_term_105",
+      "mode": "cap40",
+      "full": {
+        "ret": 442.19,
+        "cagr": 23.43,
+        "dd": -10.6,
+        "calmar": 2.21,
+        "fills": 150
+      },
+      "dRet": -5.83,
+      "dDd": 3.59,
+      "dCal": 0.548,
+      "d500": 2.98,
+      "d250": 5.37,
+      "d128": 4,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "bond_lqd_ief_sma63 OR drv_vix_term_105",
+      "mode": "cap40",
+      "full": {
+        "ret": 302.62,
+        "cagr": 18.94,
+        "dd": -8.77,
+        "calmar": 2.159,
+        "fills": 183
+      },
+      "dRet": -145.4,
+      "dDd": 5.42,
+      "dCal": 0.497,
+      "d500": 0.75,
+      "d250": 5.78,
+      "d128": 6.04,
+      "allWinNonNeg": false
+    },
+    {
+      "name": "usd_dxy_above_sma50 AND bond_lqd_ief_sma63",
+      "mode": "cap0_exit",
+      "full": {
+        "ret": 296.54,
+        "cagr": 18.71,
+        "dd": -8.69,
+        "calmar": 2.153,
+        "fills": 150
+      },
+      "dRet": -151.48,
+      "dDd": 5.5,
+      "dCal": 0.491,
+      "d500": 15.51,
+      "d250": 9.08,
+      "d128": 7.12,
+      "allWinNonNeg": false
+    }
+  ]
+}

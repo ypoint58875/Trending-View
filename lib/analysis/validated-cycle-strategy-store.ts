@@ -8,6 +8,7 @@ import { completedNikkeiCycleSeries, isNikkeiCycleInstrument, NIKKEI_CYCLE_MODEL
 import type { BacktestSettings } from "./backtest";
 import type { MarketSeries } from "../market/types";
 import { verifyNikkeiCycleMarketSeries } from "../market/shortcut-refresh";
+import { nikkeiCycleReviewAnchor } from "../market/nikkei-freshness";
 import type { StrategyCycleSelectionSnapshot } from "./strategy-cycle-validation";
 import { validatedCyclePreviewKey, promoteValidatedCycleProfile, type ValidatedCyclePreview } from "./validated-cycle-preview";
 import type { SmaPositionOverlayOptions } from "./sma-position-overlay";
@@ -285,7 +286,9 @@ export async function seedCompletedValidatedCycles(series: MarketSeries,
   if (originalSeries.bars.length !== signature.barCount || originalSeries.bars.at(-1)?.time !== signature.lastBar) {
     throw new ValidatedCycleError("history");
   }
-  const verified = await verifyNikkeiCycleMarketSeries(originalSeries, signal, undefined, signature.lastBar);
+  const accounts = existing.filter(profile => windows.includes(profile.screeningWindow));
+  const anchor = nikkeiCycleReviewAnchor(originalSeries, accounts);
+  const verified = await verifyNikkeiCycleMarketSeries(originalSeries, signal, anchor, signature.lastBar);
   if (!signature.historyDigest || await cycleTaskHistoryDigest(verified.series.bars) !== signature.historyDigest) {
     throw new ValidatedCycleError("history");
   }

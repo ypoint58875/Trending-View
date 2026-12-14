@@ -1,0 +1,1007 @@
+{
+  "generatedAt": "2026-12-12T13:08:28.983Z",
+  "latestBar": "2026-12-11",
+  "base": {
+    "label": "BASELINE (current V5-Opt)",
+    "dec11Target": 100,
+    "metrics": {
+      "full": {
+        "totalReturnPct": 988.2320854075904,
+        "cagrPct": 13.135037387025793,
+        "maxDdPct": 20.556496836080573,
+        "sharpe": 0.9110271954617569,
+        "calmar": 0.6389725589805408,
+        "exposurePct": 57.58176830555032,
+        "trades": 154
+      },
+      "2007-2015": {
+        "totalReturnPct": 196.78533326319402,
+        "cagrPct": 13.76937214002698,
+        "maxDdPct": 18.789699695073836,
+        "sharpe": 0.8727143595368166,
+        "calmar": 0.7328149126107081,
+        "exposurePct": 58.41239109390125,
+        "trades": 75
+      },
+      "2016-2021": {
+        "totalReturnPct": 30.33709568278109,
+        "cagrPct": 4.527444777903322,
+        "maxDdPct": 20.55649683608071,
+        "sharpe": 0.4156011403581427,
+        "calmar": 0.22024398485819638,
+        "exposurePct": 58.49931787175968,
+        "trades": 53
+      },
+      "2022-now": {
+        "totalReturnPct": 182.5479126816491,
+        "cagrPct": 23.47068246317665,
+        "maxDdPct": 9.977045042955604,
+        "sharpe": 1.540760838507034,
+        "calmar": 2.3524683272577156,
+        "exposurePct": 55.04556752278359,
+        "trades": 27
+      }
+    }
+  },
+  "loo": [
+    {
+      "rule": "atrShock",
+      "res": {
+        "label": "LOO -atrShock",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 670.2823351044966,
+            "cagrPct": 11.131870225771756,
+            "maxDdPct": 27.744336711410682,
+            "sharpe": 0.7272694610658782,
+            "calmar": 0.40123036068811274,
+            "exposurePct": 71.63958641063778,
+            "trades": 138
+          },
+          "2007-2015": {
+            "totalReturnPct": 114.18279009383885,
+            "cagrPct": 9.452738284336082,
+            "maxDdPct": 27.744336711410682,
+            "sharpe": 0.5929855222045537,
+            "calmar": 0.340708750137406,
+            "exposurePct": 70.20329138431819,
+            "trades": 72
+          },
+          "2016-2021": {
+            "totalReturnPct": 55.04569521238207,
+            "cagrPct": 7.604367095513798,
+            "maxDdPct": 18.81584472641605,
+            "sharpe": 0.5878490549423803,
+            "calmar": 0.40414699451881797,
+            "exposurePct": 74.50204638472044,
+            "trades": 43
+          },
+          "2022-now": {
+            "totalReturnPct": 131.92804482662567,
+            "cagrPct": 18.620665591828754,
+            "maxDdPct": 16.689057669779153,
+            "sharpe": 1.1511676969520146,
+            "calmar": 1.115740981921789,
+            "exposurePct": 70.62137531068711,
+            "trades": 25
+          }
+        }
+      }
+    },
+    {
+      "rule": "vixSpike",
+      "res": {
+        "label": "LOO -vixSpike",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 817.572046123316,
+            "cagrPct": 12.141721129739459,
+            "maxDdPct": 20.55649683608073,
+            "sharpe": 0.8376221505282654,
+            "calmar": 0.5906512781121503,
+            "exposurePct": 58.88584089470407,
+            "trades": 153
+          },
+          "2007-2015": {
+            "totalReturnPct": 167.29833403977509,
+            "cagrPct": 12.366292377300958,
+            "maxDdPct": 20.09157770944442,
+            "sharpe": 0.7868574945871591,
+            "calmar": 0.6154963316538329,
+            "exposurePct": 59.89351403678608,
+            "trades": 75
+          },
+          "2016-2021": {
+            "totalReturnPct": 32.295603166682476,
+            "cagrPct": 4.788311270658041,
+            "maxDdPct": 20.55649683608048,
+            "sharpe": 0.42726845522140855,
+            "calmar": 0.23293420609749335,
+            "exposurePct": 59.972714870395414,
+            "trades": 52
+          },
+          "2022-now": {
+            "totalReturnPct": 160.60309105711562,
+            "cagrPct": 21.46093327089311,
+            "maxDdPct": 10.201014437095688,
+            "sharpe": 1.3989715108988463,
+            "calmar": 2.1038038327689312,
+            "exposurePct": 55.84092792046379,
+            "trades": 27
+          }
+        }
+      }
+    },
+    {
+      "rule": "highRealizedVol",
+      "res": {
+        "label": "LOO -highRealizedVol",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 836.871837655701,
+            "cagrPct": 12.262464943845464,
+            "maxDdPct": 26.170156676506117,
+            "sharpe": 0.8480748780233768,
+            "calmar": 0.46856673788483333,
+            "exposurePct": 57.96159527326501,
+            "trades": 144
+          },
+          "2007-2015": {
+            "totalReturnPct": 157.3064296850339,
+            "cagrPct": 11.859780420337994,
+            "maxDdPct": 26.170156676506117,
+            "sharpe": 0.7542338514909166,
+            "calmar": 0.45317957270714176,
+            "exposurePct": 59.10939012584703,
+            "trades": 67
+          },
+          "2016-2021": {
+            "totalReturnPct": 29.81246966955833,
+            "cagrPct": 4.457012231537449,
+            "maxDdPct": 20.556496836080736,
+            "sharpe": 0.4098381952660913,
+            "calmar": 0.21681769355343208,
+            "exposurePct": 58.70395634379243,
+            "trades": 51
+          },
+          "2022-now": {
+            "totalReturnPct": 181.7047592377787,
+            "cagrPct": 23.395804459883564,
+            "maxDdPct": 9.97704504295559,
+            "sharpe": 1.5295474694072275,
+            "calmar": 2.3449632991686697,
+            "exposurePct": 55.0952775476386,
+            "trades": 27
+          }
+        }
+      }
+    },
+    {
+      "rule": "downElevated",
+      "res": {
+        "label": "LOO -downElevated",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 979.4907786421472,
+            "cagrPct": 13.087875527891324,
+            "maxDdPct": 20.556496836080665,
+            "sharpe": 0.8925776879819287,
+            "calmar": 0.6366783033245016,
+            "exposurePct": 58.982907786453445,
+            "trades": 142
+          },
+          "2007-2015": {
+            "totalReturnPct": 186.44242765951438,
+            "cagrPct": 13.291812152318073,
+            "maxDdPct": 19.831931773200246,
+            "sharpe": 0.8284221909677003,
+            "calmar": 0.6702227652013143,
+            "exposurePct": 60.55179090029049,
+            "trades": 69
+          },
+          "2016-2021": {
+            "totalReturnPct": 31.189807959415262,
+            "cagrPct": 4.641421666329859,
+            "maxDdPct": 20.556496836080832,
+            "sharpe": 0.42461425349448473,
+            "calmar": 0.22578855256033803,
+            "exposurePct": 59.481582537516886,
+            "trades": 49
+          },
+          "2022-now": {
+            "totalReturnPct": 188.51111268961853,
+            "cagrPct": 23.995233460753695,
+            "maxDdPct": 12.549800090810404,
+            "sharpe": 1.5340818037105668,
+            "calmar": 1.9120012499899672,
+            "exposurePct": 55.69179784589877,
+            "trades": 25
+          }
+        }
+      }
+    },
+    {
+      "rule": "vixRecovery",
+      "res": {
+        "label": "LOO -vixRecovery",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 875.9103310453831,
+            "cagrPct": 12.499651556344894,
+            "maxDdPct": 22.455766685338368,
+            "sharpe": 0.8817765705397681,
+            "calmar": 0.5566343706494805,
+            "exposurePct": 56.39164380671093,
+            "trades": 143
+          },
+          "2007-2015": {
+            "totalReturnPct": 193.90248079697585,
+            "cagrPct": 13.63775645534151,
+            "maxDdPct": 18.789699695073836,
+            "sharpe": 0.8731228467621325,
+            "calmar": 0.7258102405392338,
+            "exposurePct": 57.05711519845112,
+            "trades": 70
+          },
+          "2016-2021": {
+            "totalReturnPct": 25.164135017632727,
+            "cagrPct": 3.8223798261945996,
+            "maxDdPct": 22.455766685338368,
+            "sharpe": 0.3644867889100066,
+            "calmar": 0.17021818403066485,
+            "exposurePct": 56.90313778990428,
+            "trades": 47
+          },
+          "2022-now": {
+            "totalReturnPct": 166.44514561830513,
+            "cagrPct": 22.008750901697205,
+            "maxDdPct": 9.977045042955623,
+            "sharpe": 1.4794175370967144,
+            "calmar": 2.2059388132397646,
+            "exposurePct": 54.63131731565849,
+            "trades": 27
+          }
+        }
+      }
+    },
+    {
+      "rule": "rsiRecovery",
+      "res": {
+        "label": "LOO -rsiRecovery",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 962.9750294421026,
+            "cagrPct": 12.99777126735755,
+            "maxDdPct": 21.685540604991644,
+            "sharpe": 0.9060742073096896,
+            "calmar": 0.599375016934818,
+            "exposurePct": 57.34121122599769,
+            "trades": 152
+          },
+          "2007-2015": {
+            "totalReturnPct": 194.93434728312477,
+            "cagrPct": 13.684996212290734,
+            "maxDdPct": 18.789699695073836,
+            "sharpe": 0.8703150375976457,
+            "calmar": 0.7283243710317829,
+            "exposurePct": 58.21878025169408,
+            "trades": 75
+          },
+          "2016-2021": {
+            "totalReturnPct": 27.819401986077953,
+            "cagrPct": 4.187257260899524,
+            "maxDdPct": 20.5564968360806,
+            "sharpe": 0.38994138414205193,
+            "calmar": 0.20369507967671238,
+            "exposurePct": 58.36289222373785,
+            "trades": 53
+          },
+          "2022-now": {
+            "totalReturnPct": 183.19265162012312,
+            "cagrPct": 23.52781978695746,
+            "maxDdPct": 9.977045042955604,
+            "sharpe": 1.558455375940679,
+            "calmar": 2.3581952056605697,
+            "exposurePct": 54.598177299088455,
+            "trades": 25
+          }
+        }
+      }
+    },
+    {
+      "rule": "normalWeeklyBull",
+      "res": {
+        "label": "LOO -normalWeeklyBull",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 749.0919987363368,
+            "cagrPct": 11.692940742173729,
+            "maxDdPct": 21.756892998268448,
+            "sharpe": 0.8786852459484151,
+            "calmar": 0.5374361469307373,
+            "exposurePct": 53.061827389745375,
+            "trades": 129
+          },
+          "2007-2015": {
+            "totalReturnPct": 138.33481734708224,
+            "cagrPct": 10.848392017902375,
+            "maxDdPct": 20.776222312098184,
+            "sharpe": 0.7627181704166301,
+            "calmar": 0.5221542133569324,
+            "exposurePct": 51.94578896418183,
+            "trades": 59
+          },
+          "2016-2021": {
+            "totalReturnPct": 30.8509353744681,
+            "cagrPct": 4.59620071041531,
+            "maxDdPct": 21.7568929982684,
+            "sharpe": 0.4388444011387483,
+            "calmar": 0.2112526228253784,
+            "exposurePct": 55.64802182810348,
+            "trades": 49
+          },
+          "2022-now": {
+            "totalReturnPct": 172.2641284695752,
+            "cagrPct": 22.544969544676086,
+            "maxDdPct": 9.728063021150932,
+            "sharpe": 1.5960265646565768,
+            "calmar": 2.3175188622502136,
+            "exposurePct": 51.83098591549273,
+            "trades": 21
+          }
+        }
+      }
+    },
+    {
+      "rule": "normalLowVolBull",
+      "res": {
+        "label": "LOO -normalLowVolBull",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 948.9981498299402,
+            "cagrPct": 12.920474944721061,
+            "maxDdPct": 21.22156015028543,
+            "sharpe": 0.8996365272155316,
+            "calmar": 0.6088371850713002,
+            "exposurePct": 56.893859464022576,
+            "trades": 154
+          },
+          "2007-2015": {
+            "totalReturnPct": 184.19641196590263,
+            "cagrPct": 13.186102341856976,
+            "maxDdPct": 18.789699695073836,
+            "sharpe": 0.8435794175868119,
+            "calmar": 0.7017729157914122,
+            "exposurePct": 56.93126815101645,
+            "trades": 75
+          },
+          "2016-2021": {
+            "totalReturnPct": 31.20339694323908,
+            "cagrPct": 4.643233022679705,
+            "maxDdPct": 20.028465989869325,
+            "sharpe": 0.42455686910919865,
+            "calmar": 0.23183168521385092,
+            "exposurePct": 58.36289222373785,
+            "trades": 53
+          },
+          "2022-now": {
+            "totalReturnPct": 182.5479126816491,
+            "cagrPct": 23.47068246317665,
+            "maxDdPct": 9.977045042955604,
+            "sharpe": 1.540760838507034,
+            "calmar": 2.3524683272577156,
+            "exposurePct": 55.04556752278359,
+            "trades": 27
+          }
+        }
+      }
+    },
+    {
+      "rule": "sma200Hold",
+      "res": {
+        "label": "LOO -sma200Hold",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 746.6314856405759,
+            "cagrPct": 11.676184621888153,
+            "maxDdPct": 27.35521880717308,
+            "sharpe": 0.7521331164609991,
+            "calmar": 0.42683572389581564,
+            "exposurePct": 76.71238657944778,
+            "trades": 220
+          },
+          "2007-2015": {
+            "totalReturnPct": 154.69587548698516,
+            "cagrPct": 11.72459130715653,
+            "maxDdPct": 27.35521880717308,
+            "sharpe": 0.7164097173574038,
+            "calmar": 0.42860528332100595,
+            "exposurePct": 74.10454985479204,
+            "trades": 99
+          },
+          "2016-2021": {
+            "totalReturnPct": 39.99013127930395,
+            "cagrPct": 5.783031378999359,
+            "maxDdPct": 21.213159739669926,
+            "sharpe": 0.46348631252518646,
+            "calmar": 0.2726152751390794,
+            "exposurePct": 79.71350613915426,
+            "trades": 74
+          },
+          "2022-now": {
+            "totalReturnPct": 135.8506863267513,
+            "cagrPct": 19.02518275573417,
+            "maxDdPct": 16.46005284257834,
+            "sharpe": 1.1182516910851001,
+            "calmar": 1.155839713133875,
+            "exposurePct": 77.53106876553417,
+            "trades": 49
+          }
+        }
+      }
+    },
+    {
+      "rule": "volDerivativesHold",
+      "res": {
+        "label": "LOO -volDerivativesHold",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 870.260803558299,
+            "cagrPct": 12.465889593152513,
+            "maxDdPct": 25.98996157398348,
+            "sharpe": 0.8618262214544233,
+            "calmar": 0.4796424787957802,
+            "exposurePct": 57.71259759442984,
+            "trades": 158
+          },
+          "2007-2015": {
+            "totalReturnPct": 196.78533326319402,
+            "cagrPct": 13.76937214002698,
+            "maxDdPct": 18.789699695073836,
+            "sharpe": 0.8727143595368166,
+            "calmar": 0.7328149126107081,
+            "exposurePct": 58.41239109390125,
+            "trades": 75
+          },
+          "2016-2021": {
+            "totalReturnPct": 16.20772525124039,
+            "cagrPct": 2.542090196068103,
+            "maxDdPct": 25.351590357714006,
+            "sharpe": 0.25615423383363956,
+            "calmar": 0.1002734014000267,
+            "exposurePct": 58.92223738062734,
+            "trades": 57
+          },
+          "2022-now": {
+            "totalReturnPct": 182.5479126816491,
+            "cagrPct": 23.47068246317665,
+            "maxDdPct": 9.977045042955604,
+            "sharpe": 1.540760838507034,
+            "calmar": 2.3524683272577156,
+            "exposurePct": 55.04556752278359,
+            "trades": 27
+          }
+        }
+      }
+    },
+    {
+      "rule": "moveVolHold",
+      "res": {
+        "label": "LOO -moveVolHold",
+        "dec11Target": 100,
+        "metrics": {
+          "full": {
+            "totalReturnPct": 951.047155586851,
+            "cagrPct": 12.931867433951805,
+            "maxDdPct": 21.203040365189477,
+            "sharpe": 0.8764530628175022,
+            "calmar": 0.6099062781195739,
+            "exposurePct": 59.33319265667922,
+            "trades": 160
+          },
+          "2007-2015": {
+            "totalReturnPct": 197.79287249894844,
+            "cagrPct": 13.81510536165884,
+            "maxDdPct": 21.203040365189477,
+            "sharpe": 0.8468322831399305,
+            "calmar": 0.6515624704624943,
+            "exposurePct": 61.413359148112335,
+            "trades": 80
+          },
+          "2016-2021": {
+            "totalReturnPct": 28.07298279087409,
+            "cagrPct": 4.221772254534506,
+            "maxDdPct": 20.556496836080647,
+            "sharpe": 0.3906128479821443,
+            "calmar": 0.2053741105889441,
+            "exposurePct": 59.085948158253565,
+            "trades": 53
+          },
+          "2022-now": {
+            "totalReturnPct": 176.77791221794874,
+            "cagrPct": 22.954658430657958,
+            "maxDdPct": 9.977045042955577,
+            "sharpe": 1.472706587625889,
+            "calmar": 2.300747198376677,
+            "exposurePct": 56.072908036453875,
+            "trades": 28
+          }
+        }
+      }
+    }
+  ],
+  "combinations": [
+    {
+      "label": "+C1 blockMissingRiskIncrease",
+      "dec11Target": 100,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 794.6560170273228,
+          "cagrPct": 11.995185798095488,
+          "maxDdPct": 20.556496836080722,
+          "sharpe": 0.9364124404782458,
+          "calmar": 0.5835228586731549,
+          "exposurePct": 51.63958641063573,
+          "trades": 127
+        },
+        "2007-2015": {
+          "totalReturnPct": 143.992791363,
+          "cagrPct": 11.157235342239314,
+          "maxDdPct": 15.380506021158737,
+          "sharpe": 0.911298198297109,
+          "calmar": 0.7254140615978738,
+          "exposurePct": 44.78218780251687,
+          "trades": 48
+        },
+        "2016-2021": {
+          "totalReturnPct": 30.33709568278109,
+          "cagrPct": 4.527444777903322,
+          "maxDdPct": 20.55649683608071,
+          "sharpe": 0.4156011403581427,
+          "calmar": 0.22024398485819638,
+          "exposurePct": 58.49931787175968,
+          "trades": 53
+        },
+        "2022-now": {
+          "totalReturnPct": 182.5479126816491,
+          "cagrPct": 23.47068246317665,
+          "maxDdPct": 9.977045042955604,
+          "sharpe": 1.540760838507034,
+          "calmar": 2.3524683272577156,
+          "exposurePct": 55.04556752278359,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "label": "+C2 requireAboveSma20OnDeepRelease",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 589.6281825342945,
+          "cagrPct": 10.49821964910993,
+          "maxDdPct": 21.75689299826861,
+          "sharpe": 0.7800069291623813,
+          "calmar": 0.48252384427985034,
+          "exposurePct": 52.01097277906782,
+          "trades": 140
+        },
+        "2007-2015": {
+          "totalReturnPct": 130.2034580232625,
+          "cagrPct": 10.393023222271825,
+          "maxDdPct": 21.084165698540904,
+          "sharpe": 0.7165766126131247,
+          "calmar": 0.4929302572779086,
+          "exposurePct": 50.08712487899311,
+          "trades": 67
+        },
+        "2016-2021": {
+          "totalReturnPct": 26.270843385870492,
+          "cagrPct": 3.9752359703024043,
+          "maxDdPct": 21.756892998268473,
+          "sharpe": 0.377629343771719,
+          "calmar": 0.18271156504831707,
+          "exposurePct": 57.994542974078925,
+          "trades": 51
+        },
+        "2022-now": {
+          "totalReturnPct": 137.24664348053284,
+          "cagrPct": 19.16784552842843,
+          "maxDdPct": 9.977045042955593,
+          "sharpe": 1.366543283622462,
+          "calmar": 1.9211946469022014,
+          "exposurePct": 48.03645401822686,
+          "trades": 22
+        }
+      }
+    },
+    {
+      "label": "+C3 requireUpDayOnDeepRelease",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 731.199530971773,
+          "cagrPct": 11.570027677510343,
+          "maxDdPct": 21.084165698540914,
+          "sharpe": 0.8331248002421657,
+          "calmar": 0.5487543516275354,
+          "exposurePct": 54.52205106562625,
+          "trades": 150
+        },
+        "2007-2015": {
+          "totalReturnPct": 144.7516175673237,
+          "cagrPct": 11.19817501151832,
+          "maxDdPct": 21.084165698540914,
+          "sharpe": 0.750794210558089,
+          "calmar": 0.531117767315463,
+          "exposurePct": 53.23330106485955,
+          "trades": 71
+        },
+        "2016-2021": {
+          "totalReturnPct": 36.832692439076276,
+          "cagrPct": 5.380497548158969,
+          "maxDdPct": 20.556496836080566,
+          "sharpe": 0.4848942675224004,
+          "calmar": 0.26174194908128373,
+          "exposurePct": 58.22646657571603,
+          "trades": 53
+        },
+        "2022-now": {
+          "totalReturnPct": 149.27050708799493,
+          "cagrPct": 20.369731185210927,
+          "maxDdPct": 9.977045042955519,
+          "sharpe": 1.3877325790465076,
+          "calmar": 2.041659739683481,
+          "exposurePct": 52.22866611433289,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "label": "+C4 requireFreshBullOnRelease",
+      "dec11Target": 100,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 829.2031949655634,
+          "cagrPct": 12.214773164613234,
+          "maxDdPct": 20.55649683608058,
+          "sharpe": 0.8647282512619171,
+          "calmar": 0.5942049981577588,
+          "exposurePct": 55.38721249208754,
+          "trades": 152
+        },
+        "2007-2015": {
+          "totalReturnPct": 155.15471614692586,
+          "cagrPct": 11.748440845268625,
+          "maxDdPct": 18.789699695073836,
+          "sharpe": 0.7775492939952674,
+          "calmar": 0.6252596388407824,
+          "exposurePct": 53.426911907066746,
+          "trades": 73
+        },
+        "2016-2021": {
+          "totalReturnPct": 30.33709568278109,
+          "cagrPct": 4.527444777903322,
+          "maxDdPct": 20.55649683608071,
+          "sharpe": 0.4156011403581427,
+          "calmar": 0.22024398485819638,
+          "exposurePct": 58.49931787175968,
+          "trades": 53
+        },
+        "2022-now": {
+          "totalReturnPct": 180.6209600501147,
+          "cagrPct": 23.299292591831545,
+          "maxDdPct": 9.977045042955618,
+          "sharpe": 1.5310035650853273,
+          "calmar": 2.3352899071335975,
+          "exposurePct": 54.96271748135857,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "label": "+C5 blockVixBackwardationIncrease",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 761.8747456914368,
+          "cagrPct": 11.779257189783321,
+          "maxDdPct": 21.225910542281525,
+          "sharpe": 0.837636669918609,
+          "calmar": 0.5549470853709343,
+          "exposurePct": 56.06668073433276,
+          "trades": 154
+        },
+        "2007-2015": {
+          "totalReturnPct": 189.13370538583288,
+          "cagrPct": 13.417520473412292,
+          "maxDdPct": 18.789699695073836,
+          "sharpe": 0.8555419167804702,
+          "calmar": 0.714089138791825,
+          "exposurePct": 58.034849951597266,
+          "trades": 75
+        },
+        "2016-2021": {
+          "totalReturnPct": 24.423207091733133,
+          "cagrPct": 3.7194141849949514,
+          "maxDdPct": 21.22591054228159,
+          "sharpe": 0.35992832344341097,
+          "calmar": 0.17522990015368023,
+          "exposurePct": 57.476125511595974,
+          "trades": 53
+        },
+        "2022-now": {
+          "totalReturnPct": 140.61632703630545,
+          "cagrPct": 19.50948073553036,
+          "maxDdPct": 9.97704504295556,
+          "sharpe": 1.3378115624918463,
+          "calmar": 1.9554367702594786,
+          "exposurePct": 50.98591549295758,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "label": "+C1+C2",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 495.88937767794306,
+          "cagrPct": 9.666765161233881,
+          "maxDdPct": 21.7568929982687,
+          "sharpe": 0.8118909559102305,
+          "calmar": 0.44430816302691345,
+          "exposurePct": 46.13209537877232,
+          "trades": 113
+        },
+        "2007-2015": {
+          "totalReturnPct": 98.91268775688448,
+          "cagrPct": 8.496912825175883,
+          "maxDdPct": 15.38050602115876,
+          "sharpe": 0.7668059003126393,
+          "calmar": 0.5524468969672904,
+          "exposurePct": 36.60212971926424,
+          "trades": 40
+        },
+        "2016-2021": {
+          "totalReturnPct": 26.270843385870492,
+          "cagrPct": 3.9752359703024043,
+          "maxDdPct": 21.756892998268473,
+          "sharpe": 0.377629343771719,
+          "calmar": 0.18271156504831707,
+          "exposurePct": 57.994542974078925,
+          "trades": 51
+        },
+        "2022-now": {
+          "totalReturnPct": 137.24664348053284,
+          "cagrPct": 19.16784552842843,
+          "maxDdPct": 9.977045042955593,
+          "sharpe": 1.366543283622462,
+          "calmar": 1.9211946469022014,
+          "exposurePct": 48.03645401822686,
+          "trades": 22
+        }
+      }
+    },
+    {
+      "label": "+C1+C3",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 603.2128762551947,
+          "cagrPct": 10.609712166946572,
+          "maxDdPct": 20.556496836080807,
+          "sharpe": 0.860868222065165,
+          "calmar": 0.5161245250856353,
+          "exposurePct": 48.60097066891799,
+          "trades": 123
+        },
+        "2007-2015": {
+          "totalReturnPct": 107.06519017931697,
+          "cagrPct": 9.014954689391065,
+          "maxDdPct": 15.380506021158741,
+          "sharpe": 0.7846419979971616,
+          "calmar": 0.58612861481861,
+          "exposurePct": 39.65150048402705,
+          "trades": 44
+        },
+        "2016-2021": {
+          "totalReturnPct": 36.832692439076276,
+          "cagrPct": 5.380497548158969,
+          "maxDdPct": 20.556496836080566,
+          "sharpe": 0.4848942675224004,
+          "calmar": 0.26174194908128373,
+          "exposurePct": 58.22646657571603,
+          "trades": 53
+        },
+        "2022-now": {
+          "totalReturnPct": 149.27050708799493,
+          "cagrPct": 20.369731185210927,
+          "maxDdPct": 9.977045042955519,
+          "sharpe": 1.3877325790465076,
+          "calmar": 2.041659739683481,
+          "exposurePct": 52.22866611433289,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "label": "+C1+C4",
+      "dec11Target": 100,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 663.9153821729045,
+          "cagrPct": 11.084193368580863,
+          "maxDdPct": 20.556496836080697,
+          "sharpe": 0.8859834481319487,
+          "calmar": 0.5392063373913947,
+          "exposurePct": 49.445030597172895,
+          "trades": 125
+        },
+        "2007-2015": {
+          "totalReturnPct": 109.76747987378803,
+          "cagrPct": 9.18270448814036,
+          "maxDdPct": 15.380506021158741,
+          "sharpe": 0.7954154313214871,
+          "calmar": 0.5970352649976434,
+          "exposurePct": 39.79670861568242,
+          "trades": 46
+        },
+        "2016-2021": {
+          "totalReturnPct": 30.33709568278109,
+          "cagrPct": 4.527444777903322,
+          "maxDdPct": 20.55649683608071,
+          "sharpe": 0.4156011403581427,
+          "calmar": 0.22024398485819638,
+          "exposurePct": 58.49931787175968,
+          "trades": 53
+        },
+        "2022-now": {
+          "totalReturnPct": 180.6209600501147,
+          "cagrPct": 23.299292591831545,
+          "maxDdPct": 9.977045042955618,
+          "sharpe": 1.5310035650853273,
+          "calmar": 2.3352899071335975,
+          "exposurePct": 54.96271748135857,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "label": "+C1+C5",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 608.5634006719594,
+          "cagrPct": 10.65306527912564,
+          "maxDdPct": 21.225910542281667,
+          "sharpe": 0.8550822244281393,
+          "calmar": 0.5018896719603575,
+          "exposurePct": 50.124498839418166,
+          "trades": 127
+        },
+        "2007-2015": {
+          "totalReturnPct": 137.70224450968777,
+          "cagrPct": 10.813462165190346,
+          "maxDdPct": 15.380506021158771,
+          "sharpe": 0.8899153767449987,
+          "calmar": 0.7030628348842619,
+          "exposurePct": 44.4046466602129,
+          "trades": 48
+        },
+        "2016-2021": {
+          "totalReturnPct": 24.423207091733133,
+          "cagrPct": 3.7194141849949514,
+          "maxDdPct": 21.22591054228159,
+          "sharpe": 0.35992832344341097,
+          "calmar": 0.17522990015368023,
+          "exposurePct": 57.476125511595974,
+          "trades": 53
+        },
+        "2022-now": {
+          "totalReturnPct": 140.61632703630545,
+          "cagrPct": 19.50948073553036,
+          "maxDdPct": 9.97704504295556,
+          "sharpe": 1.3378115624918463,
+          "calmar": 1.9554367702594786,
+          "exposurePct": 50.98591549295758,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "label": "+C2+C5",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 460.92830067790186,
+          "cagrPct": 9.32450371417206,
+          "maxDdPct": 22.41619182267487,
+          "sharpe": 0.7110978789742286,
+          "calmar": 0.4159718023442302,
+          "exposurePct": 50.64359569529486,
+          "trades": 140
+        },
+        "2007-2015": {
+          "totalReturnPct": 124.82066607618717,
+          "cagrPct": 10.083714840628332,
+          "maxDdPct": 21.084165698540904,
+          "sharpe": 0.6996780475877568,
+          "calmar": 0.4782600831735144,
+          "exposurePct": 49.85479186834449,
+          "trades": 67
+        },
+        "2016-2021": {
+          "totalReturnPct": 20.541456090797404,
+          "cagrPct": 3.171474128162499,
+          "maxDdPct": 22.416191822674918,
+          "sharpe": 0.32011606335672954,
+          "calmar": 0.14148139671763607,
+          "exposurePct": 56.971350613915206,
+          "trades": 51
+        },
+        "2022-now": {
+          "totalReturnPct": 106.98300544624706,
+          "cagrPct": 15.912225689448722,
+          "maxDdPct": 9.977045042955544,
+          "sharpe": 1.1821036651230505,
+          "calmar": 1.5948836174377916,
+          "exposurePct": 44.30820215410093,
+          "trades": 22
+        }
+      }
+    },
+    {
+      "label": "+C1+C2+C5",
+      "dec11Target": 0,
+      "metrics": {
+        "full": {
+          "totalReturnPct": 384.68323145462364,
+          "cagrPct": 8.501880964804487,
+          "maxDdPct": 22.41619182267511,
+          "sharpe": 0.7349239082128096,
+          "calmar": 0.379274099367958,
+          "exposurePct": 44.76471829499937,
+          "trades": 113
+        },
+        "2007-2015": {
+          "totalReturnPct": 94.26156034540763,
+          "cagrPct": 8.192917123819864,
+          "maxDdPct": 15.380506021158746,
+          "sharpe": 0.7450141257066241,
+          "calmar": 0.5326818969771855,
+          "exposurePct": 36.36979670861564,
+          "trades": 40
+        },
+        "2016-2021": {
+          "totalReturnPct": 20.541456090797404,
+          "cagrPct": 3.171474128162499,
+          "maxDdPct": 22.416191822674918,
+          "sharpe": 0.32011606335672954,
+          "calmar": 0.14148139671763607,
+          "exposurePct": 56.971350613915206,
+          "trades": 51
+        },
+        "2022-now": {
+          "totalReturnPct": 106.98300544624706,
+          "cagrPct": 15.912225689448722,
+          "maxDdPct": 9.977045042955544,
+          "sharpe": 1.1821036651230505,
+          "calmar": 1.5948836174377916,
+          "exposurePct": 44.30820215410093,
+          "trades": 22
+        }
+      }
+    }
+  ]
+}

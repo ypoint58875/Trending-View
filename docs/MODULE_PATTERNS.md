@@ -1,5 +1,50 @@
 # Module Patterns
 
+## 2026-12-13 Frozen cycle regression inputs
+
+Keep frozen parity data under tests/fixtures and shared readers in
+tests/helpers. Pin the uncompressed SHA-256, bound both compressed and
+expanded sizes and check decision alignment before replay. Missing or
+invalid required inputs fail the suite. Store the independent signal rows
+with the matching winners so a current implementation cannot generate its
+own expected output.
+
+## 2026-12-13 Recovery and exposure controls
+
+Apply a recovery-source condition inside its own reference branch. Apply
+an increase-only veto against the last published exposure alongside other
+holds. Only a 100% request may raise exposure. Set a warning's weight on
+the initial published cut and preserve it across holds. Keep diagnostics separate
+from transition time, pass the same auxiliary snapshot to all masks and
+include all consumed feed values in cache identity.
+
+## 2026-12-13 Saved account and provider reconciliation
+
+Use the same quoted-price predicate for overlap detection, official review
+and account alignment. Detect by date before requesting validation, retain
+the existing prefix and adjustment guards, and pass verified dates separately
+from the incoming series. Never turn a discrepancy into its own authority.
+Use the current attempt's error before rendering a previous task's success.
+
+## 2026-12-12 Shared desktop workflows
+
+- Group research hooks by responsibility. Keep a single hook call order in
+  MarketWorkspace. Import hook result types with type-only imports and
+  destructure the fields used by a panel. Pass stable setters and refs into
+  effects explicitly. Keep local drafts separate from published records.
+- Use the provider for saved-record state. A view may trigger a refresh.
+  Do not copy initial shared arrays into route state or write a second
+  effect to mirror updates. A mutation supersedes any earlier GET.
+- Match an auxiliary cache validator to all returned content. Send a
+  versioned input snapshot across a Worker boundary. Bound each series,
+  replace old cached features and reject replies for an obsolete key.
+- Give application services explicit requests, cancellation, adapters and
+  progress events. Persist acknowledgements before the next batch and publish
+  reports only from a complete calendar. Keep localized strings in the UI.
+- Preserve stable public entry points when splitting engines. Internal modules
+  depend directly on the relevant types and functions. Keep mutable counters,
+  finalist pools and checkpoint cursors specific to one run.
+
 ## Research-to-production decoupling pattern
 
 Exploratory strategy research, parameter sweeps, and counterfactual ablations
@@ -1289,3 +1334,19 @@ modify candidate scores, rankings, backtests, or validation reports.
 ### Allocation replay checkpoints
 
 Keep execution math in the shared account rebalance function. When adding a resumable projection, capture only the mutable state at the last completed input. Validate its source prefix and effective settings before restoring it. Keep the replay path available for legacy or incompatible records.
+
+## 2026-12-14 Japan auxiliary refresh
+Use the same snapshot, append-only validated tail, D1 and response ETag
+pattern as trend-risk-inputs. Keep exact-date breadth separate from prior-day
+VI and yield alignment. A refresh shares one in-flight operation and uses
+four constituent readers plus up to three CSV requests, a 60 second deadline,
+2 MB per response, 600 prices per symbol and 10,000 rows per output series.
+The CLI uses six readers with a 15 second per-source deadline and reuses
+the same processing code. Chart layer exclusions belong in configuration
+assembly before labels and series are constructed.
+
+Recent gap repair supplements the append-only pattern. fillMissing never
+replaces confirmed observations or backfills before the immutable snapshot.
+Recalculate derived breadth YoY after an insertion. A same-end-date US tail
+may persist when its repaired observation count grows. User-provided session
+hints can trigger reads only from fixed provider URLs.

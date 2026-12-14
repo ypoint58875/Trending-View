@@ -65,7 +65,12 @@ async function render(path = "/", extraHeaders = {}) {
 test("served trend auxiliary snapshot includes the bounded V5-Opt inputs", async () => {
   const response = await render("/api/trend-auxiliary");
   assert.equal(response.status, 200);
-  const { vix, credit, vvix, vix3m, move } = await response.json();
+  const body = await response.text();
+  const { vix, credit, vvix, vix3m, move, skew, igCredit } = JSON.parse(body);
+  for (const rows of [skew, igCredit]) {
+    assert.ok(rows.length > 0 && rows.length <= 10_000);
+    assert.ok(rows.every((row, i) => row.value > 0 && (!i || rows[i - 1].date < row.date)));
+  }
   assert.ok(vix.length > 0 && vix.length <= 10_000);
   assert.ok(credit.length > 0 && credit.length <= 10_000);
   assert.ok(vvix.length > 0 && vvix.length <= 10_000);
@@ -77,8 +82,9 @@ test("served trend auxiliary snapshot includes the bounded V5-Opt inputs", async
   assert.ok(vix3m.every((row, i) => row.value > 0 && (!i || vix3m[i - 1].date < row.date)));
   assert.ok(move.every((row, i) => row.value > 0 && (!i || move[i - 1].date < row.date)));
   const identity = response.headers.get("X-Trend-Auxiliary-Identity") ?? "";
-  assert.match(identity, /^[a-f0-9]{64}:[a-f0-9]{64}:[a-f0-9]{64}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}$/);
-  assert.ok(identity.endsWith(`:${vix.at(-1).date}:${credit.at(-1).date}:${vvix.at(-1).date}:${vix3m.at(-1).date}:${move.at(-1).date}`));
+  assert.match(identity, /^[a-f0-9]{64}$/);
+  const { createHash } = await import("node:crypto");
+  assert.equal(identity, createHash("sha256").update(body).digest("hex"));
   const etag = response.headers.get("ETag");
   assert.equal(etag, `"${identity}"`);
   const notModified = await render("/api/trend-auxiliary", { "If-None-Match": etag });
@@ -367,7 +373,7 @@ test("server-renders the QuantScope research workspace", async () => {
 });
 
 test("server-renders the strategy cycle validation route", async () => {
-  const workspace = await readFile(
+  const workspace = await readFile(new URL("../lib/analysis/cycle-validation-service.ts", import.meta.url), "utf8") + await readFile(
     new URL(
       "../app/strategy-validation/StrategyValidationWorkspace.tsx",
       import.meta.url,
@@ -383,6 +389,9 @@ test("server-renders the strategy cycle validation route", async () => {
     "utf8",
   );
   const response = await render("/strategy-validation");
+  assert.match(workspace, /error \? c\.updateStopped : running[\s\S]*?c\.completed/);
+  assert.match(workspace, /nikkeiCycleReviewAnchor\(history, profiles\)/);
+  assert.match(locale, /updateStopped: "/);
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
@@ -437,7 +446,7 @@ test("server-renders the strategy cycle validation route", async () => {
   assert.match(workspace, /rebalances=\{rollingReport\.rebalances\}/);
   assert.match(workspace, /signature\.includes\(`"conflictPolicy"/);
   assert.match(workspace, /\[c\.rollingLatest,\s*rollingReport\.updateReturn\]/);
-  assert.match(workspace, /selectedGroup\.instrument,\s*controller\.signal,\s*true/);
+  assert.match(workspace, /selectedGroup\.instrument,\s*signal,\s*true/);
   assert.match(workspace, /storedTask\.status !== "completed"/);
   assert.doesNotMatch(workspace, /cycleScreeningInterval/);
   assert.match(workspace, /createValidatedCycleStrategy\([\s\S]*?setRollingReports\(profiles\.map\(\(profile\) => profile\.report\)\)/);
@@ -479,7 +488,7 @@ test("server-renders the strategy cycle validation route", async () => {
   assert.doesNotMatch(workspace, /beforeunload|pagehide|stopOnPageExit/);
   assert.match(
     workspace,
-    /holdScreeningBatchLeaseInLocalEngine\([\s\S]*?queuedJobIdsRef\.current[\s\S]*?controller\.signal/,
+    /holdScreeningBatchLeaseInLocalEngine\([\s\S]*?currentTask\.queuedUnits\.map\(unit => unit\.jobId\)[\s\S]*?signal/,
   );
   assert.match(
     workspace,
@@ -498,10 +507,15 @@ test("rejects removed intraday market intervals", async () => {
 });
 
 test("keeps daily refresh, evidence, and legacy shortcut provenance explicit in source", async () => {
-  const workspace = await readFile(
-    new URL("../app/MarketWorkspace.tsx", import.meta.url),
-    "utf8",
-  );
+  const modules = [
+    "MarketWorkspace", "research/workspace-shared", "research/useResearchState",
+    "research/useMarketRefresh", "research/useResearchEffects", "research/useStrategyAnalysis",
+    "research/useStrategyActions", "research/useShortcutActions", "research/useScreeningActions",
+    "research/useResearchResults", "research/MarketHeader", "research/IndicatorToolbar",
+    "research/ResearchChart", "research/SavedShortcuts", "research/StrategyPanel", "research/ScreeningPanel",
+  ];
+  const workspace = (await Promise.all(modules.map(name =>
+    readFile(new URL(`../app/${name}.tsx`, import.meta.url), "utf8")))).join("\n");
   assert.doesNotMatch(workspace, /copy\.validatedCycle\.(?:proxy|close)/);
   assert.match(workspace, /validatedCycleFocusRange\(activeValidated, series\.bars\)/);
   assert.match(workspace, /<PriceChart\s+bars=\{series\.bars\}/);
@@ -562,10 +576,10 @@ test("keeps daily refresh, evidence, and legacy shortcut provenance explicit in 
     new URL("../lib/analysis/screening.ts", import.meta.url),
     "utf8",
   );
-  const combinations = await readFile(
-    new URL("../lib/analysis/strategy-combinations.ts", import.meta.url),
-    "utf8",
-  );
+  const combinations = (await Promise.all([
+    "strategy-combinations", "combination-model", "combination-timeline", "combination-execution",
+    "combination-ranking", "combination-candidates", "combination-optimizer",
+  ].map(name => readFile(new URL("../lib/analysis/" + name + ".ts", import.meta.url), "utf8")))).join("\n");
   const screeningValidation = await readFile(
     new URL(
       "../lib/analysis/screening-validation.ts",
@@ -1631,4 +1645,11 @@ test("keeps daily refresh, evidence, and legacy shortcut provenance explicit in 
   assert.match(locale, /lightPosition:\s*"清仓"/);
   assert.match(locale, /closePosition:\s*"清仓"/);
   assert.match(locale, /rangeSessions:\s*"区间交易日"/);
+});
+
+test("research chart skips core gate lines before creating legend entries", async () => {
+  const source = await readFile(new URL("../app/research/useStrategyAnalysis.tsx", import.meta.url), "utf8");
+  const config = source.slice(source.indexOf("const strategyConfigurations"), source.indexOf("const activeValidatedTradeMarkers"));
+  assert.match(config, /if \(slot === appliedRelativeLongStrategy\) return \[\];[\s\S]*chartStrategyLineLabels/);
+  assert.doesNotMatch(config, /"long"/);
 });

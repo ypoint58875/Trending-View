@@ -1,0 +1,62 @@
+[
+  {
+    "id": "xasset_copper_gold_up",
+    "p1Start": "2007-07-20",
+    "p1_trend_dCalmar": 0.031,
+    "p1_mom_dCalmar": 0.048,
+    "p1_avg_dCalmar": 0.04,
+    "p2_trend_dCalmar": -0.054,
+    "p2_mom_dCalmar": -0.045,
+    "p2_avg_dCalmar": -0.049,
+    "p1_trend": "4.59% / -37.65% (base 3.55% / -38.79%)",
+    "p2_trend": "11.72% / -22.32% (base 11.54% / -19.92%)"
+  },
+  {
+    "id": "jp_nt_ratio_above_sma20",
+    "p1Start": "2009-02-02",
+    "p1_trend_dCalmar": 0.035,
+    "p1_mom_dCalmar": -0.054,
+    "p1_avg_dCalmar": -0.009,
+    "p2_trend_dCalmar": 0.043,
+    "p2_mom_dCalmar": 0.036,
+    "p2_avg_dCalmar": 0.04,
+    "p1_trend": "11.59% / -21.31% (base 10.85% / -21.31%)",
+    "p2_trend": "12.38% / -19.92% (base 11.54% / -19.92%)"
+  },
+  {
+    "id": "jp_nt_ratio_above_sma60",
+    "p1Start": "2009-04-01",
+    "p1_trend_dCalmar": 0.009,
+    "p1_mom_dCalmar": -0.043,
+    "p1_avg_dCalmar": -0.017,
+    "p2_trend_dCalmar": -0.019,
+    "p2_mom_dCalmar": 0.021,
+    "p2_avg_dCalmar": 0.001,
+    "p1_trend": "10.16% / -21.31% (base 9.97% / -21.31%)",
+    "p2_trend": "11.83% / -21.12% (base 11.54% / -19.92%)"
+  },
+  {
+    "id": "jp_nt_ratio_roc20_pos",
+    "p1Start": "2009-02-03",
+    "p1_trend_dCalmar": 0.009,
+    "p1_mom_dCalmar": 0.058,
+    "p1_avg_dCalmar": 0.034,
+    "p2_trend_dCalmar": 0.081,
+    "p2_mom_dCalmar": 0.111,
+    "p2_avg_dCalmar": 0.096,
+    "p1_trend": "11.04% / -21.31% (base 10.85% / -21.31%)",
+    "p2_trend": "12.52% / -18.96% (base 11.54% / -19.92%)"
+  },
+  {
+    "id": "jp_nt_ratio_not_extreme",
+    "p1Start": "2009-04-01",
+    "p1_trend_dCalmar": 0.006,
+    "p1_mom_dCalmar": -0.005,
+    "p1_avg_dCalmar": 0,
+    "p2_trend_dCalmar": -0.004,
+    "p2_mom_dCalmar": 0.064,
+    "p2_avg_dCalmar": 0.03,
+    "p1_trend": "10.1% / -21.31% (base 9.97% / -21.31%)",
+    "p2_trend": "11.44% / -19.92% (base 11.54% / -19.92%)"
+  }
+]

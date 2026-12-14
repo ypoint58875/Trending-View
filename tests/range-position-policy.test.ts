@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { loadFrozenNikkeiCycle } from "./helpers/frozen-nikkei-cycle";
 import test from "node:test";
 import { SmaPositionOverlay, RANGE_POSITION_OVERLAY_OPTIONS as DEFAULT_POSITION_OVERLAY_OPTIONS, BIAS_ADD_POSITION_OVERLAY_OPTIONS,
   RANGE_POSITION_OVERLAY_MODEL as CURRENT_POSITION_OVERLAY_MODEL, BIAS_ADD_POSITION_OVERLAY_MODEL, normalizeSmaPositionOverlay } from "../lib/analysis/sma-position-overlay";
-import { buildStrategyCycleRollingReport, runStrategyCycleCloseBacktest, strategyCycleSignalDirection,
-  type StrategyCycleRecentSignal, type StrategyCycleSelectionSnapshot } from "../lib/analysis/strategy-cycle-validation";
+import { buildStrategyCycleRollingReport, runStrategyCycleCloseBacktest, strategyCycleSignalDirection } from "../lib/analysis/strategy-cycle-validation";
 import { rebalanceAllocationAccount, runAllocationBacktest, runBacktest, type BacktestSettings, type AllocationRebalance } from "../lib/analysis/backtest";
 import { replay as researchReplay, policies, RiskFeatures } from "./helpers/small-move-exit-model";
 import type { MarketBar } from "../lib/market/types";
@@ -96,15 +95,8 @@ test("price orders use only the prior completed range, not the active bar's futu
   assert.equal(controller.close(240, true), 0);
 });
 
-function load(name: string) {
-  const path = new URL(`../research/nikkei-overlay-stability/data/full-screen-6-15/${name}`, import.meta.url);
-  assert.ok(statSync(path).size <= 16 * 1024 ** 2); return JSON.parse(readFileSync(path, "utf8"));
-}
-const frozenAvailable = ["input.json", "signals.json"].every((name) => existsSync(new URL(`../research/nikkei-overlay-stability/data/full-screen-6-15/${name}`, import.meta.url)));
-const localFixture = { skip: frozenAvailable ? false : "Local frozen research fixture is unavailable" };
-const input = (frozenAvailable ? load("input.json") : { bars: [], snapshots: [], settings: {} }) as { bars: MarketBar[]; settings: BacktestSettings; snapshots: StrategyCycleSelectionSnapshot[] };
-const savedSignals = (frozenAvailable ? load("signals.json") : { rows: [] }) as { rows: { index: number; signals: StrategyCycleRecentSignal[] }[] };
-const decisions = new Map(savedSignals.rows.map((row) => [row.index, row.signals]));
+const input = loadFrozenNikkeiCycle();
+const { decisions } = input;
 const start = input.bars.length - 2000;
 function actualReplay(bars = input.bars, end = bars.length, prior?: { state: ReturnType<SmaPositionOverlay["checkpoint"]>; cash: number; units: number; index: number; targets: number[]; fills: AllocationRebalance[] }) {
   const controller = new SmaPositionOverlay(bars, DEFAULT_POSITION_OVERLAY_OPTIONS, 0, 1);
@@ -124,7 +116,7 @@ function actualReplay(bars = input.bars, end = bars.length, prior?: { state: Ret
   }
   return { state: controller.checkpoint(), ...account, index: end - 1, targets, fills };
 }
-test("adopted v10 exactly matches researched458.46% targets/fills and causal serialized resumes", localFixture, () => {
+test("adopted v10 exactly matches researched 458.46% targets/fills and causal serialized resumes", () => {
   const reference = researchReplay(new RiskFeatures(input.bars), decisions, start, policies().find((row) => row.id === "range-3")!,
     input.settings, input.bars.length, undefined, BIAS_ADD_POSITION_OVERLAY_OPTIONS);
   const actual = actualReplay(); assert.deepEqual(actual.targets, reference.targets); assert.deepEqual(actual.fills, reference.fills);
@@ -133,7 +125,7 @@ test("adopted v10 exactly matches researched458.46% targets/fills and causal ser
   assert.deepEqual(actualReplay(input.bars, input.bars.length, JSON.parse(JSON.stringify(partial))), actual);
   assert.deepEqual(actualReplay(input.bars.slice(0, start + 1500)).targets.slice(0, start + 1500), actual.targets.slice(0, start + 1500));
 });
-test("real cycle report uses actual fills for v10 and resumes without duplicate trades", localFixture, () => {
+test("real cycle report uses actual fills for v10 and resumes without duplicate trades", () => {
   const settings = { ...input.settings, positionOverlay: DEFAULT_POSITION_OVERLAY_OPTIONS };
   const report = buildStrategyCycleRollingReport(input.bars, input.snapshots, 2000, 10, settings);
   assert.equal(report.updateReturn, 458.4631387547417); assert.equal(report.rebalances.length, 129);

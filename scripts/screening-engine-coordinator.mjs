@@ -682,7 +682,7 @@ export function createScreeningEngineCoordinator({
               const job = jobs.get(jobId);
               if (job) await reconcileCompletedResult(job);
               return job
-                ? { jobId, status: job.status, error: job.error }
+                ? { jobId, status: job.status, progress: job.progress, error: job.error }
                 : { jobId, status: "error", error: { message: "JOB_NOT_FOUND" } };
             })),
           });

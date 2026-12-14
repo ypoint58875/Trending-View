@@ -1,0 +1,3492 @@
+{
+  "baseRes": {
+    "full": {
+      "ret": 951.05,
+      "cagr": 13.35,
+      "dd": -21.2,
+      "sharpe": 0.89,
+      "calmar": 0.629,
+      "trades": 160
+    },
+    "p1": {
+      "ret": 197.79,
+      "cagr": 14.24,
+      "dd": -21.2,
+      "sharpe": 0.859,
+      "calmar": 0.671,
+      "trades": 80
+    },
+    "p2": {
+      "ret": 29.28,
+      "cagr": 4.52,
+      "dd": -20.56,
+      "sharpe": 0.409,
+      "calmar": 0.22,
+      "trades": 51
+    },
+    "p3": {
+      "ret": 176.78,
+      "cagr": 23.86,
+      "dd": -9.98,
+      "sharpe": 1.499,
+      "calmar": 2.391,
+      "trades": 28
+    }
+  },
+  "holdResults": [
+    {
+      "name": "dxy_spike>=1.03",
+      "activePct": 9.5,
+      "res": {
+        "full": {
+          "ret": 927.94,
+          "cagr": 13.21,
+          "dd": -20.14,
+          "sharpe": 0.914,
+          "calmar": 0.656,
+          "trades": 148
+        },
+        "p1": {
+          "ret": 186.99,
+          "cagr": 13.72,
+          "dd": -18.42,
+          "sharpe": 0.884,
+          "calmar": 0.745,
+          "trades": 70
+        },
+        "p2": {
+          "ret": 31.2,
+          "cagr": 4.78,
+          "dd": -16.35,
+          "sharpe": 0.433,
+          "calmar": 0.293,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "curve_10y2y<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "nfci>0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "nfci_rising",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "walcl_yoy<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "walcl_13w<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "usdjpy_drop5<=-2%",
+      "activePct": 6.8,
+      "res": {
+        "full": {
+          "ret": 919.09,
+          "cagr": 13.16,
+          "dd": -21.8,
+          "sharpe": 0.88,
+          "calmar": 0.604,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 26.59,
+          "cagr": 4.14,
+          "dd": -20.56,
+          "sharpe": 0.382,
+          "calmar": 0.201,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 174.06,
+          "cagr": 23.6,
+          "dd": -10.32,
+          "sharpe": 1.488,
+          "calmar": 2.287,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "usdjpy_drop10<=-3%",
+      "activePct": 5.8,
+      "res": {
+        "full": {
+          "ret": 917.31,
+          "cagr": 13.15,
+          "dd": -21.76,
+          "sharpe": 0.881,
+          "calmar": 0.604,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 27.03,
+          "cagr": 4.2,
+          "dd": -21.76,
+          "sharpe": 0.388,
+          "calmar": 0.193,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 172.65,
+          "cagr": 23.47,
+          "dd": -11.14,
+          "sharpe": 1.485,
+          "calmar": 2.106,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "dgs2_chg126>=75bp",
+      "activePct": 12.1,
+      "res": {
+        "full": {
+          "ret": 851.51,
+          "cagr": 12.75,
+          "dd": -21.2,
+          "sharpe": 0.876,
+          "calmar": 0.601,
+          "trades": 148
+        },
+        "p1": {
+          "ret": 184.6,
+          "cagr": 13.61,
+          "dd": -21.2,
+          "sharpe": 0.829,
+          "calmar": 0.642,
+          "trades": 78
+        },
+        "p2": {
+          "ret": 39.01,
+          "cagr": 5.83,
+          "dd": -16.35,
+          "sharpe": 0.512,
+          "calmar": 0.357,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 143.84,
+          "cagr": 20.6,
+          "dd": -9.98,
+          "sharpe": 1.452,
+          "calmar": 2.065,
+          "trades": 20
+        }
+      }
+    },
+    {
+      "name": "copper_gold_mom20<=-5%",
+      "activePct": 21.5,
+      "res": {
+        "full": {
+          "ret": 727.15,
+          "cagr": 11.91,
+          "dd": -19.95,
+          "sharpe": 0.86,
+          "calmar": 0.597,
+          "trades": 150
+        },
+        "p1": {
+          "ret": 197.22,
+          "cagr": 14.21,
+          "dd": -16.67,
+          "sharpe": 0.938,
+          "calmar": 0.852,
+          "trades": 72
+        },
+        "p2": {
+          "ret": 36.23,
+          "cagr": 5.46,
+          "dd": -19.95,
+          "sharpe": 0.494,
+          "calmar": 0.274,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 107.1,
+          "cagr": 16.53,
+          "dd": -9.98,
+          "sharpe": 1.133,
+          "calmar": 1.657,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "tnx_chg20>=35bp",
+      "activePct": 7.9,
+      "res": {
+        "full": {
+          "ret": 833.2,
+          "cagr": 12.63,
+          "dd": -21.2,
+          "sharpe": 0.854,
+          "calmar": 0.596,
+          "trades": 159
+        },
+        "p1": {
+          "ret": 185.32,
+          "cagr": 13.64,
+          "dd": -21.2,
+          "sharpe": 0.83,
+          "calmar": 0.643,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 19.49,
+          "cagr": 3.11,
+          "dd": -20.56,
+          "sharpe": 0.304,
+          "calmar": 0.151,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 177.5,
+          "cagr": 23.93,
+          "dd": -9.98,
+          "sharpe": 1.534,
+          "calmar": 2.398,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "name": "tnx_chg63>=50bp",
+      "activePct": 12.8,
+      "res": {
+        "full": {
+          "ret": 660.11,
+          "cagr": 11.41,
+          "dd": -21.2,
+          "sharpe": 0.804,
+          "calmar": 0.538,
+          "trades": 149
+        },
+        "p1": {
+          "ret": 165.29,
+          "cagr": 12.64,
+          "dd": -21.2,
+          "sharpe": 0.794,
+          "calmar": 0.596,
+          "trades": 74
+        },
+        "p2": {
+          "ret": 18.57,
+          "cagr": 2.97,
+          "dd": -20.56,
+          "sharpe": 0.3,
+          "calmar": 0.145,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 144.98,
+          "cagr": 20.72,
+          "dd": -9.98,
+          "sharpe": 1.422,
+          "calmar": 2.077,
+          "trades": 25
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_z>=1.0",
+      "activePct": 17.1,
+      "res": {
+        "full": {
+          "ret": 670.68,
+          "cagr": 11.49,
+          "dd": -21.51,
+          "sharpe": 0.862,
+          "calmar": 0.534,
+          "trades": 139
+        },
+        "p1": {
+          "ret": 184.56,
+          "cagr": 13.61,
+          "dd": -18.51,
+          "sharpe": 0.913,
+          "calmar": 0.735,
+          "trades": 72
+        },
+        "p2": {
+          "ret": 32.39,
+          "cagr": 4.95,
+          "dd": -21.51,
+          "sharpe": 0.484,
+          "calmar": 0.23,
+          "trades": 45
+        },
+        "p3": {
+          "ret": 107.39,
+          "cagr": 16.57,
+          "dd": -9.98,
+          "sharpe": 1.195,
+          "calmar": 1.661,
+          "trades": 21
+        }
+      }
+    },
+    {
+      "name": "curve_10y3m<0",
+      "activePct": 12.8,
+      "res": {
+        "full": {
+          "ret": 642.71,
+          "cagr": 11.27,
+          "dd": -21.2,
+          "sharpe": 0.791,
+          "calmar": 0.531,
+          "trades": 154
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 95.58,
+          "cagr": 15.14,
+          "dd": -9.98,
+          "sharpe": 1.165,
+          "calmar": 1.518,
+          "trades": 22
+        }
+      }
+    },
+    {
+      "name": "xlu_spy_z>=1.5",
+      "activePct": 13.1,
+      "res": {
+        "full": {
+          "ret": 655.83,
+          "cagr": 11.37,
+          "dd": -21.76,
+          "sharpe": 0.809,
+          "calmar": 0.523,
+          "trades": 146
+        },
+        "p1": {
+          "ret": 178.38,
+          "cagr": 13.3,
+          "dd": -21.48,
+          "sharpe": 0.837,
+          "calmar": 0.619,
+          "trades": 72
+        },
+        "p2": {
+          "ret": 31.95,
+          "cagr": 4.89,
+          "dd": -21.76,
+          "sharpe": 0.457,
+          "calmar": 0.225,
+          "trades": 47
+        },
+        "p3": {
+          "ret": 108.6,
+          "cagr": 16.71,
+          "dd": -9.98,
+          "sharpe": 1.169,
+          "calmar": 1.675,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "xlu_spy_gt_sma63",
+      "activePct": 43.8,
+      "res": {
+        "full": {
+          "ret": 486.14,
+          "cagr": 9.88,
+          "dd": -19.19,
+          "sharpe": 0.794,
+          "calmar": 0.515,
+          "trades": 115
+        },
+        "p1": {
+          "ret": 137.84,
+          "cagr": 11.15,
+          "dd": -15.19,
+          "sharpe": 0.843,
+          "calmar": 0.734,
+          "trades": 51
+        },
+        "p2": {
+          "ret": 31.58,
+          "cagr": 4.83,
+          "dd": -19.19,
+          "sharpe": 0.468,
+          "calmar": 0.252,
+          "trades": 43
+        },
+        "p3": {
+          "ret": 87.29,
+          "cagr": 14.1,
+          "dd": -9.98,
+          "sharpe": 1.062,
+          "calmar": 1.413,
+          "trades": 21
+        }
+      }
+    },
+    {
+      "name": "acutis_def_z>=1.0",
+      "activePct": 7.7,
+      "res": {
+        "full": {
+          "ret": 752.13,
+          "cagr": 12.09,
+          "dd": -23.5,
+          "sharpe": 0.869,
+          "calmar": 0.514,
+          "trades": 150
+        },
+        "p1": {
+          "ret": 187.62,
+          "cagr": 13.75,
+          "dd": -17.72,
+          "sharpe": 0.922,
+          "calmar": 0.776,
+          "trades": 70
+        },
+        "p2": {
+          "ret": 23.85,
+          "cagr": 3.75,
+          "dd": -20.56,
+          "sharpe": 0.355,
+          "calmar": 0.182,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 142.52,
+          "cagr": 20.47,
+          "dd": -9.98,
+          "sharpe": 1.352,
+          "calmar": 2.051,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "tlt_gt_sma63",
+      "activePct": 54.1,
+      "res": {
+        "full": {
+          "ret": 592.12,
+          "cagr": 10.85,
+          "dd": -24.63,
+          "sharpe": 0.875,
+          "calmar": 0.441,
+          "trades": 102
+        },
+        "p1": {
+          "ret": 119.15,
+          "cagr": 10.04,
+          "dd": -19.59,
+          "sharpe": 0.766,
+          "calmar": 0.513,
+          "trades": 45
+        },
+        "p2": {
+          "ret": 12.39,
+          "cagr": 2.03,
+          "dd": -24.63,
+          "sharpe": 0.27,
+          "calmar": 0.082,
+          "trades": 31
+        },
+        "p3": {
+          "ret": 181.01,
+          "cagr": 24.25,
+          "dd": -9.89,
+          "sharpe": 1.561,
+          "calmar": 2.452,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "acutis_def_z>=0.5",
+      "activePct": 26.1,
+      "res": {
+        "full": {
+          "ret": 501.5,
+          "cagr": 10.03,
+          "dd": -22.75,
+          "sharpe": 0.797,
+          "calmar": 0.441,
+          "trades": 126
+        },
+        "p1": {
+          "ret": 138.27,
+          "cagr": 11.17,
+          "dd": -16.12,
+          "sharpe": 0.815,
+          "calmar": 0.693,
+          "trades": 64
+        },
+        "p2": {
+          "ret": 34.45,
+          "cagr": 5.22,
+          "dd": -22.75,
+          "sharpe": 0.524,
+          "calmar": 0.23,
+          "trades": 40
+        },
+        "p3": {
+          "ret": 90.35,
+          "cagr": 14.49,
+          "dd": -9.98,
+          "sharpe": 1.078,
+          "calmar": 1.452,
+          "trades": 21
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_mom20>=5%",
+      "activePct": 15.6,
+      "res": {
+        "full": {
+          "ret": 788.9,
+          "cagr": 12.34,
+          "dd": -28.28,
+          "sharpe": 0.851,
+          "calmar": 0.436,
+          "trades": 156
+        },
+        "p1": {
+          "ret": 160.79,
+          "cagr": 12.4,
+          "dd": -28.28,
+          "sharpe": 0.781,
+          "calmar": 0.439,
+          "trades": 78
+        },
+        "p2": {
+          "ret": 42.02,
+          "cagr": 6.22,
+          "dd": -20.56,
+          "sharpe": 0.548,
+          "calmar": 0.303,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 143.31,
+          "cagr": 20.55,
+          "dd": -9.98,
+          "sharpe": 1.357,
+          "calmar": 2.06,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_gt_sma63",
+      "activePct": 39.9,
+      "res": {
+        "full": {
+          "ret": 472.87,
+          "cagr": 9.74,
+          "dd": -22.89,
+          "sharpe": 0.785,
+          "calmar": 0.426,
+          "trades": 122
+        },
+        "p1": {
+          "ret": 146.3,
+          "cagr": 11.62,
+          "dd": -14.91,
+          "sharpe": 0.889,
+          "calmar": 0.779,
+          "trades": 52
+        },
+        "p2": {
+          "ret": 26.1,
+          "cagr": 4.07,
+          "dd": -22.89,
+          "sharpe": 0.398,
+          "calmar": 0.178,
+          "trades": 47
+        },
+        "p3": {
+          "ret": 84.45,
+          "cagr": 13.73,
+          "dd": -9.98,
+          "sharpe": 1.029,
+          "calmar": 1.376,
+          "trades": 23
+        }
+      }
+    },
+    {
+      "name": "copper_gold_z<=-1.5",
+      "activePct": 20.1,
+      "res": {
+        "full": {
+          "ret": 625.66,
+          "cagr": 11.13,
+          "dd": -26.99,
+          "sharpe": 0.83,
+          "calmar": 0.412,
+          "trades": 140
+        },
+        "p1": {
+          "ret": 198.27,
+          "cagr": 14.26,
+          "dd": -15.69,
+          "sharpe": 0.97,
+          "calmar": 0.909,
+          "trades": 64
+        },
+        "p2": {
+          "ret": 10.07,
+          "cagr": 1.66,
+          "dd": -26.99,
+          "sharpe": 0.2,
+          "calmar": 0.062,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 124.09,
+          "cagr": 18.48,
+          "dd": -11.87,
+          "sharpe": 1.239,
+          "calmar": 1.557,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_z>=1.5",
+      "activePct": 9.3,
+      "res": {
+        "full": {
+          "ret": 634.37,
+          "cagr": 11.2,
+          "dd": -29.11,
+          "sharpe": 0.791,
+          "calmar": 0.385,
+          "trades": 152
+        },
+        "p1": {
+          "ret": 149.17,
+          "cagr": 11.78,
+          "dd": -29.11,
+          "sharpe": 0.755,
+          "calmar": 0.405,
+          "trades": 76
+        },
+        "p2": {
+          "ret": 30.16,
+          "cagr": 4.64,
+          "dd": -21.76,
+          "sharpe": 0.431,
+          "calmar": 0.213,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 129.55,
+          "cagr": 19.08,
+          "dd": -9.98,
+          "sharpe": 1.286,
+          "calmar": 1.913,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "copper_gold_lt_sma63",
+      "activePct": 52.5,
+      "res": {
+        "full": {
+          "ret": 433.14,
+          "cagr": 9.32,
+          "dd": -24.31,
+          "sharpe": 0.778,
+          "calmar": 0.384,
+          "trades": 107
+        },
+        "p1": {
+          "ret": 189.87,
+          "cagr": 13.86,
+          "dd": -12.07,
+          "sharpe": 1.025,
+          "calmar": 1.149,
+          "trades": 47
+        },
+        "p2": {
+          "ret": 2.43,
+          "cagr": 0.41,
+          "dd": -24.31,
+          "sharpe": 0.091,
+          "calmar": 0.017,
+          "trades": 39
+        },
+        "p3": {
+          "ret": 79.55,
+          "cagr": 13.09,
+          "dd": -9.98,
+          "sharpe": 0.991,
+          "calmar": 1.312,
+          "trades": 21
+        }
+      }
+    },
+    {
+      "name": "usdjpy_lt_sma63",
+      "activePct": 47.7,
+      "res": {
+        "full": {
+          "ret": 439.55,
+          "cagr": 9.39,
+          "dd": -25.24,
+          "sharpe": 0.771,
+          "calmar": 0.372,
+          "trades": 101
+        },
+        "p1": {
+          "ret": 141.24,
+          "cagr": 11.34,
+          "dd": -18.09,
+          "sharpe": 0.865,
+          "calmar": 0.627,
+          "trades": 44
+        },
+        "p2": {
+          "ret": -2.68,
+          "cagr": -0.47,
+          "dd": -25.24,
+          "sharpe": 0.004,
+          "calmar": -0.018,
+          "trades": 32
+        },
+        "p3": {
+          "ret": 129.82,
+          "cagr": 19.11,
+          "dd": -9.98,
+          "sharpe": 1.31,
+          "calmar": 1.916,
+          "trades": 25
+        }
+      }
+    },
+    {
+      "name": "copper_gold_z<=-1.0",
+      "activePct": 34.8,
+      "res": {
+        "full": {
+          "ret": 442.63,
+          "cagr": 9.42,
+          "dd": -26.79,
+          "sharpe": 0.777,
+          "calmar": 0.352,
+          "trades": 118
+        },
+        "p1": {
+          "ret": 165.02,
+          "cagr": 12.62,
+          "dd": -13.62,
+          "sharpe": 0.923,
+          "calmar": 0.927,
+          "trades": 56
+        },
+        "p2": {
+          "ret": 11.78,
+          "cagr": 1.93,
+          "dd": -26.79,
+          "sharpe": 0.25,
+          "calmar": 0.072,
+          "trades": 36
+        },
+        "p3": {
+          "ret": 83.18,
+          "cagr": 13.57,
+          "dd": -9.98,
+          "sharpe": 1.004,
+          "calmar": 1.36,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "tlt_lt_sma63",
+      "activePct": 45.9,
+      "res": {
+        "full": {
+          "ret": 351.61,
+          "cagr": 8.36,
+          "dd": -25.31,
+          "sharpe": 0.665,
+          "calmar": 0.33,
+          "trades": 123
+        },
+        "p1": {
+          "ret": 133.4,
+          "cagr": 10.89,
+          "dd": -25.31,
+          "sharpe": 0.728,
+          "calmar": 0.43,
+          "trades": 70
+        },
+        "p2": {
+          "ret": 25.01,
+          "cagr": 3.91,
+          "dd": -14.42,
+          "sharpe": 0.401,
+          "calmar": 0.271,
+          "trades": 36
+        },
+        "p3": {
+          "ret": 56.92,
+          "cagr": 9.93,
+          "dd": -12.69,
+          "sharpe": 0.909,
+          "calmar": 0.783,
+          "trades": 16
+        }
+      }
+    }
+  ],
+  "cap40Results": [
+    {
+      "name": "curve_10y2y<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "nfci>0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "nfci_rising",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "walcl_yoy<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "walcl_13w<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "dxy_spike>=1.03",
+      "activePct": 9.5,
+      "res": {
+        "full": {
+          "ret": 753.48,
+          "cagr": 12.1,
+          "dd": -19.22,
+          "sharpe": 0.855,
+          "calmar": 0.629,
+          "trades": 191
+        },
+        "p1": {
+          "ret": 151.46,
+          "cagr": 11.9,
+          "dd": -19.22,
+          "sharpe": 0.791,
+          "calmar": 0.619,
+          "trades": 103
+        },
+        "p2": {
+          "ret": 30.15,
+          "cagr": 4.64,
+          "dd": -18.04,
+          "sharpe": 0.423,
+          "calmar": 0.257,
+          "trades": 56
+        },
+        "p3": {
+          "ret": 164.37,
+          "cagr": 22.67,
+          "dd": -9.98,
+          "sharpe": 1.461,
+          "calmar": 2.272,
+          "trades": 31
+        }
+      }
+    },
+    {
+      "name": "dgs2_chg126>=75bp",
+      "activePct": 12.1,
+      "res": {
+        "full": {
+          "ret": 870.34,
+          "cagr": 12.86,
+          "dd": -21.42,
+          "sharpe": 0.889,
+          "calmar": 0.601,
+          "trades": 172
+        },
+        "p1": {
+          "ret": 175.5,
+          "cagr": 13.16,
+          "dd": -21.42,
+          "sharpe": 0.814,
+          "calmar": 0.614,
+          "trades": 86
+        },
+        "p2": {
+          "ret": 38.51,
+          "cagr": 5.76,
+          "dd": -18.04,
+          "sharpe": 0.515,
+          "calmar": 0.32,
+          "trades": 61
+        },
+        "p3": {
+          "ret": 157.8,
+          "cagr": 22.02,
+          "dd": -9.98,
+          "sharpe": 1.518,
+          "calmar": 2.207,
+          "trades": 24
+        }
+      }
+    },
+    {
+      "name": "acutis_def_z>=1.0",
+      "activePct": 7.7,
+      "res": {
+        "full": {
+          "ret": 832.08,
+          "cagr": 12.62,
+          "dd": -21.72,
+          "sharpe": 0.9,
+          "calmar": 0.581,
+          "trades": 169
+        },
+        "p1": {
+          "ret": 173.9,
+          "cagr": 13.08,
+          "dd": -21.72,
+          "sharpe": 0.863,
+          "calmar": 0.602,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 37.23,
+          "cagr": 5.6,
+          "dd": -20.56,
+          "sharpe": 0.512,
+          "calmar": 0.272,
+          "trades": 57
+        },
+        "p3": {
+          "ret": 151.39,
+          "cagr": 21.38,
+          "dd": -9.98,
+          "sharpe": 1.402,
+          "calmar": 2.143,
+          "trades": 31
+        }
+      }
+    },
+    {
+      "name": "tnx_chg20>=35bp",
+      "activePct": 7.9,
+      "res": {
+        "full": {
+          "ret": 714.86,
+          "cagr": 11.82,
+          "dd": -20.41,
+          "sharpe": 0.829,
+          "calmar": 0.579,
+          "trades": 227
+        },
+        "p1": {
+          "ret": 138.53,
+          "cagr": 11.19,
+          "dd": -20.37,
+          "sharpe": 0.729,
+          "calmar": 0.549,
+          "trades": 125
+        },
+        "p2": {
+          "ret": 23.89,
+          "cagr": 3.75,
+          "dd": -20.41,
+          "sharpe": 0.354,
+          "calmar": 0.184,
+          "trades": 60
+        },
+        "p3": {
+          "ret": 179.55,
+          "cagr": 24.12,
+          "dd": -9.98,
+          "sharpe": 1.587,
+          "calmar": 2.417,
+          "trades": 41
+        }
+      }
+    },
+    {
+      "name": "tlt_gt_sma63",
+      "activePct": 54.1,
+      "res": {
+        "full": {
+          "ret": 498.26,
+          "cagr": 9.99,
+          "dd": -17.43,
+          "sharpe": 0.871,
+          "calmar": 0.573,
+          "trades": 234
+        },
+        "p1": {
+          "ret": 148.28,
+          "cagr": 11.73,
+          "dd": -15.54,
+          "sharpe": 0.91,
+          "calmar": 0.755,
+          "trades": 99
+        },
+        "p2": {
+          "ret": 16.87,
+          "cagr": 2.72,
+          "dd": -17.43,
+          "sharpe": 0.351,
+          "calmar": 0.156,
+          "trades": 80
+        },
+        "p3": {
+          "ret": 109.02,
+          "cagr": 16.76,
+          "dd": -10.95,
+          "sharpe": 1.32,
+          "calmar": 1.531,
+          "trades": 54
+        }
+      }
+    },
+    {
+      "name": "tnx_chg63>=50bp",
+      "activePct": 12.8,
+      "res": {
+        "full": {
+          "ret": 758.97,
+          "cagr": 12.13,
+          "dd": -21.2,
+          "sharpe": 0.866,
+          "calmar": 0.572,
+          "trades": 202
+        },
+        "p1": {
+          "ret": 164.7,
+          "cagr": 12.61,
+          "dd": -21.2,
+          "sharpe": 0.813,
+          "calmar": 0.595,
+          "trades": 96
+        },
+        "p2": {
+          "ret": 24.21,
+          "cagr": 3.8,
+          "dd": -20.56,
+          "sharpe": 0.367,
+          "calmar": 0.185,
+          "trades": 59
+        },
+        "p3": {
+          "ret": 164.86,
+          "cagr": 22.72,
+          "dd": -9.98,
+          "sharpe": 1.569,
+          "calmar": 2.277,
+          "trades": 46
+        }
+      }
+    },
+    {
+      "name": "usdjpy_drop5<=-2%",
+      "activePct": 6.8,
+      "res": {
+        "full": {
+          "ret": 713.23,
+          "cagr": 11.81,
+          "dd": -21.17,
+          "sharpe": 0.823,
+          "calmar": 0.558,
+          "trades": 241
+        },
+        "p1": {
+          "ret": 168.24,
+          "cagr": 12.79,
+          "dd": -18.27,
+          "sharpe": 0.803,
+          "calmar": 0.7,
+          "trades": 114
+        },
+        "p2": {
+          "ret": 24.19,
+          "cagr": 3.8,
+          "dd": -20.03,
+          "sharpe": 0.366,
+          "calmar": 0.19,
+          "trades": 68
+        },
+        "p3": {
+          "ret": 147.48,
+          "cagr": 20.98,
+          "dd": -10.32,
+          "sharpe": 1.382,
+          "calmar": 2.033,
+          "trades": 58
+        }
+      }
+    },
+    {
+      "name": "curve_10y3m<0",
+      "activePct": 12.8,
+      "res": {
+        "full": {
+          "ret": 714.8,
+          "cagr": 11.82,
+          "dd": -21.2,
+          "sharpe": 0.823,
+          "calmar": 0.557,
+          "trades": 159
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 31.27,
+          "cagr": 4.79,
+          "dd": -19.33,
+          "sharpe": 0.431,
+          "calmar": 0.248,
+          "trades": 52
+        },
+        "p3": {
+          "ret": 111.31,
+          "cagr": 17.03,
+          "dd": -9.98,
+          "sharpe": 1.273,
+          "calmar": 1.707,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "xlu_spy_z>=1.5",
+      "activePct": 13.1,
+      "res": {
+        "full": {
+          "ret": 741.43,
+          "cagr": 12.01,
+          "dd": -21.76,
+          "sharpe": 0.863,
+          "calmar": 0.552,
+          "trades": 190
+        },
+        "p1": {
+          "ret": 188.02,
+          "cagr": 13.77,
+          "dd": -18.98,
+          "sharpe": 0.889,
+          "calmar": 0.726,
+          "trades": 98
+        },
+        "p2": {
+          "ret": 28.82,
+          "cagr": 4.45,
+          "dd": -21.76,
+          "sharpe": 0.424,
+          "calmar": 0.205,
+          "trades": 59
+        },
+        "p3": {
+          "ret": 129.91,
+          "cagr": 19.12,
+          "dd": -9.98,
+          "sharpe": 1.318,
+          "calmar": 1.917,
+          "trades": 32
+        }
+      }
+    },
+    {
+      "name": "usdjpy_drop10<=-3%",
+      "activePct": 5.8,
+      "res": {
+        "full": {
+          "ret": 700.31,
+          "cagr": 11.71,
+          "dd": -21.34,
+          "sharpe": 0.816,
+          "calmar": 0.549,
+          "trades": 218
+        },
+        "p1": {
+          "ret": 162.67,
+          "cagr": 12.5,
+          "dd": -21.34,
+          "sharpe": 0.787,
+          "calmar": 0.586,
+          "trades": 112
+        },
+        "p2": {
+          "ret": 24.11,
+          "cagr": 3.79,
+          "dd": -21.28,
+          "sharpe": 0.365,
+          "calmar": 0.178,
+          "trades": 60
+        },
+        "p3": {
+          "ret": 148.88,
+          "cagr": 21.12,
+          "dd": -11.14,
+          "sharpe": 1.388,
+          "calmar": 1.896,
+          "trades": 45
+        }
+      }
+    },
+    {
+      "name": "copper_gold_z<=-1.5",
+      "activePct": 20.1,
+      "res": {
+        "full": {
+          "ret": 517.97,
+          "cagr": 10.19,
+          "dd": -19.94,
+          "sharpe": 0.781,
+          "calmar": 0.511,
+          "trades": 190
+        },
+        "p1": {
+          "ret": 171.76,
+          "cagr": 12.97,
+          "dd": -19.24,
+          "sharpe": 0.88,
+          "calmar": 0.674,
+          "trades": 74
+        },
+        "p2": {
+          "ret": 13.2,
+          "cagr": 2.16,
+          "dd": -19.94,
+          "sharpe": 0.246,
+          "calmar": 0.108,
+          "trades": 61
+        },
+        "p3": {
+          "ret": 103.65,
+          "cagr": 16.12,
+          "dd": -9.98,
+          "sharpe": 1.184,
+          "calmar": 1.616,
+          "trades": 54
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_mom20>=5%",
+      "activePct": 15.6,
+      "res": {
+        "full": {
+          "ret": 708.38,
+          "cagr": 11.77,
+          "dd": -23.17,
+          "sharpe": 0.84,
+          "calmar": 0.508,
+          "trades": 223
+        },
+        "p1": {
+          "ret": 161.47,
+          "cagr": 12.44,
+          "dd": -23.17,
+          "sharpe": 0.804,
+          "calmar": 0.537,
+          "trades": 108
+        },
+        "p2": {
+          "ret": 28.96,
+          "cagr": 4.47,
+          "dd": -20.56,
+          "sharpe": 0.417,
+          "calmar": 0.218,
+          "trades": 66
+        },
+        "p3": {
+          "ret": 143.05,
+          "cagr": 20.52,
+          "dd": -9.91,
+          "sharpe": 1.419,
+          "calmar": 2.072,
+          "trades": 48
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_z>=1.0",
+      "activePct": 17.1,
+      "res": {
+        "full": {
+          "ret": 688.1,
+          "cagr": 11.62,
+          "dd": -23.05,
+          "sharpe": 0.869,
+          "calmar": 0.504,
+          "trades": 174
+        },
+        "p1": {
+          "ret": 161.8,
+          "cagr": 12.46,
+          "dd": -22.2,
+          "sharpe": 0.85,
+          "calmar": 0.561,
+          "trades": 90
+        },
+        "p2": {
+          "ret": 32.91,
+          "cagr": 5.02,
+          "dd": -23.05,
+          "sharpe": 0.494,
+          "calmar": 0.218,
+          "trades": 54
+        },
+        "p3": {
+          "ret": 129.62,
+          "cagr": 19.09,
+          "dd": -9.98,
+          "sharpe": 1.323,
+          "calmar": 1.913,
+          "trades": 29
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_z>=1.5",
+      "activePct": 9.3,
+      "res": {
+        "full": {
+          "ret": 682.25,
+          "cagr": 11.58,
+          "dd": -23.1,
+          "sharpe": 0.83,
+          "calmar": 0.501,
+          "trades": 177
+        },
+        "p1": {
+          "ret": 150.7,
+          "cagr": 11.86,
+          "dd": -23.1,
+          "sharpe": 0.784,
+          "calmar": 0.514,
+          "trades": 89
+        },
+        "p2": {
+          "ret": 30.36,
+          "cagr": 4.67,
+          "dd": -21.66,
+          "sharpe": 0.436,
+          "calmar": 0.215,
+          "trades": 57
+        },
+        "p3": {
+          "ret": 142.67,
+          "cagr": 20.48,
+          "dd": -9.98,
+          "sharpe": 1.365,
+          "calmar": 2.053,
+          "trades": 30
+        }
+      }
+    },
+    {
+      "name": "acutis_def_z>=0.5",
+      "activePct": 26.1,
+      "res": {
+        "full": {
+          "ret": 599.41,
+          "cagr": 10.91,
+          "dd": -22.15,
+          "sharpe": 0.86,
+          "calmar": 0.493,
+          "trades": 192
+        },
+        "p1": {
+          "ret": 150.08,
+          "cagr": 11.83,
+          "dd": -17.35,
+          "sharpe": 0.854,
+          "calmar": 0.682,
+          "trades": 97
+        },
+        "p2": {
+          "ret": 32.5,
+          "cagr": 4.96,
+          "dd": -22.15,
+          "sharpe": 0.504,
+          "calmar": 0.224,
+          "trades": 59
+        },
+        "p3": {
+          "ret": 113.99,
+          "cagr": 17.34,
+          "dd": -9.98,
+          "sharpe": 1.27,
+          "calmar": 1.738,
+          "trades": 35
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_gt_sma63",
+      "activePct": 39.9,
+      "res": {
+        "full": {
+          "ret": 444.72,
+          "cagr": 9.45,
+          "dd": -19.22,
+          "sharpe": 0.783,
+          "calmar": 0.492,
+          "trades": 230
+        },
+        "p1": {
+          "ret": 124.98,
+          "cagr": 10.4,
+          "dd": -19.22,
+          "sharpe": 0.8,
+          "calmar": 0.541,
+          "trades": 87
+        },
+        "p2": {
+          "ret": 29.12,
+          "cagr": 4.49,
+          "dd": -18.67,
+          "sharpe": 0.458,
+          "calmar": 0.241,
+          "trades": 95
+        },
+        "p3": {
+          "ret": 90.11,
+          "cagr": 14.46,
+          "dd": -9.98,
+          "sharpe": 1.128,
+          "calmar": 1.449,
+          "trades": 47
+        }
+      }
+    },
+    {
+      "name": "usdjpy_lt_sma63",
+      "activePct": 47.7,
+      "res": {
+        "full": {
+          "ret": 427.7,
+          "cagr": 9.26,
+          "dd": -19.71,
+          "sharpe": 0.8,
+          "calmar": 0.47,
+          "trades": 227
+        },
+        "p1": {
+          "ret": 116.67,
+          "cagr": 9.89,
+          "dd": -19.71,
+          "sharpe": 0.791,
+          "calmar": 0.502,
+          "trades": 107
+        },
+        "p2": {
+          "ret": 4.01,
+          "cagr": 0.68,
+          "dd": -18.86,
+          "sharpe": 0.12,
+          "calmar": 0.036,
+          "trades": 70
+        },
+        "p3": {
+          "ret": 137.41,
+          "cagr": 19.93,
+          "dd": -9.98,
+          "sharpe": 1.438,
+          "calmar": 1.997,
+          "trades": 49
+        }
+      }
+    },
+    {
+      "name": "copper_gold_mom20<=-5%",
+      "activePct": 21.5,
+      "res": {
+        "full": {
+          "ret": 510.12,
+          "cagr": 10.11,
+          "dd": -21.62,
+          "sharpe": 0.77,
+          "calmar": 0.468,
+          "trades": 247
+        },
+        "p1": {
+          "ret": 145.97,
+          "cagr": 11.6,
+          "dd": -21.62,
+          "sharpe": 0.811,
+          "calmar": 0.537,
+          "trades": 103
+        },
+        "p2": {
+          "ret": 32.24,
+          "cagr": 4.92,
+          "dd": -17.45,
+          "sharpe": 0.461,
+          "calmar": 0.282,
+          "trades": 83
+        },
+        "p3": {
+          "ret": 90.16,
+          "cagr": 14.46,
+          "dd": -9.98,
+          "sharpe": 1.057,
+          "calmar": 1.45,
+          "trades": 60
+        }
+      }
+    },
+    {
+      "name": "copper_gold_lt_sma63",
+      "activePct": 52.5,
+      "res": {
+        "full": {
+          "ret": 358.41,
+          "cagr": 8.45,
+          "dd": -18.07,
+          "sharpe": 0.737,
+          "calmar": 0.467,
+          "trades": 226
+        },
+        "p1": {
+          "ret": 141.22,
+          "cagr": 11.34,
+          "dd": -18.07,
+          "sharpe": 0.845,
+          "calmar": 0.627,
+          "trades": 83
+        },
+        "p2": {
+          "ret": 14.61,
+          "cagr": 2.37,
+          "dd": -14.12,
+          "sharpe": 0.293,
+          "calmar": 0.168,
+          "trades": 76
+        },
+        "p3": {
+          "ret": 68.09,
+          "cagr": 11.53,
+          "dd": -9.98,
+          "sharpe": 1.045,
+          "calmar": 1.156,
+          "trades": 66
+        }
+      }
+    },
+    {
+      "name": "xlu_spy_gt_sma63",
+      "activePct": 43.8,
+      "res": {
+        "full": {
+          "ret": 413.8,
+          "cagr": 9.11,
+          "dd": -19.95,
+          "sharpe": 0.765,
+          "calmar": 0.457,
+          "trades": 233
+        },
+        "p1": {
+          "ret": 115.07,
+          "cagr": 9.79,
+          "dd": -19.95,
+          "sharpe": 0.756,
+          "calmar": 0.491,
+          "trades": 92
+        },
+        "p2": {
+          "ret": 27.69,
+          "cagr": 4.29,
+          "dd": -15.3,
+          "sharpe": 0.456,
+          "calmar": 0.281,
+          "trades": 88
+        },
+        "p3": {
+          "ret": 89.67,
+          "cagr": 14.4,
+          "dd": -10.56,
+          "sharpe": 1.14,
+          "calmar": 1.364,
+          "trades": 52
+        }
+      }
+    },
+    {
+      "name": "copper_gold_z<=-1.0",
+      "activePct": 34.8,
+      "res": {
+        "full": {
+          "ret": 457.39,
+          "cagr": 9.58,
+          "dd": -21.13,
+          "sharpe": 0.789,
+          "calmar": 0.453,
+          "trades": 201
+        },
+        "p1": {
+          "ret": 154.14,
+          "cagr": 12.05,
+          "dd": -19.24,
+          "sharpe": 0.854,
+          "calmar": 0.626,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 19.71,
+          "cagr": 3.14,
+          "dd": -21.13,
+          "sharpe": 0.359,
+          "calmar": 0.149,
+          "trades": 54
+        },
+        "p3": {
+          "ret": 85.75,
+          "cagr": 13.9,
+          "dd": -9.98,
+          "sharpe": 1.167,
+          "calmar": 1.393,
+          "trades": 66
+        }
+      }
+    },
+    {
+      "name": "tlt_lt_sma63",
+      "activePct": 45.9,
+      "res": {
+        "full": {
+          "ret": 274.26,
+          "cagr": 7.28,
+          "dd": -23.15,
+          "sharpe": 0.664,
+          "calmar": 0.315,
+          "trades": 251
+        },
+        "p1": {
+          "ret": 59.56,
+          "cagr": 5.86,
+          "dd": -23.15,
+          "sharpe": 0.499,
+          "calmar": 0.253,
+          "trades": 124
+        },
+        "p2": {
+          "ret": 33.81,
+          "cagr": 5.14,
+          "dd": -12.31,
+          "sharpe": 0.546,
+          "calmar": 0.417,
+          "trades": 79
+        },
+        "p3": {
+          "ret": 77.71,
+          "cagr": 12.85,
+          "dd": -9.98,
+          "sharpe": 1.218,
+          "calmar": 1.288,
+          "trades": 47
+        }
+      }
+    }
+  ],
+  "zeroResults": [
+    {
+      "name": "dxy_spike>=1.03",
+      "activePct": 9.5,
+      "res": {
+        "full": {
+          "ret": 690.46,
+          "cagr": 11.64,
+          "dd": -17.72,
+          "sharpe": 0.842,
+          "calmar": 0.657,
+          "trades": 187
+        },
+        "p1": {
+          "ret": 134.59,
+          "cagr": 10.96,
+          "dd": -17.72,
+          "sharpe": 0.758,
+          "calmar": 0.618,
+          "trades": 104
+        },
+        "p2": {
+          "ret": 32.44,
+          "cagr": 4.95,
+          "dd": -16.35,
+          "sharpe": 0.448,
+          "calmar": 0.303,
+          "trades": 53
+        },
+        "p3": {
+          "ret": 154.42,
+          "cagr": 21.68,
+          "dd": -10.01,
+          "sharpe": 1.421,
+          "calmar": 2.166,
+          "trades": 30
+        }
+      }
+    },
+    {
+      "name": "curve_10y2y<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "nfci>0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "nfci_rising",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "walcl_yoy<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "walcl_13w<0",
+      "activePct": 0,
+      "res": {
+        "full": {
+          "ret": 951.05,
+          "cagr": 13.35,
+          "dd": -21.2,
+          "sharpe": 0.89,
+          "calmar": 0.629,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 29.28,
+          "cagr": 4.52,
+          "dd": -20.56,
+          "sharpe": 0.409,
+          "calmar": 0.22,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "acutis_def_z>=1.0",
+      "activePct": 7.7,
+      "res": {
+        "full": {
+          "ret": 823.08,
+          "cagr": 12.56,
+          "dd": -20.56,
+          "sharpe": 0.917,
+          "calmar": 0.611,
+          "trades": 165
+        },
+        "p1": {
+          "ret": 183.58,
+          "cagr": 13.56,
+          "dd": -17.72,
+          "sharpe": 0.919,
+          "calmar": 0.765,
+          "trades": 79
+        },
+        "p2": {
+          "ret": 41.91,
+          "cagr": 6.21,
+          "dd": -20.56,
+          "sharpe": 0.569,
+          "calmar": 0.302,
+          "trades": 54
+        },
+        "p3": {
+          "ret": 132.54,
+          "cagr": 19.41,
+          "dd": -9.98,
+          "sharpe": 1.302,
+          "calmar": 1.945,
+          "trades": 31
+        }
+      }
+    },
+    {
+      "name": "dgs2_chg126>=75bp",
+      "activePct": 12.1,
+      "res": {
+        "full": {
+          "ret": 821.07,
+          "cagr": 12.55,
+          "dd": -21.56,
+          "sharpe": 0.879,
+          "calmar": 0.582,
+          "trades": 164
+        },
+        "p1": {
+          "ret": 157.49,
+          "cagr": 12.23,
+          "dd": -21.56,
+          "sharpe": 0.769,
+          "calmar": 0.567,
+          "trades": 86
+        },
+        "p2": {
+          "ret": 44.81,
+          "cagr": 6.58,
+          "dd": -16.35,
+          "sharpe": 0.581,
+          "calmar": 0.402,
+          "trades": 57
+        },
+        "p3": {
+          "ret": 150.43,
+          "cagr": 21.28,
+          "dd": -9.98,
+          "sharpe": 1.517,
+          "calmar": 2.133,
+          "trades": 20
+        }
+      }
+    },
+    {
+      "name": "tnx_chg63>=50bp",
+      "activePct": 12.8,
+      "res": {
+        "full": {
+          "ret": 618.18,
+          "cagr": 11.07,
+          "dd": -20.56,
+          "sharpe": 0.813,
+          "calmar": 0.539,
+          "trades": 196
+        },
+        "p1": {
+          "ret": 141.46,
+          "cagr": 11.35,
+          "dd": -19.89,
+          "sharpe": 0.755,
+          "calmar": 0.571,
+          "trades": 94
+        },
+        "p2": {
+          "ret": 19.41,
+          "cagr": 3.1,
+          "dd": -20.56,
+          "sharpe": 0.314,
+          "calmar": 0.151,
+          "trades": 55
+        },
+        "p3": {
+          "ret": 152.52,
+          "cagr": 21.49,
+          "dd": -9.98,
+          "sharpe": 1.543,
+          "calmar": 2.154,
+          "trades": 46
+        }
+      }
+    },
+    {
+      "name": "tnx_chg20>=35bp",
+      "activePct": 7.9,
+      "res": {
+        "full": {
+          "ret": 584.62,
+          "cagr": 10.79,
+          "dd": -20.31,
+          "sharpe": 0.776,
+          "calmar": 0.531,
+          "trades": 227
+        },
+        "p1": {
+          "ret": 119.06,
+          "cagr": 10.04,
+          "dd": -18.51,
+          "sharpe": 0.675,
+          "calmar": 0.542,
+          "trades": 125
+        },
+        "p2": {
+          "ret": 19.06,
+          "cagr": 3.05,
+          "dd": -20.31,
+          "sharpe": 0.3,
+          "calmar": 0.15,
+          "trades": 59
+        },
+        "p3": {
+          "ret": 166.12,
+          "cagr": 22.84,
+          "dd": -9.98,
+          "sharpe": 1.542,
+          "calmar": 2.289,
+          "trades": 42
+        }
+      }
+    },
+    {
+      "name": "xlu_spy_z>=1.5",
+      "activePct": 13.1,
+      "res": {
+        "full": {
+          "ret": 689.79,
+          "cagr": 11.63,
+          "dd": -22.74,
+          "sharpe": 0.862,
+          "calmar": 0.512,
+          "trades": 180
+        },
+        "p1": {
+          "ret": 208.35,
+          "cagr": 14.72,
+          "dd": -12.69,
+          "sharpe": 0.974,
+          "calmar": 1.16,
+          "trades": 97
+        },
+        "p2": {
+          "ret": 27.1,
+          "cagr": 4.21,
+          "dd": -22.74,
+          "sharpe": 0.409,
+          "calmar": 0.185,
+          "trades": 54
+        },
+        "p3": {
+          "ret": 104.3,
+          "cagr": 16.2,
+          "dd": -9.98,
+          "sharpe": 1.164,
+          "calmar": 1.624,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "curve_10y3m<0",
+      "activePct": 12.8,
+      "res": {
+        "full": {
+          "ret": 582.87,
+          "cagr": 10.77,
+          "dd": -21.2,
+          "sharpe": 0.764,
+          "calmar": 0.508,
+          "trades": 156
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 32.6,
+          "cagr": 4.97,
+          "dd": -18.51,
+          "sharpe": 0.445,
+          "calmar": 0.269,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 75.32,
+          "cagr": 12.52,
+          "dd": -9.98,
+          "sharpe": 1.003,
+          "calmar": 1.255,
+          "trades": 24
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_mom20>=5%",
+      "activePct": 15.6,
+      "res": {
+        "full": {
+          "ret": 617.84,
+          "cagr": 11.07,
+          "dd": -22.28,
+          "sharpe": 0.816,
+          "calmar": 0.497,
+          "trades": 221
+        },
+        "p1": {
+          "ret": 149.78,
+          "cagr": 11.81,
+          "dd": -22.28,
+          "sharpe": 0.789,
+          "calmar": 0.53,
+          "trades": 110
+        },
+        "p2": {
+          "ret": 26.58,
+          "cagr": 4.14,
+          "dd": -20.56,
+          "sharpe": 0.396,
+          "calmar": 0.201,
+          "trades": 64
+        },
+        "p3": {
+          "ret": 127.04,
+          "cagr": 18.81,
+          "dd": -9.73,
+          "sharpe": 1.363,
+          "calmar": 1.933,
+          "trades": 47
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_z>=1.5",
+      "activePct": 9.3,
+      "res": {
+        "full": {
+          "ret": 590.69,
+          "cagr": 10.84,
+          "dd": -22.39,
+          "sharpe": 0.801,
+          "calmar": 0.484,
+          "trades": 172
+        },
+        "p1": {
+          "ret": 135.73,
+          "cagr": 11.03,
+          "dd": -19.75,
+          "sharpe": 0.758,
+          "calmar": 0.558,
+          "trades": 91
+        },
+        "p2": {
+          "ret": 30.76,
+          "cagr": 4.72,
+          "dd": -22.39,
+          "sharpe": 0.445,
+          "calmar": 0.211,
+          "trades": 53
+        },
+        "p3": {
+          "ret": 127.17,
+          "cagr": 18.82,
+          "dd": -9.98,
+          "sharpe": 1.286,
+          "calmar": 1.887,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "name": "usdjpy_drop10<=-3%",
+      "activePct": 5.8,
+      "res": {
+        "full": {
+          "ret": 528.71,
+          "cagr": 10.29,
+          "dd": -21.76,
+          "sharpe": 0.739,
+          "calmar": 0.473,
+          "trades": 220
+        },
+        "p1": {
+          "ret": 134.87,
+          "cagr": 10.98,
+          "dd": -20.66,
+          "sharpe": 0.715,
+          "calmar": 0.531,
+          "trades": 116
+        },
+        "p2": {
+          "ret": 18.89,
+          "cagr": 3.02,
+          "dd": -21.76,
+          "sharpe": 0.307,
+          "calmar": 0.139,
+          "trades": 57
+        },
+        "p3": {
+          "ret": 128.26,
+          "cagr": 18.94,
+          "dd": -13.54,
+          "sharpe": 1.272,
+          "calmar": 1.399,
+          "trades": 46
+        }
+      }
+    },
+    {
+      "name": "usdjpy_drop5<=-2%",
+      "activePct": 6.8,
+      "res": {
+        "full": {
+          "ret": 572.3,
+          "cagr": 10.68,
+          "dd": -22.79,
+          "sharpe": 0.77,
+          "calmar": 0.469,
+          "trades": 246
+        },
+        "p1": {
+          "ret": 151.6,
+          "cagr": 11.91,
+          "dd": -14.47,
+          "sharpe": 0.774,
+          "calmar": 0.823,
+          "trades": 121
+        },
+        "p2": {
+          "ret": 18.78,
+          "cagr": 3,
+          "dd": -19.7,
+          "sharpe": 0.308,
+          "calmar": 0.153,
+          "trades": 64
+        },
+        "p3": {
+          "ret": 128.06,
+          "cagr": 18.92,
+          "dd": -11.93,
+          "sharpe": 1.275,
+          "calmar": 1.586,
+          "trades": 60
+        }
+      }
+    },
+    {
+      "name": "copper_gold_mom20<=-5%",
+      "activePct": 21.5,
+      "res": {
+        "full": {
+          "ret": 332.8,
+          "cagr": 8.11,
+          "dd": -17.77,
+          "sharpe": 0.663,
+          "calmar": 0.457,
+          "trades": 244
+        },
+        "p1": {
+          "ret": 124.33,
+          "cagr": 10.36,
+          "dd": -14.36,
+          "sharpe": 0.779,
+          "calmar": 0.721,
+          "trades": 105
+        },
+        "p2": {
+          "ret": 31.12,
+          "cagr": 4.77,
+          "dd": -17.28,
+          "sharpe": 0.457,
+          "calmar": 0.276,
+          "trades": 78
+        },
+        "p3": {
+          "ret": 47.15,
+          "cagr": 8.46,
+          "dd": -9.98,
+          "sharpe": 0.683,
+          "calmar": 0.848,
+          "trades": 61
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_z>=1.0",
+      "activePct": 17.1,
+      "res": {
+        "full": {
+          "ret": 611.33,
+          "cagr": 11.01,
+          "dd": -24.72,
+          "sharpe": 0.859,
+          "calmar": 0.445,
+          "trades": 162
+        },
+        "p1": {
+          "ret": 158.74,
+          "cagr": 12.29,
+          "dd": -16.05,
+          "sharpe": 0.878,
+          "calmar": 0.766,
+          "trades": 91
+        },
+        "p2": {
+          "ret": 34.69,
+          "cagr": 5.26,
+          "dd": -24.72,
+          "sharpe": 0.528,
+          "calmar": 0.213,
+          "trades": 47
+        },
+        "p3": {
+          "ret": 106.94,
+          "cagr": 16.52,
+          "dd": -9.98,
+          "sharpe": 1.193,
+          "calmar": 1.655,
+          "trades": 23
+        }
+      }
+    },
+    {
+      "name": "acutis_def_z>=0.5",
+      "activePct": 26.1,
+      "res": {
+        "full": {
+          "ret": 505.32,
+          "cagr": 10.06,
+          "dd": -23.55,
+          "sharpe": 0.846,
+          "calmar": 0.427,
+          "trades": 171
+        },
+        "p1": {
+          "ret": 143.49,
+          "cagr": 11.47,
+          "dd": -12.69,
+          "sharpe": 0.889,
+          "calmar": 0.904,
+          "trades": 95
+        },
+        "p2": {
+          "ret": 33.42,
+          "cagr": 5.08,
+          "dd": -23.55,
+          "sharpe": 0.537,
+          "calmar": 0.216,
+          "trades": 48
+        },
+        "p3": {
+          "ret": 86.33,
+          "cagr": 13.97,
+          "dd": -9.98,
+          "sharpe": 1.089,
+          "calmar": 1.401,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "xlu_qqq_gt_sma63",
+      "activePct": 39.9,
+      "res": {
+        "full": {
+          "ret": 267.43,
+          "cagr": 7.18,
+          "dd": -17.6,
+          "sharpe": 0.664,
+          "calmar": 0.408,
+          "trades": 206
+        },
+        "p1": {
+          "ret": 98.82,
+          "cagr": 8.74,
+          "dd": -16.88,
+          "sharpe": 0.759,
+          "calmar": 0.518,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 21.63,
+          "cagr": 3.43,
+          "dd": -17.6,
+          "sharpe": 0.379,
+          "calmar": 0.195,
+          "trades": 85
+        },
+        "p3": {
+          "ret": 51.93,
+          "cagr": 9.19,
+          "dd": -10.25,
+          "sharpe": 0.806,
+          "calmar": 0.897,
+          "trades": 41
+        }
+      }
+    },
+    {
+      "name": "xlu_spy_gt_sma63",
+      "activePct": 43.8,
+      "res": {
+        "full": {
+          "ret": 225.55,
+          "cagr": 6.49,
+          "dd": -16.75,
+          "sharpe": 0.618,
+          "calmar": 0.387,
+          "trades": 203
+        },
+        "p1": {
+          "ret": 78.7,
+          "cagr": 7.34,
+          "dd": -16.75,
+          "sharpe": 0.649,
+          "calmar": 0.438,
+          "trades": 84
+        },
+        "p2": {
+          "ret": 22.12,
+          "cagr": 3.5,
+          "dd": -13.43,
+          "sharpe": 0.405,
+          "calmar": 0.26,
+          "trades": 74
+        },
+        "p3": {
+          "ret": 49.18,
+          "cagr": 8.77,
+          "dd": -10.65,
+          "sharpe": 0.788,
+          "calmar": 0.823,
+          "trades": 45
+        }
+      }
+    },
+    {
+      "name": "tlt_gt_sma63",
+      "activePct": 54.1,
+      "res": {
+        "full": {
+          "ret": 327.12,
+          "cagr": 8.04,
+          "dd": -20.94,
+          "sharpe": 0.802,
+          "calmar": 0.384,
+          "trades": 198
+        },
+        "p1": {
+          "ret": 136.89,
+          "cagr": 11.09,
+          "dd": -12.07,
+          "sharpe": 0.982,
+          "calmar": 0.919,
+          "trades": 86
+        },
+        "p2": {
+          "ret": 5.51,
+          "cagr": 0.93,
+          "dd": -20.94,
+          "sharpe": 0.163,
+          "calmar": 0.044,
+          "trades": 60
+        },
+        "p3": {
+          "ret": 70.89,
+          "cagr": 11.92,
+          "dd": -11.84,
+          "sharpe": 1.041,
+          "calmar": 1.007,
+          "trades": 52
+        }
+      }
+    },
+    {
+      "name": "copper_gold_z<=-1.5",
+      "activePct": 20.1,
+      "res": {
+        "full": {
+          "ret": 368.87,
+          "cagr": 8.58,
+          "dd": -25.21,
+          "sharpe": 0.699,
+          "calmar": 0.34,
+          "trades": 175
+        },
+        "p1": {
+          "ret": 177.72,
+          "cagr": 13.27,
+          "dd": -13.01,
+          "sharpe": 0.937,
+          "calmar": 1.02,
+          "trades": 72
+        },
+        "p2": {
+          "ret": 2.02,
+          "cagr": 0.34,
+          "dd": -25.21,
+          "sharpe": 0.086,
+          "calmar": 0.014,
+          "trades": 53
+        },
+        "p3": {
+          "ret": 65.49,
+          "cagr": 11.17,
+          "dd": -9.98,
+          "sharpe": 0.89,
+          "calmar": 1.119,
+          "trades": 50
+        }
+      }
+    },
+    {
+      "name": "copper_gold_lt_sma63",
+      "activePct": 52.5,
+      "res": {
+        "full": {
+          "ret": 183.35,
+          "cagr": 5.7,
+          "dd": -17.49,
+          "sharpe": 0.574,
+          "calmar": 0.326,
+          "trades": 189
+        },
+        "p1": {
+          "ret": 127.38,
+          "cagr": 10.54,
+          "dd": -17.49,
+          "sharpe": 0.868,
+          "calmar": 0.603,
+          "trades": 73
+        },
+        "p2": {
+          "ret": 2.19,
+          "cagr": 0.37,
+          "dd": -15.87,
+          "sharpe": 0.087,
+          "calmar": 0.024,
+          "trades": 58
+        },
+        "p3": {
+          "ret": 21.94,
+          "cagr": 4.26,
+          "dd": -9.98,
+          "sharpe": 0.481,
+          "calmar": 0.427,
+          "trades": 58
+        }
+      }
+    },
+    {
+      "name": "copper_gold_z<=-1.0",
+      "activePct": 34.8,
+      "res": {
+        "full": {
+          "ret": 308.22,
+          "cagr": 7.78,
+          "dd": -26.27,
+          "sharpe": 0.703,
+          "calmar": 0.296,
+          "trades": 174
+        },
+        "p1": {
+          "ret": 153.59,
+          "cagr": 12.02,
+          "dd": -13.01,
+          "sharpe": 0.907,
+          "calmar": 0.924,
+          "trades": 74
+        },
+        "p2": {
+          "ret": 12.35,
+          "cagr": 2.02,
+          "dd": -26.27,
+          "sharpe": 0.264,
+          "calmar": 0.077,
+          "trades": 39
+        },
+        "p3": {
+          "ret": 43.29,
+          "cagr": 7.85,
+          "dd": -9.98,
+          "sharpe": 0.761,
+          "calmar": 0.787,
+          "trades": 61
+        }
+      }
+    },
+    {
+      "name": "usdjpy_lt_sma63",
+      "activePct": 47.7,
+      "res": {
+        "full": {
+          "ret": 231.6,
+          "cagr": 6.59,
+          "dd": -26.46,
+          "sharpe": 0.653,
+          "calmar": 0.249,
+          "trades": 196
+        },
+        "p1": {
+          "ret": 83.85,
+          "cagr": 7.71,
+          "dd": -14,
+          "sharpe": 0.721,
+          "calmar": 0.551,
+          "trades": 93
+        },
+        "p2": {
+          "ret": -15.6,
+          "cagr": -2.88,
+          "dd": -26.46,
+          "sharpe": -0.348,
+          "calmar": -0.109,
+          "trades": 57
+        },
+        "p3": {
+          "ret": 113.71,
+          "cagr": 17.31,
+          "dd": -9.98,
+          "sharpe": 1.317,
+          "calmar": 1.735,
+          "trades": 46
+        }
+      }
+    },
+    {
+      "name": "tlt_lt_sma63",
+      "activePct": 45.9,
+      "res": {
+        "full": {
+          "ret": 88.9,
+          "cagr": 3.45,
+          "dd": -20.11,
+          "sharpe": 0.381,
+          "calmar": 0.171,
+          "trades": 220
+        },
+        "p1": {
+          "ret": 15.12,
+          "cagr": 1.73,
+          "dd": -20.11,
+          "sharpe": 0.205,
+          "calmar": 0.086,
+          "trades": 117
+        },
+        "p2": {
+          "ret": 31.01,
+          "cagr": 4.76,
+          "dd": -12.31,
+          "sharpe": 0.55,
+          "calmar": 0.386,
+          "trades": 62
+        },
+        "p3": {
+          "ret": 25.25,
+          "cagr": 4.85,
+          "dd": -13.08,
+          "sharpe": 0.594,
+          "calmar": 0.371,
+          "trades": 41
+        }
+      }
+    }
+  ],
+  "ablationResults": [
+    {
+      "name": "drop atrShock",
+      "res": {
+        "full": {
+          "ret": 614.89,
+          "cagr": 11.04,
+          "dd": -31.93,
+          "sharpe": 0.701,
+          "calmar": 0.346,
+          "trades": 144
+        },
+        "p1": {
+          "ret": 102.01,
+          "cagr": 8.96,
+          "dd": -31.93,
+          "sharpe": 0.55,
+          "calmar": 0.28,
+          "trades": 76
+        },
+        "p2": {
+          "ret": 53.19,
+          "cagr": 7.61,
+          "dd": -18.82,
+          "sharpe": 0.58,
+          "calmar": 0.405,
+          "trades": 43
+        },
+        "p3": {
+          "ret": 132.46,
+          "cagr": 19.4,
+          "dd": -16.69,
+          "sharpe": 1.154,
+          "calmar": 1.162,
+          "trades": 27
+        }
+      }
+    },
+    {
+      "name": "drop vixSpike",
+      "res": {
+        "full": {
+          "ret": 848.57,
+          "cagr": 12.73,
+          "dd": -24.71,
+          "sharpe": 0.841,
+          "calmar": 0.515,
+          "trades": 160
+        },
+        "p1": {
+          "ret": 177.71,
+          "cagr": 13.27,
+          "dd": -24.71,
+          "sharpe": 0.802,
+          "calmar": 0.537,
+          "trades": 79
+        },
+        "p2": {
+          "ret": 35.65,
+          "cagr": 5.38,
+          "dd": -18.19,
+          "sharpe": 0.461,
+          "calmar": 0.296,
+          "trades": 52
+        },
+        "p3": {
+          "ret": 155.28,
+          "cagr": 21.77,
+          "dd": -10.2,
+          "sharpe": 1.361,
+          "calmar": 2.134,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "drop rv5",
+      "res": {
+        "full": {
+          "ret": 804.86,
+          "cagr": 12.45,
+          "dd": -27.29,
+          "sharpe": 0.828,
+          "calmar": 0.456,
+          "trades": 150
+        },
+        "p1": {
+          "ret": 158.18,
+          "cagr": 12.26,
+          "dd": -27.29,
+          "sharpe": 0.745,
+          "calmar": 0.45,
+          "trades": 72
+        },
+        "p2": {
+          "ret": 28.76,
+          "cagr": 4.44,
+          "dd": -20.56,
+          "sharpe": 0.403,
+          "calmar": 0.216,
+          "trades": 49
+        },
+        "p3": {
+          "ret": 175.95,
+          "cagr": 23.78,
+          "dd": -10.16,
+          "sharpe": 1.489,
+          "calmar": 2.34,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "drop elevated",
+      "res": {
+        "full": {
+          "ret": 975.74,
+          "cagr": 13.49,
+          "dd": -26.28,
+          "sharpe": 0.879,
+          "calmar": 0.513,
+          "trades": 147
+        },
+        "p1": {
+          "ret": 187.01,
+          "cagr": 13.72,
+          "dd": -26.28,
+          "sharpe": 0.809,
+          "calmar": 0.522,
+          "trades": 73
+        },
+        "p2": {
+          "ret": 34.45,
+          "cagr": 5.22,
+          "dd": -20.56,
+          "sharpe": 0.464,
+          "calmar": 0.254,
+          "trades": 47
+        },
+        "p3": {
+          "ret": 182.62,
+          "cagr": 24.4,
+          "dd": -12.55,
+          "sharpe": 1.495,
+          "calmar": 1.945,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "drop vixRecovery",
+      "res": {
+        "full": {
+          "ret": 869.15,
+          "cagr": 12.86,
+          "dd": -22.46,
+          "sharpe": 0.87,
+          "calmar": 0.573,
+          "trades": 149
+        },
+        "p1": {
+          "ret": 196.41,
+          "cagr": 14.17,
+          "dd": -20.8,
+          "sharpe": 0.863,
+          "calmar": 0.681,
+          "trades": 75
+        },
+        "p2": {
+          "ret": 24.98,
+          "cagr": 3.91,
+          "dd": -22.46,
+          "sharpe": 0.365,
+          "calmar": 0.174,
+          "trades": 45
+        },
+        "p3": {
+          "ret": 165.23,
+          "cagr": 22.75,
+          "dd": -9.98,
+          "sharpe": 1.467,
+          "calmar": 2.281,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "drop rsiRecovery",
+      "res": {
+        "full": {
+          "ret": 883.64,
+          "cagr": 12.95,
+          "dd": -21.69,
+          "sharpe": 0.87,
+          "calmar": 0.597,
+          "trades": 158
+        },
+        "p1": {
+          "ret": 183.54,
+          "cagr": 13.56,
+          "dd": -21.2,
+          "sharpe": 0.827,
+          "calmar": 0.639,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 26.78,
+          "cagr": 4.17,
+          "dd": -20.56,
+          "sharpe": 0.383,
+          "calmar": 0.203,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 177.41,
+          "cagr": 23.92,
+          "dd": -9.98,
+          "sharpe": 1.516,
+          "calmar": 2.397,
+          "trades": 26
+        }
+      }
+    },
+    {
+      "name": "drop creditOk",
+      "res": {
+        "full": {
+          "ret": 911.99,
+          "cagr": 13.12,
+          "dd": -26.86,
+          "sharpe": 0.872,
+          "calmar": 0.488,
+          "trades": 165
+        },
+        "p1": {
+          "ret": 190.04,
+          "cagr": 13.87,
+          "dd": -26.86,
+          "sharpe": 0.833,
+          "calmar": 0.516,
+          "trades": 85
+        },
+        "p2": {
+          "ret": 27.8,
+          "cagr": 4.31,
+          "dd": -20.56,
+          "sharpe": 0.393,
+          "calmar": 0.21,
+          "trades": 51
+        },
+        "p3": {
+          "ret": 176.78,
+          "cagr": 23.86,
+          "dd": -9.98,
+          "sharpe": 1.499,
+          "calmar": 2.391,
+          "trades": 28
+        }
+      }
+    },
+    {
+      "name": "drop weeklyDir",
+      "res": {
+        "full": {
+          "ret": 688.95,
+          "cagr": 11.63,
+          "dd": -34.45,
+          "sharpe": 0.822,
+          "calmar": 0.338,
+          "trades": 125
+        },
+        "p1": {
+          "ret": 108.95,
+          "cagr": 9.4,
+          "dd": -34.45,
+          "sharpe": 0.624,
+          "calmar": 0.273,
+          "trades": 59
+        },
+        "p2": {
+          "ret": 34.78,
+          "cagr": 5.27,
+          "dd": -21.76,
+          "sharpe": 0.487,
+          "calmar": 0.242,
+          "trades": 43
+        },
+        "p3": {
+          "ret": 180.14,
+          "cagr": 24.17,
+          "dd": -9.89,
+          "sharpe": 1.608,
+          "calmar": 2.443,
+          "trades": 23
+        }
+      }
+    },
+    {
+      "name": "drop sma200Hold",
+      "res": {
+        "full": {
+          "ret": 910.48,
+          "cagr": 13.11,
+          "dd": -27.76,
+          "sharpe": 0.808,
+          "calmar": 0.472,
+          "trades": 221
+        },
+        "p1": {
+          "ret": 176.41,
+          "cagr": 13.2,
+          "dd": -27.76,
+          "sharpe": 0.764,
+          "calmar": 0.476,
+          "trades": 101
+        },
+        "p2": {
+          "ret": 39.22,
+          "cagr": 5.86,
+          "dd": -21.01,
+          "sharpe": 0.462,
+          "calmar": 0.279,
+          "trades": 72
+        },
+        "p3": {
+          "ret": 161.57,
+          "cagr": 22.4,
+          "dd": -11.03,
+          "sharpe": 1.266,
+          "calmar": 2.03,
+          "trades": 48
+        }
+      }
+    },
+    {
+      "name": "drop volDerivativesHold",
+      "res": {
+        "full": {
+          "ret": 824.06,
+          "cagr": 12.57,
+          "dd": -26.18,
+          "sharpe": 0.836,
+          "calmar": 0.48,
+          "trades": 164
+        },
+        "p1": {
+          "ret": 197.79,
+          "cagr": 14.24,
+          "dd": -21.2,
+          "sharpe": 0.859,
+          "calmar": 0.671,
+          "trades": 80
+        },
+        "p2": {
+          "ret": 13.99,
+          "cagr": 2.28,
+          "dd": -26.18,
+          "sharpe": 0.234,
+          "calmar": 0.087,
+          "trades": 55
+        },
+        "p3": {
+          "ret": 175.98,
+          "cagr": 23.78,
+          "dd": -9.98,
+          "sharpe": 1.495,
+          "calmar": 2.384,
+          "trades": 28
+        }
+      }
+    }
+  ]
+}

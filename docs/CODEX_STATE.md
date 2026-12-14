@@ -1,5 +1,235 @@
 # Codex State
 
+## 2026-12-14 Auxiliary freshness and research chart
+
+Local production preview on 127.0.0.1:3000 serves all ten feeds through
+2026-12-11, the last completed session checked. Forced refresh returned 200
+with zero gaps over 20 sessions and ETag revalidation returned 304.
+Added 28 breadth and MOF sessions and 23 VI sessions. The immutable snapshot
+is unchanged. All 228 source checkpoints verified and replayed exactly
+(97.3 MiB peak process RSS). Simulated simultaneous loss on December 8
+recovered exactly. No pending seed work. Re-run npx tsx scripts/refresh-trend-japan.ts
+after interruption and rebuild. See DEBUGGING.md for visibility, cache,
+membership review, provider and holiday limitations.
+
+Research chart omits core strategy price lines at configuration assembly.
+Desktop Edge confirmed the breadth and spread chart tails and a Bollinger
+Directed core with RSI tactical leg retained trade markers without core
+legend entries. A separate saved-cycle history/version guard appeared in
+the isolated session. Its rules and account records were not reset.
+
+npm test passed 594 unit tests, production build and seven rendered tests.
+The final shared-outage test was added during that run. All eight focused
+tests and a separate final typecheck passed. No signal or execution rule changed.
+
+## 2026-12-13 Restored three historical cycle tests
+
+The required test fixture and shared loader now travel with the two
+policy suites. The source hash matched the archived v10 and v11 records.
+See DATA_SOURCES.md for the backup and DEBUGGING.md for the replay command.
+The bounded fixture is complete and stateless. Interruptions require only a
+fresh test run. The v10 and v11 reports reproduced 129 and 128 fills and
+the original exact return assertions. Serialized resumes matched.
+
+All 16 focused tests passed with a 512 MiB heap bound. Simulated missing,
+changed and oversized inputs were rejected. Type checking, scoped lint,
+587 unit tests and six rendered-page tests passed with no skips. The page
+tests reused the existing build. No application code or accounts changed.
+
+## 2026-12-13 V5-Opt Plan B active
+
+- The selected five-session realized-volatility warning now reduces full
+  exposure to 10% (orange) at the next open. Other warnings stay at 40%.
+  Recovery holds preserve the published weight. ATR exits still clear it.
+  The archived reference, cycle account and trading rules are unchanged.
+- The [Plan B check](../research/nikkei-recovery/README.md) completed
+  300 cases before adoption, including pause/resume after two cases.
+  All metrics were identical after integration. Production matched all
+  targets and effective allocations, three historical prefixes and all
+  12 warning starts. Chart bands cover 129 sessions through 2026-12-11.
+  The eight-stage historical validation also matched its prior results.
+  For research recovery rerun the same command with LIMIT cleared.
+  The app reconstructs state from at most 10,000 bars on reload.
+- npm test passed type checking, 584 unit tests (three skipped), the
+  production build and six rendered-page tests. Scoped lint, research
+  type checks and diff checks passed. The local preview and relay are
+  ready. The served trend page contains the updated rule, and all 15
+  referenced script and stylesheet assets loaded. Refresh older tabs.
+
+## 2026-12-13 Ordered candidate validation complete
+
+All eight stages completed for frozen export bd012ed57cbf9361 through
+2026-12-11. See [replay and results](../research/nikkei-recovery/README.md)
+and [checkpoint recovery](DEBUGGING.md). B improved CAGR from 13.92% to
+14.33% with unchanged drawdown. Flat with normal recovery reached 14.47%.
+The cycle 10/50 and two-leg core reductions overlap and have no recent
+500-session impact. Keep both production models unchanged.
+
+Verified stage interruption and resume, identical report digest on
+repeat, daily ledger and target comparisons, 67 focused tests, type
+and lint checks. Full replay peak RSS was 362 MiB with a 512 MiB JS
+heap limit. These are retrospective comparisons on saved selections.
+
+## 2026-12-13 Weight sensitivity research
+
+- A new read-only Edge copy matches the saved ten-session V19 task, all
+  1,309 plans, 6,598 bars, 2,031 evaluation sessions and 141 fills
+  through 2026-12-11. The original recovery export remains independent.
+  Current cycle return is 563.21%. Current fused trend return is 1058.97%.
+- research/nikkei-recovery/weights.ts and weights.json cover 780 grid jobs
+  and nine extra checks. The strongest simple candidates are a smaller
+  two-leg core and a smaller weight on five-session realized volatility
+  warnings. Benefits are concentrated. Keep both production models intact.
+- All 158 multi-leg decision batches, 780 rows and four production parity
+  checks completed. Controlled stops at two decisions and three rows
+  resumed. A completed replay produced an identical output digest. The
+  final run peaked at 366 MiB RSS within the 512 MiB heap setting. Follow
+  the local README and DEBUGGING.md to rerun or resume. No remote writes.
+- All 67 relevant tests, research type checks and scoped ESLint passed.
+  This research-only work made no changes to production, configuration
+  or tests. The full application suite was not rerun for this study.
+
+## 2026-12-13 V5-Opt fusion delivered
+
+- Adopted the requested weekly-only heat restriction above +6% BIAS200
+  at ATR18/close >= 1.8% and the prior SKEW or VVIX plus weak investment
+  grade credit hold below -6%. The inclusive neutral band, exit precedence
+  and next-open execution remain intact. Shared desktop charts use the
+  same close targets. No change to the cycle model, accounts or screening.
+- The pre-integration research completed 300/300 jobs, including all
+  individual rule omissions, pairs, feed checks and threshold neighbors.
+  A pause after two jobs resumed to completion with stable output on rerun.
+  Peak RSS was 235 MiB at a 512 MiB heap limit. Follow the verification
+  command in research/nikkei-recovery/README.md against the frozen report.
+  The report predates integration. Regeneration with changed sources
+  invalidates the old checkpoint and writes a new research fingerprint.
+- Full offline production parity and three causal prefixes passed. Full
+  cumulative return was 1058.97%, drawdown 20.56% and Sharpe 0.968 through
+  December 11. The earlier 1007.86% preview admitted 15 warning days at
+  40% from a flat execution path. Those dates now stay flat. The deep
+  hold is supported by just two historical episodes, dominated by 2008.
+- npm test passed with 581 unit passes, 3 skips and 6 rendered-page passes.
+  Focused checks passed all 20 tests including the expanded warning and
+  boundary assertions. Scoped ESLint, type checks and git diff --check
+  passed. Replaced the idle stale preview after verifying broken assets.
+  Both local health probes passed. The trend page serves both rules and
+  all 14 script assets. Reload the existing tab for the updated monitor.
+
+## 2026-12-13 Extended Nikkei review and deep recovery study
+
+- Continuation, restoration and seeding now extend the normal review to the
+  first disputed price across compatible saved accounts. Missing official
+  coverage remains a blocking error. The status card suppresses a previous
+  success during a current failure. Guards on digest, history gaps, model,
+  volume, adjustment, selection completeness and revision remain in force.
+- Reproduced the October 21 close mismatch offline. Two service runs over
+  the real exported account resolved the 36-session suffix through December 11,
+  retained all 6,594 saved bars and produced the same 1,309 decisions,
+  141 fills and 563.20521% return without requesting a new screening job.
+  The reconstructed digest begins 3237d26c4987. The original task digest
+  remains different. No browser account or task was written by the checks.
+- npm test passed with 577 unit passes, 3 skips and 6 rendered-page passes.
+  Rebuilt with the local relay enabled and repeated the six page tests.
+  The previous preview served an obsolete asset with HTTP 500 despite
+  passing its health endpoint. Recovered the idle local preview via the
+  launcher's scoped listener cleanup and npm run local:prod. Both loopback
+  health checks and all 14 page scripts passed. The preview and relay run
+  in the background. Reload the page and use Continue Validation to persist
+  the result in the correct browser account.
+- Deep-risk grid finished 67/67 batches (1,273 cases) after a controlled
+  pause at two. A completed rerun reproduced the output digest. Peak RSS
+  was 344 MiB or less in the final checks with a 512 MiB Node heap.
+  Follow research/nikkei-recovery/README.md and docs/DEBUGGING.md to resume.
+  Joint risk deferral changed only five effective sessions, all before 2016.
+  No completed VIX-origin delayed recovery in the deep band was available.
+  Keep the production strategy unchanged.
+
+## 2026-12-13 Offline Nikkei account and V5 recovery audit
+
+- Completed research/nikkei-recovery with no trading, runtime or browser
+  storage changes. See README.md and results.json there. The December 7
+  account's 1,306 selections reproduced all saved daily allocations and 141
+  fills. Three independently verified WMA locks extend the calendar to 1,309
+  decisions through December 11. Three volume repairs removed the only
+  missing value in a ten-session window with a volume-dependent winner.
+  Full return remains 563.21% and close-equity drawdown 7.78%.
+- The December 11 task still has an unmatched history digest and 11 changed
+  plans. Keep its checkpoint separate. Research uses the frozen account,
+  officially checked prices and a separate volume repair layer. No complete
+  optimizer rerun or account overwrite occurred. Seven older zero-volume bars
+  remain. Revisit the production review horizon before any history migration.
+- V5-Opt produced identical published targets on canonical and reconstructed
+  bars. All 300 configurations are complete. No V5 change was adopted.
+  Weekly improvements depend on four episodes. The selected combined
+  candidate trailed the 2022-2026 control. The last target has no next open.
+- Reuse outputs/nikkei-recovery/latest.json and run node --max-old-space-size=512
+  --import tsx research/nikkei-recovery/verify.ts from the project root.
+  The 2a7bc6b0c5c8c918 directory holds four completed cycle cases and
+  300 completed variants with zero pending. Restart after STOP_AFTER=saved
+  and LIMIT=10, deterministic output, all causal prefixes, 10,001-row
+  rejection and timing assertions passed. The final verification sampled
+  155 MiB heap in use. This is not peak process memory.
+- Research type checks and 75 focused project tests passed. Full npm test
+  passed type checking, 576 unit tests with 3 skips and zero failures,
+  production build and all six rendered checks. Updated FEATURE_MAP,
+  TECH_RESEARCH, DATA_SOURCES and DEBUGGING. Shared module patterns and
+  external feeds remain unchanged.
+
+## 2026-12-12 Risk-feed Workerd hang fix, missing-data guard, volume backfill, subtask progress & V5-Opt ablation
+
+- Fixed Workerd zombie-promise hang in `lib/market/trend-risk-inputs.ts` (removed un-awaited background `void startUpstreamRefresh` in `loadTrendRiskInputs(snapshot, false)`, added 25s pending TTL/timeout guard, gave `fetchCboeCsv` direct fallback a fresh `AbortSignal.timeout(8_000)`). This resolved both the 7-feed freeze at `2026-12-02` and Edge's 6-connection pool exhaustion on `/strategy-validation`.
+- Added `findStaleRiskFeeds` in `lib/analysis/vol-derivatives-risk.ts`, automatic `?refresh=1` backfill in `WorkspaceMarketProvider.tsx`, and a missing-data guard in `MarketContextMonitor` (`ValidatedCycleShortcuts.tsx`) that withholds final V5-Opt target output and offers one-click backfill whenever required latest risk inputs are missing.
+- Fixed Nikkei volume backfill after `2026-12-03` by checking `missingPublishedVolumeRepairKey(..., includeLatest)` in `isWorkspaceSeriesFresh` (`workspace-series.ts`) and `refreshShortcutMarketInstrument` (`shortcut-refresh.ts`), and allowing `mergeCanonicalMarketSeries` (`series.ts`) to backfill `volume <= 0` bars from primary Yahoo data regardless of prior source.
+- Added per-subtask live progress reporting (`LocalScreeningJobBatchStatus.progress` from `screening-engine-coordinator.mjs`, `onStatus` in `waitForScreeningBatchInLocalEngine`, `ActiveSubtaskProgress` in `cycle-validation-service.ts`, and `.cycle-subtasks` progress bars in `StrategyValidationWorkspace.tsx`).
+- Ran mandatory full-model 11-rule leave-one-out ablation and candidate combination/pruning study in `research/v5-opt-stale-release-ablation/run.ts` (`2007-07-20`–`2026-12-11` + subperiods): all 11 active V5-Opt rules contribute positively (zero redundant/reverse rules), and all candidate deep-release blockers (`C1`–`C5`) materially degraded full-history return, Sharpe, and Calmar; V5-Opt trading rules were kept unchanged.
+- Verified with full `npm test` (typecheck 0 errors, 576 unit pass / 0 fail / 3 skipped, `vinext build`, 6 rendered-html pass) and live server restart + `/api/trend-auxiliary?refresh=1` confirming all 7 feeds persisted through `2026-12-11` in 6.24s.
+
+## 2026-12-12 Five-stage desktop refactor
+
+- The auxiliary response has a full SHA-256 ETag. Seven independent feed
+  updates and same-date revisions invalidate it. Preview workers receive
+  versioned risk inputs. This change does not alter upstream append-only
+  acceptance, provider priority, trading rules or historical account records.
+- MarketWorkspace is an 85-line composition root for six panels, eight hooks
+  and shared helpers under app/research. WorkspaceMarketProvider and
+  useSavedBacktests own the saved list and folders across all three routes.
+- runCycleValidation owns scheduling and checkpoint writes. Continue with
+  the same origin and settings after a pause, crash or partial submission.
+  Reopen the launcher first when local job IDs exist. The latest task lives
+  in IndexedDB quantscope-strategy-cycle-validation/tasks and the local
+  coordinator uses data/state/screening-engine. The pending limit is 2,048,
+  submitted in chunks of 64. No real account or active job was modified by
+  the tests. No application data migration or protocol update is needed.
+- Public strategy-combinations and backtest imports remain stable. See
+  ARCHITECTURE, FUNCTIONS, MODULE_PATTERNS, FEATURE_MAP, TECH_RESEARCH and
+  DEBUGGING for module ownership, options and recovery.
+
+Verification against the working tree based on 6491879
+
+- Full npm test passed on rerun. Type checking passed. 576 tests passed,
+  zero failed, three skipped due to missing local v10/v11 research fixtures.
+  Production build and all six rendered checks passed. An earlier run hit
+  the coordinator child-stall test timeout. It passed alone and on the full
+  rerun with no timeout adjustments.
+- Exact search matched 36 frozen cases. All stage resumes, ties, repeated
+  interruptions and allocation cursors passed. A separate in-memory comparison
+  against the original engines matched 216 complete backtests across 21,456
+  equity points, including hybrid and next-open executions.
+- Service tests covered pause, resume, repeat completion, interrupted submission
+  after 64 acknowledged IDs and oversized work rejection. An isolated route
+  probe returned 200 on individual appends and corrections for all seven risk
+  inputs and 304 when unchanged. Twelve revisions at 10,000 rows per feed
+  under a 256 MiB Node heap limit retained about 34 MiB after forced GC in
+  the synthetic risk replay. This does not measure the whole desktop process.
+- Isolated Edge smoke with synthetic market responses traversed Research,
+  Cycle Validation, Trend Analysis and Research with one saved list GET.
+  Two favicon requests targeted the inactive normal port 3000 while the
+  test used a transient port. No live screening or broker actions were run.
+- Scoped ESLint across 48 files still reports four pre-existing synchronous
+  state-in-effect errors in StrategyValidationWorkspace and two pre-existing
+  unused interval snapshot helpers now in useStrategyActions. No lint rules
+  were disabled. The data source and secrets registers are unchanged.
+
 ## 2026-12-03 Runtime architecture optimization (launcher, ETag/IDB, shared state, chart memoization)
 
 - **Production local runtime mode**: Added `"local:prod": "vite preview --port 3000 --host 127.0.0.1 --strictPort"` to `package.json` and updated `scripts/start-local.ps1` to default to production preview mode (`-Mode prod`, with `-Mode dev` / `QUANTSCOPE_LOCAL_MODE=dev` fallback), auto-rebuilding via `Test-QuantScopeProductionBuildFresh` only when source inputs or relay config change, and recognizing both `vinext dev` and `vite preview` in `Test-QuantScopeApplicationProcess`.

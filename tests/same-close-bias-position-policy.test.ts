@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
-import {existsSync,readFileSync} from "node:fs";
+import {loadFrozenNikkeiCycle} from "./helpers/frozen-nikkei-cycle";
 import test from "node:test";
 import {SmaPositionOverlay,SAME_CLOSE_POSITION_OVERLAY_OPTIONS as DEFAULT_POSITION_OVERLAY_OPTIONS,RANGE_POSITION_OVERLAY_OPTIONS,normalizeSmaPositionOverlay} from "../lib/analysis/sma-position-overlay";
 import {buildContextCurves} from "../lib/analysis/market-context";
 import {buildCheckpointIdentity} from "../lib/analysis/screening-worker-client";
 import {parseStrategyAllocationPlan} from "../lib/analysis/saved-backtests";
 import {runAllocationBacktest,type BacktestSettings} from "../lib/analysis/backtest";
-import {buildStrategyCycleRollingReport,runStrategyCycleCloseBacktest,type StrategyCycleSelectionSnapshot,type StrategyCycleRecentSignal} from "../lib/analysis/strategy-cycle-validation";
+import {buildStrategyCycleRollingReport,runStrategyCycleCloseBacktest} from "../lib/analysis/strategy-cycle-validation";
 import {Features,nativeReplay} from "./helpers/bias-six-sizing-model";
-import type {MarketBar} from "../lib/market/types";
 const sample=Array.from({length:110},(_,i)=>{
   const close=i<40?100+i:i<65?140-(i-40)*1.2:110+(i-65)*3,timestamp=Date.UTC(2024,0,i+1);
   return {timestamp,time:new Date(timestamp).toISOString().slice(0,10),open:close,close,high:close+1,low:close-1,volume:1000,amount:close*1000,amplitude:0,change:0,changePercent:0,turnoverRate:0};
@@ -51,11 +50,9 @@ test("ordinary next-open fills remain causal and match v10 without a second gate
   assert.deepEqual(current.rebalances,old.rebalances);assert.deepEqual(current.equity,old.equity);
   assert.ok(!current.rebalances.some(f=>f.time===sample[i+1].time&&f.targetAllocation>.3));
 });
-const source=new URL("../research/nikkei-overlay-stability/data/full-screen-6-15/",import.meta.url),available=["input.json","signals.json"].every(n=>existsSync(new URL(n,source)));
-test("real v11 cycle report reproduces same-close research and resumes without changing saved winners",{skip:available?false:"Local research fixtures unavailable"},()=>{
-  const input=JSON.parse(readFileSync(new URL("input.json",source),"utf8")) as {bars:MarketBar[];settings:BacktestSettings;snapshots:StrategyCycleSelectionSnapshot[]};
-  const saved=JSON.parse(readFileSync(new URL("signals.json",source),"utf8")) as {rows:{index:number;signals:StrategyCycleRecentSignal[]}[]};
-  const {bars}=input,start=bars.length-2000,decisions=new Map(saved.rows.map(r=>[r.index,r.signals]));
+test("real v11 cycle report reproduces same-close research and resumes without changing saved winners",()=>{
+  const input=loadFrozenNikkeiCycle();
+  const {bars,decisions}=input,start=bars.length-2000;
   const expected=nativeReplay(new Features(bars),decisions,start,input.settings,"same-close-bias"),settings={...input.settings,positionOverlay:DEFAULT_POSITION_OVERLAY_OPTIONS};
   const report=buildStrategyCycleRollingReport(bars,input.snapshots,2000,10,settings),backtest=runStrategyCycleCloseBacktest(bars,expected.targets,input.settings);
   assert.equal(report.updateReturn,463.0922799282711);assert.equal(report.rebalances.length,128);

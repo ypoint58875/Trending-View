@@ -62,6 +62,7 @@ export interface LocalScreeningJobSnapshot {
 export interface LocalScreeningJobBatchStatus {
   jobId: string;
   status: LocalScreeningJobSnapshot["status"];
+  progress?: CombinationScreeningProgress;
   error?: LocalScreeningJobSnapshot["error"];
 }
 

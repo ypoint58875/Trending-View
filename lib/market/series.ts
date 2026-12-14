@@ -172,7 +172,7 @@ export function mergeCanonicalMarketSeries(
         bar.time,
         preservePublishedVolume(existingBar, bar),
       );
-    } else if (existing.source === primary.source) {
+    } else if (existing.source === primary.source || existingBar.volume <= 0) {
       barsByTime.set(
         bar.time,
         backfillMissingPublishedVolume(existingBar, bar),

@@ -1,4 +1,5 @@
 import { canonicalMarketInstrumentKey } from "./canonical";
+import { DAILY_HISTORY_LIMIT } from "./history";
 import { classifyMarketProviderError } from "./provider-errors";
 import { normalizeMarketBars } from "./series";
 import { MARKET_DISPLAY_TIME_ZONE, resolveLatestDailyBarStatus } from "./session";
@@ -51,6 +52,35 @@ function validOhlc(bar: MarketBar): boolean {
 
 const CYCLE_OHLC_REVIEW_SESSIONS = 32;
 const OHLC_FIELDS = ["open", "high", "low", "close"] as const;
+
+export function sameNikkeiQuote(left: number, right: number): boolean {
+  return left === right || (Number.isFinite(left) && Number.isFinite(right) &&
+    left > 0 && right > 0 && left.toFixed(2) === right.toFixed(2));
+}
+
+/** Expand the review only. A saved quote is never proof of a correction. */
+export function nikkeiCycleReviewAnchor(
+  series: MarketSeries, accounts: readonly { series: MarketSeries }[], anchor?: string,
+): string | undefined {
+  if (!accounts.length || series.interval !== "1d" ||
+    canonicalMarketInstrumentKey(series.instrument) !== "index:N225") return anchor;
+  if (series.bars.length > DAILY_HISTORY_LIMIT) throw new NikkeiCycleVerificationError();
+  const incoming = new Map(series.bars.map(bar => [bar.time, bar]));
+  for (const { series: saved } of accounts) {
+    if (saved.interval !== series.interval || saved.priceAdjustment !== series.priceAdjustment ||
+      canonicalMarketInstrumentKey(saved.instrument) !== "index:N225") continue;
+    if (saved.bars.length > DAILY_HISTORY_LIMIT) throw new NikkeiCycleVerificationError();
+    for (const bar of saved.bars) {
+      if (anchor && bar.time >= anchor) break;
+      const quote = incoming.get(bar.time);
+      if (quote && OHLC_FIELDS.some(field => !sameNikkeiQuote(quote[field], bar[field]))) {
+        anchor = bar.time;
+        break;
+      }
+    }
+  }
+  return anchor;
+}
 
 export class NikkeiCycleVerificationError extends Error {
   constructor(readonly date?: string, readonly source: "official" | "yahoo-today" = "official") {
@@ -106,7 +136,7 @@ export function verifyNikkeiCycleOhlc(
     if (bar.time >= start && !reference) throw new NikkeiCycleVerificationError(bar.time);
     if (reference && !isYahooToday) verifiedDates.add(bar.time);
     const priceChanged = !!reference && OHLC_FIELDS.some((field) =>
-      !Number.isFinite(bar[field]) || bar[field].toFixed(2) !== reference[field].toFixed(2));
+      !sameNikkeiQuote(bar[field], reference[field]));
     const priced = priceChanged && reference ? {
       ...bar,
       open: reference.open, high: reference.high, low: reference.low, close: reference.close,

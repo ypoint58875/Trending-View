@@ -1,3 +1,4 @@
+import { activeCycleRiskSnapshot } from "../lib/analysis/vol-derivatives-risk";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildValidatedCyclePreview, cachedValidatedCyclePreview, validatedCyclePreviewKey,
@@ -133,7 +134,9 @@ test("preview workers terminate on completion, cancellation and invalid replies"
     onmessageerror: (() => void) | null = null;
     terminated = false;
     constructor(readonly url: URL) { instances.push(this); }
-    postMessage() {}
+    postMessage(message: { risk: ReturnType<typeof activeCycleRiskSnapshot> }) {
+      assert.deepEqual(message.risk, activeCycleRiskSnapshot());
+    }
     terminate() { this.terminated = true; }
   }
   Object.defineProperty(globalThis, "Worker", { configurable: true, value: FixtureWorker });

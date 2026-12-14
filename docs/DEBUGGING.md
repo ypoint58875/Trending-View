@@ -1,5 +1,116 @@
 # Debugging
 
+## 2026-12-13 Ordered candidate replay
+
+Keep the matching weights.json, latest.json and frozen export together.
+Inspect outputs/nikkei-weights/bd012ed57cbf9361/weight-validation-progress.json
+for status, completed and pending stages, timestamp and any stage error.
+After cancellation, reboot or timeout, clear STOP_AFTER and rerun the
+command in research/nikkei-recovery/README.md. Only completed stages
+are reused under a matching digest. A changed digest restarts the study.
+Ignore unfinished temporary files. Use one writer and check report ID
+against completed progress before interpreting a pre-existing report.
+For assertion failures check input and model versions before retrying.
+There are no network operations, automatic retries or live account writes.
+
+## 2026-12-13 Recovering weight studies
+
+Keep the original outputs/nikkei-weights/latest.json and hashed input.
+Clear COMPILE_LIMIT, LIMIT and VERIFY_WEIGHTS and rerun the weights command
+in research/nikkei-recovery/README.md. The three atomic progress files cover
+tactical signals, grid rows and direct parity. If parity fails, check the
+saved task digest, winner order, prior feeds and recordExecution calls for
+each fill before comparing results. A mismatched account requires another
+read-only export. Never write a simulation to the validated account.
+
+## 2026-12-13 V5-Opt fusion
+
+For an unexpected weekly block, inspect the unrounded BIAS200 and
+ATR18/close, the wait count and alternative recoveries. At either exact
+6% boundary the original neutral band owns the increase decision.
+For a deferred deep entry check strictly prior SKEW, VVIX and LQD/IEF,
+the last published close target, and any earlier volatility or MOVE hold.
+An approved recovery cannot execute before the next open. Refresh missing
+feeds from the monitor. Both warning tiers must leave a flat account flat.
+For an unexpected 10% or 40% inspect the first reduction from 100%.
+A simultaneous VIX spike owns the 40% tier. A held recovery can replace
+the displayed reason without changing the target or its timestamp.
+Reload to rebuild the bounded replay from completed bars. Use the Plan B
+verification command in research/nikkei-recovery/README.md for parity.
+
+Reload to reconstruct transient state. For the independent study use
+VERIFY_FUSION=1 as described in research/nikkei-recovery/README.md.
+To resume generation after a crash, cancellation or timeout, retain the
+same export and code, clear LIMIT and rerun with VERIFY_FUSION unset.
+Ignore partial temporary files. Inspect the last error field and fix the
+input before retrying. No remote writes or broker orders require recovery.
+
+## 2026-12-13 Old Nikkei price conflicts
+
+For a reported date compare the raw provider, saved account and official
+bars at two decimals. The review anchor should be no later than the first
+conflicting quote. On the December 11 snapshot the 32-session floor was
+October 27 and the required anchor was October 21. The provider close was
+64670.71 and the official and account closes were 64621.24. Expanding
+review to 36 sessions restored the frozen prefix without a correction.
+
+After loading the new bundle, resume Cycle Validation. A stale signed task
+can be rebuilt from validated selections. Do not clear IndexedDB, force a
+digest match or copy provider prices into a saved account. If verification
+fails, retain the report, check the official coverage on the named date and
+retry when available. Unrelated gaps, volume, adjustment and model errors
+still require investigation. A true revision needs replacement decisions
+from the affected date. Reproduce with the freshness and cycle service tests.
+
+For interrupted deep-risk runs see research/nikkei-recovery/README.md.
+Only deep-progress.json is resumable. Ignore incomplete temporary files.
+After fixing an input or runtime error, repeat the command with the same
+snapshot. A changed code or snapshot hash starts a fresh grid.
+
+## 2026-12-13 Offline replay recovery
+
+Run the commands in research/nikkei-recovery/README.md from the repository
+root. Reuse the same latest.json and hashed offline snapshot after interruption.
+An incomplete .tmp file has no authority. A failed capture must be retried from
+an idle source. Do not open a real profile with the research browser. An
+interrupted browser copy can leave a private qs-nikkei-copy-* directory in
+the OS temp directory. Verify ownership before removing any abandoned copy.
+The offline job has no remote submissions. One process writes each checkpoint.
+On a bounded input, date, price, target, lock or volume assertion, inspect the
+offending snapshot before proceeding. Do not bypass the assertion.
+
+For this snapshot the default 32-session check missed a 2026-10-21 price
+correction. Reviewing the full available official overlap reconciled the
+calendar. Reuse the original saved selections and compare the task separately.
+Accepted history must pass the application digest checks independently before
+task reuse. An empty exactTaskMatch is a reason to keep snapshots distinct,
+even when total return and trade count agree.
+
+## 2026-12-12 Cache and scheduler recovery
+
+- For a stale auxiliary graph, compare the quoted ETag with the unquoted
+  X-Trend-Auxiliary-Identity. Both use the SHA-256 of the JSON response.
+  Unchanged bytes yield 304. Use the refresh control to request an
+  unconditional response. If a provider is offline, keep the last usable
+  snapshot. The cache accepts ordered feeds of at most 10,000 rows each.
+  A revised observation must first be accepted by the upstream source policy.
+- For missing shortcuts, inspect GET /api/saved-backtests and both arrays.
+  A failed or malformed read preserves prior records. Reopen the workspace
+  to retry an initial failure. Reload after a failed mutation to reconcile
+  the list with D1. Switching pages normally shares one pending read.
+- After a crash, tab closure or reboot, reopen Cycle Validation on the same
+  browser origin. The latest running task can resume once automatically.
+  For a pause, timeout, network error or rejected submission, restore the
+  local launcher and continue with the same settings. Check the tasks store
+  in quantscope-strategy-cycle-validation and data/state/screening-engine.
+  Confirm the last acknowledged IDs, completed units, status and last error.
+  Accepted chunks and successful units are durable. A matching request
+  reuses deterministic jobs even if a reply was lost. A missing engine with
+  queued work must be restored before collection. Do not clear either store.
+- For replay differences, run the exact selection tests with flat ties and
+  volatile prices. Compare full ranked digests and resume at interior and
+  final stage checkpoints before changing any optimizer or account logic.
+
 ## Cycle validation preferences and evaluation history
 
 Open `/strategy-validation` on the same browser profile and application origin.
@@ -19,7 +130,7 @@ from its existing task checkpoint.
 
 Open `/trend-analysis`. If the V5-Opt band and step chart are empty, check
 the completed price history and the `/api/trend-auxiliary` response for ordered
-`vix` and `credit` arrays and the two-part identity header. Refreshing the
+`vix` and `credit` arrays and the response digest header. Refreshing the
 trend page reloads the source snapshot and recomputes from the canonical
 completed history; there is no partial replay or persisted job to repair.
 Reloading after cancellation, a browser restart, or a failed request uses the
@@ -238,9 +349,17 @@ At most one within-day snapshot/partial amount is serialized, cleared at close;
 normal10000-bar/120s worker bounds and resource release remain in force.
 
 Run tests/range-position-policy.test.ts for risk, partial, cost, price-order,
-serialization and frozen458.46% target/fill parity. Frozen research tests skip
-explicitly when their ignored local source fixture is absent; synthetic tests
-always run. Full gate/log: npm test / output/range3-v10-npm-test.log. Initial
+serialization and frozen458.46% target/fill parity. The v10 and v11 suites
+require tests/fixtures/nikkei-cycle-2026-10-26.json.gz. On ENOENT, gzip
+or digest failure, restore the pinned file using docs/DATA_SOURCES.md.
+Do not regenerate winners from the latest account or change expected returns.
+Rerun both suites from the project root after a failure or interruption.
+
+```powershell
+node --import tsx --test tests/range-position-policy.test.ts tests/same-close-bias-position-policy.test.ts
+```
+
+Historical full gate/log: npm test / output/range3-v10-npm-test.log. Initial
 interrupted pass is retained in range3-v10-before-partial-fix.log. Existing
 output/verify-speed-turn.ts needed an explicit Map type to restore the global
 typecheck; no calculation changed. Prior v9 archived studies now pin BIAS_ADD.
@@ -1320,3 +1439,26 @@ Each published report keeps the latest close checkpoint and up to two preceding 
 Explicit validation refresh accepts revised primary quotes for the newest two completed sessions. Re-screen from the first changed session according to the normal decision calendar. Earlier validated history still uses strict alignment. When the recent request cannot overlap the cached or validation anchor, fetch history and verify the bridge before processing every missing completed session.
 
 A known correction to either of the last two saved sessions can still be repaired after an interruption that spans more sessions. Cycle Validation checks historical dates in the latest 32 sessions and any longer interval since the account anchor against the official Nikkei CSV. A verified price correction in this interval restarts screening at the first affected date. If today's Yahoo bar is missing, incomplete, or was retrieved before 14:31 UTC+8, retry Continue after a fresh completed bar is available. If historical official coverage is missing, retry after the official feed is available. The existing report remains available in both cases.
+
+## Japan auxiliary recovery (2026-12-14)
+Check the ten end dates in Trend Analysis and GET /api/trend-auxiliary.
+Manual refresh uses ?refresh=1. JPX observations are eligible after 16:00
+Tokyo time. MOF publication can lag. Rate and VI curves use strictly earlier
+dates. Breadth requires 203 of 225 valid observations on both horizons.
+On a timeout or partial source failure retry refresh. Completed tails survive
+in trend_risk_cache under japan when D1 is available. No stale extrapolation.
+For a local seed rebuild run npx tsx scripts/refresh-trend-japan.ts from the
+root and rebuild the app. After interruption rerun the same command. Complete
+source files are reused by UTC day and close phase. Temporary files are never
+read as completed inputs. For an invalid checkpoint move the affected file
+aside and retry. Check warnings and end dates before deploying. A source
+membership change requires reviewing the basket and effective dates first.
+
+A visible workspace revalidates every 15 minutes, with a five-minute
+same-session retry guard and 75-second request timeout. A pending notice
+shows the first missing date and count. Check the 20-session window against
+completed Nikkei bars. New York 16:30 is a refresh hint, so US holidays may
+temporarily appear pending. Peer checks cannot detect a historical US date
+missing from all sources. The mechanism is active while the workspace is open.
+A saved cycle history/version warning is separate from chart freshness.
+Do not override stored strategy validation to repair a chart.

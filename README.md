@@ -13,14 +13,26 @@ The bottom navigation contains Research (`/`), Cycle Validation
 (`/strategy-validation`) and Trend Analysis (`/trend-analysis`). Trend analysis
 is native React/ECharts and replays V5-Opt (VIX exhaustion above SMA20) using
 the existing canonical Nikkei daily feed and cache. The trend, research, and
-cycle charts share the 0% / 40% / 100% risk bands. The Trend Analysis monitor distinguishes
+cycle charts share the 0% / 10% / 40% / 100% risk bands. The Trend Analysis monitor distinguishes
 the last completed close's target from the allocation effective at that day's
 open. The research and cycle shortcut cards display the monitor title, close target and
 latest completed date. The weekly trend calculation remains an input to V5-Opt. The bands do
 not change backtest trades, screening scores, or cycle reports.
 At a completed close inside the inclusive BIAS200 ±6% band, V5-Opt
-holds its previous exposure ceiling while still applying reductions, and the
-40% warning tier never increases exposure from 0%.
+holds its previous exposure ceiling while still applying reductions.
+From 100%, a five-session realized-volatility warning (annualized value
+at least 28% and close below SMA20) sets a 10% orange target. A simultaneous
+VIX spike takes priority at 40%. Other elevated warnings also use 40%.
+Keep the first warning weight until an allowed recovery or an exit.
+
+Above +6% BIAS200 with ATR18 at least 1.8% of close, the weekly bull
+condition alone cannot restore full exposure. VIX and RSI recoveries stay
+independent. Below -6%, defer increases when prior LQD/IEF is below its
+63-session mean and either SKEW reaches 145 or VVIX reaches 1.20 times
+its 60-session mean. Check all holds against the prior published target.
+A deferred target does not give permission to open at either warning weight. Reductions
+remain immediate close decisions, effective at the next open. The monitor
+flags incomplete joint inputs when needed for a deep recovery.
 
 Trend Analysis defaults to daily candles over the latest 128 sessions and
 offers a daily close line.

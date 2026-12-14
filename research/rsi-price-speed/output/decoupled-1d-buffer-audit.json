@@ -1,0 +1,1359 @@
+{
+  "base": {
+    "full": {
+      "ret": 511.47,
+      "cagr": 25.29,
+      "dd": 8.61,
+      "cal": 2.937,
+      "sh": 1.772,
+      "fills": 152
+    },
+    "2018-2021": {
+      "ret": 87.97,
+      "cagr": 21.29,
+      "dd": 7.26,
+      "cal": 2.931,
+      "sh": 1.708,
+      "fills": 61
+    },
+    "2022-2026": {
+      "ret": 225.31,
+      "cagr": 28.11,
+      "dd": 8.61,
+      "cal": 3.265,
+      "sh": 1.821,
+      "fills": 91
+    },
+    "last-500": {
+      "ret": 108.25,
+      "cagr": 44.73,
+      "dd": 6.4,
+      "cal": 6.99,
+      "sh": 2.384,
+      "fills": 33
+    },
+    "last-250": {
+      "ret": 50.71,
+      "cagr": 51.21,
+      "dd": 6.4,
+      "cal": 8.002,
+      "sh": 2.404,
+      "fills": 20
+    },
+    "last-128": {
+      "ret": 7.12,
+      "cagr": 14.5,
+      "dd": 6.4,
+      "cal": 2.266,
+      "sh": 0.899,
+      "fills": 7
+    }
+  },
+  "baseStress": {
+    "full": {
+      "ret": 393.58,
+      "cagr": 21.99,
+      "dd": 9.7,
+      "cal": 2.267,
+      "sh": 1.56,
+      "fills": 152
+    },
+    "2018-2021": {
+      "ret": 72.62,
+      "cagr": 18.17,
+      "dd": 8.09,
+      "cal": 2.245,
+      "sh": 1.471,
+      "fills": 61
+    },
+    "2022-2026": {
+      "ret": 185.94,
+      "cagr": 24.69,
+      "dd": 9.7,
+      "cal": 2.545,
+      "sh": 1.621,
+      "fills": 91
+    },
+    "last-500": {
+      "ret": 98.19,
+      "cagr": 41.17,
+      "dd": 6.4,
+      "cal": 6.433,
+      "sh": 2.221,
+      "fills": 33
+    },
+    "last-250": {
+      "ret": 46.26,
+      "cagr": 46.7,
+      "dd": 6.4,
+      "cal": 7.298,
+      "sh": 2.232,
+      "fills": 20
+    },
+    "last-128": {
+      "ret": 6,
+      "cagr": 12.16,
+      "dd": 6.4,
+      "cal": 1.899,
+      "sh": 0.773,
+      "fills": 7
+    }
+  },
+  "strict1d": {
+    "full": {
+      "ret": 563.21,
+      "cagr": 26.56,
+      "dd": 7.78,
+      "cal": 3.414,
+      "sh": 1.802,
+      "fills": 141
+    },
+    "2018-2021": {
+      "ret": 99.04,
+      "cagr": 23.43,
+      "dd": 7.11,
+      "cal": 3.297,
+      "sh": 1.791,
+      "fills": 59
+    },
+    "2022-2026": {
+      "ret": 233.21,
+      "cagr": 28.76,
+      "dd": 7.78,
+      "cal": 3.696,
+      "sh": 1.819,
+      "fills": 82
+    },
+    "last-500": {
+      "ret": 108.49,
+      "cagr": 44.82,
+      "dd": 6.4,
+      "cal": 7.003,
+      "sh": 2.382,
+      "fills": 33
+    },
+    "last-250": {
+      "ret": 52.26,
+      "cagr": 52.77,
+      "dd": 6.4,
+      "cal": 8.246,
+      "sh": 2.456,
+      "fills": 20
+    },
+    "last-128": {
+      "ret": 8.69,
+      "cagr": 17.84,
+      "dd": 6.4,
+      "cal": 2.787,
+      "sh": 1.068,
+      "fills": 7
+    }
+  },
+  "episodes": [
+    {
+      "date": "2018-10-05",
+      "relRet": -1.322,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2018-11-16",
+      "relRet": 0.454,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2018-11-27",
+      "relRet": 1.023,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-01-30",
+      "relRet": 0.736,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-02-05",
+      "relRet": 0.043,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-03-07",
+      "relRet": -2.006,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-03-25",
+      "relRet": 2.151,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-05-07",
+      "relRet": -1.465,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-07-18",
+      "relRet": 1.999,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-09-30",
+      "relRet": 0.595,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2019-11-14",
+      "relRet": 0.699,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-01-16",
+      "relRet": 0.452,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-02-04",
+      "relRet": 1.018,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-04-09",
+      "relRet": 0.789,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-06-25",
+      "relRet": 0.791,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-07-01",
+      "relRet": 0.034,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-07-21",
+      "relRet": -0.579,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-08-28",
+      "relRet": 1.225,
+      "avoidedWhip": true
+    },
+    {
+      "date": "2020-09-07",
+      "relRet": 0.557,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-10-14",
+      "relRet": -0.506,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-12-11",
+      "relRet": 0.12,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2020-12-17",
+      "relRet": -0.097,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2021-01-28",
+      "relRet": -1.894,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2021-02-26",
+      "relRet": 2.408,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2021-04-19",
+      "relRet": -1.971,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2021-06-14",
+      "relRet": 0.958,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2021-11-17",
+      "relRet": -0.302,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2022-02-17",
+      "relRet": -0.407,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2022-04-06",
+      "relRet": -1.688,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2022-06-13",
+      "relRet": -1.325,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2022-08-10",
+      "relRet": 2.718,
+      "avoidedWhip": true
+    },
+    {
+      "date": "2022-08-24",
+      "relRet": 0.585,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2022-10-13",
+      "relRet": 3.356,
+      "avoidedWhip": true
+    },
+    {
+      "date": "2022-11-04",
+      "relRet": 1.307,
+      "avoidedWhip": true
+    },
+    {
+      "date": "2022-11-29",
+      "relRet": -0.21,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2022-12-19",
+      "relRet": -2.458,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2023-02-09",
+      "relRet": 0.314,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2023-06-27",
+      "relRet": 2.117,
+      "avoidedWhip": true
+    },
+    {
+      "date": "2023-07-20",
+      "relRet": -0.573,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2023-08-08",
+      "relRet": -0.214,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2023-08-10",
+      "relRet": -0.385,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2023-09-26",
+      "relRet": 0.123,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2023-12-01",
+      "relRet": -0.599,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2023-12-21",
+      "relRet": 0.086,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2024-04-08",
+      "relRet": 1.083,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2024-05-22",
+      "relRet": 0.878,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2024-05-29",
+      "relRet": -0.385,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2024-10-15",
+      "relRet": -1.83,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2024-11-13",
+      "relRet": -0.48,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2025-05-22",
+      "relRet": 0.472,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2025-06-04",
+      "relRet": -0.511,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2025-07-11",
+      "relRet": -0.278,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2025-11-14",
+      "relRet": -0.104,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2026-05-18",
+      "relRet": -0.436,
+      "avoidedWhip": false
+    },
+    {
+      "date": "2026-07-02",
+      "relRet": 1.471,
+      "avoidedWhip": false
+    }
+  ],
+  "loo": [
+    {
+      "name": "- wmaEntryGate",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "ret": 339.47,
+          "cagr": 20.24,
+          "dd": 14.99,
+          "cal": 1.35,
+          "sh": 1.231,
+          "fills": 207
+        },
+        "2018-2021": {
+          "ret": 41.49,
+          "cagr": 11.2,
+          "dd": 14.99,
+          "cal": 0.747,
+          "sh": 0.807,
+          "fills": 87
+        },
+        "2022-2026": {
+          "ret": 210.6,
+          "cagr": 26.87,
+          "dd": 11.59,
+          "cal": 2.318,
+          "sh": 1.485,
+          "fills": 120
+        },
+        "last-500": {
+          "ret": 91.08,
+          "cagr": 38.59,
+          "dd": 9.8,
+          "cal": 3.939,
+          "sh": 1.969,
+          "fills": 51
+        },
+        "last-250": {
+          "ret": 49.08,
+          "cagr": 49.56,
+          "dd": 6.4,
+          "cal": 7.744,
+          "sh": 2.22,
+          "fills": 32
+        },
+        "last-128": {
+          "ret": 7.93,
+          "cagr": 16.2,
+          "dd": 6.4,
+          "cal": 2.532,
+          "sh": 0.91,
+          "fills": 17
+        }
+      },
+      "dRet": -223.74,
+      "dDd": 7.21,
+      "dCal": -2.064,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- emaTurn",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "ret": 193.44,
+          "cagr": 14.34,
+          "dd": 10.72,
+          "cal": 1.339,
+          "sh": 1.299,
+          "fills": 113
+        },
+        "2018-2021": {
+          "ret": 47.76,
+          "cagr": 12.68,
+          "dd": 10.72,
+          "cal": 1.183,
+          "sh": 1.221,
+          "fills": 49
+        },
+        "2022-2026": {
+          "ret": 98.6,
+          "cagr": 15.5,
+          "dd": 9.17,
+          "cal": 1.69,
+          "sh": 1.349,
+          "fills": 64
+        },
+        "last-500": {
+          "ret": 37.1,
+          "cagr": 17.24,
+          "dd": 4.84,
+          "cal": 3.559,
+          "sh": 1.575,
+          "fills": 19
+        },
+        "last-250": {
+          "ret": 9.8,
+          "cagr": 9.89,
+          "dd": 4.4,
+          "cal": 2.249,
+          "sh": 1.154,
+          "fills": 10
+        },
+        "last-128": {
+          "ret": 0.43,
+          "cagr": 0.85,
+          "dd": 0.05,
+          "cal": 16.996,
+          "sh": 1.254,
+          "fills": 2
+        }
+      },
+      "dRet": -369.77,
+      "dDd": 2.94,
+      "dCal": -2.075,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- engulf",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "ret": 480.94,
+          "cagr": 24.49,
+          "dd": 7.78,
+          "cal": 3.148,
+          "sh": 1.707,
+          "fills": 137
+        },
+        "2018-2021": {
+          "ret": 90.96,
+          "cagr": 21.88,
+          "dd": 7.11,
+          "cal": 3.078,
+          "sh": 1.733,
+          "fills": 55
+        },
+        "2022-2026": {
+          "ret": 204.22,
+          "cagr": 26.32,
+          "dd": 7.78,
+          "cal": 3.383,
+          "sh": 1.704,
+          "fills": 82
+        },
+        "last-500": {
+          "ret": 106.79,
+          "cagr": 44.22,
+          "dd": 6.4,
+          "cal": 6.91,
+          "sh": 2.353,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 52.26,
+          "cagr": 52.77,
+          "dd": 6.4,
+          "cal": 8.246,
+          "sh": 2.456,
+          "fills": 20
+        },
+        "last-128": {
+          "ret": 8.69,
+          "cagr": 17.84,
+          "dd": 6.4,
+          "cal": 2.787,
+          "sh": 1.068,
+          "fills": 7
+        }
+      },
+      "dRet": -82.27,
+      "dDd": 0,
+      "dCal": -0.266,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- shapeEntry",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "ret": 541.27,
+          "cagr": 26.03,
+          "dd": 7.78,
+          "cal": 3.346,
+          "sh": 1.762,
+          "fills": 136
+        },
+        "2018-2021": {
+          "ret": 93.9,
+          "cagr": 22.45,
+          "dd": 7.11,
+          "cal": 3.159,
+          "sh": 1.691,
+          "fills": 56
+        },
+        "2022-2026": {
+          "ret": 230.72,
+          "cagr": 28.55,
+          "dd": 7.78,
+          "cal": 3.67,
+          "sh": 1.811,
+          "fills": 80
+        },
+        "last-500": {
+          "ret": 106.94,
+          "cagr": 44.27,
+          "dd": 6.4,
+          "cal": 6.918,
+          "sh": 2.365,
+          "fills": 31
+        },
+        "last-250": {
+          "ret": 51.61,
+          "cagr": 52.11,
+          "dd": 6.4,
+          "cal": 8.143,
+          "sh": 2.432,
+          "fills": 18
+        },
+        "last-128": {
+          "ret": 8.23,
+          "cagr": 16.85,
+          "dd": 6.4,
+          "cal": 2.632,
+          "sh": 1.018,
+          "fills": 5
+        }
+      },
+      "dRet": -21.94,
+      "dDd": 0,
+      "dCal": -0.068,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- recovery",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "ret": 563.21,
+          "cagr": 26.56,
+          "dd": 7.78,
+          "cal": 3.414,
+          "sh": 1.802,
+          "fills": 141
+        },
+        "2018-2021": {
+          "ret": 99.04,
+          "cagr": 23.43,
+          "dd": 7.11,
+          "cal": 3.297,
+          "sh": 1.791,
+          "fills": 59
+        },
+        "2022-2026": {
+          "ret": 233.21,
+          "cagr": 28.76,
+          "dd": 7.78,
+          "cal": 3.696,
+          "sh": 1.819,
+          "fills": 82
+        },
+        "last-500": {
+          "ret": 108.49,
+          "cagr": 44.82,
+          "dd": 6.4,
+          "cal": 7.003,
+          "sh": 2.382,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 52.26,
+          "cagr": 52.77,
+          "dd": 6.4,
+          "cal": 8.246,
+          "sh": 2.456,
+          "fills": 20
+        },
+        "last-128": {
+          "ret": 8.69,
+          "cagr": 17.84,
+          "dd": 6.4,
+          "cal": 2.787,
+          "sh": 1.068,
+          "fills": 7
+        }
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "verdict": "REDUNDANT"
+    },
+    {
+      "name": "- holdingAddBlock",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "ret": 552.51,
+          "cagr": 26.31,
+          "dd": 8.21,
+          "cal": 3.203,
+          "sh": 1.778,
+          "fills": 140
+        },
+        "2018-2021": {
+          "ret": 99.93,
+          "cagr": 23.6,
+          "dd": 7.11,
+          "cal": 3.321,
+          "sh": 1.79,
+          "fills": 60
+        },
+        "2022-2026": {
+          "ret": 226.38,
+          "cagr": 28.2,
+          "dd": 8.21,
+          "cal": 3.434,
+          "sh": 1.781,
+          "fills": 80
+        },
+        "last-500": {
+          "ret": 108.49,
+          "cagr": 44.82,
+          "dd": 6.4,
+          "cal": 7.003,
+          "sh": 2.382,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 52.26,
+          "cagr": 52.77,
+          "dd": 6.4,
+          "cal": 8.246,
+          "sh": 2.456,
+          "fills": 20
+        },
+        "last-128": {
+          "ret": 8.69,
+          "cagr": 17.84,
+          "dd": 6.4,
+          "cal": 2.787,
+          "sh": 1.068,
+          "fills": 7
+        }
+      },
+      "dRet": -10.7,
+      "dDd": 0.43,
+      "dCal": -0.211,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- hold7",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "ret": 428.41,
+          "cagr": 23.03,
+          "dd": 8.07,
+          "cal": 2.854,
+          "sh": 1.655,
+          "fills": 141
+        },
+        "2018-2021": {
+          "ret": 98.08,
+          "cagr": 23.25,
+          "dd": 7.11,
+          "cal": 3.271,
+          "sh": 1.795,
+          "fills": 57
+        },
+        "2022-2026": {
+          "ret": 166.77,
+          "cagr": 22.88,
+          "dd": 7.78,
+          "cal": 2.941,
+          "sh": 1.575,
+          "fills": 84
+        },
+        "last-500": {
+          "ret": 74.28,
+          "cagr": 32.31,
+          "dd": 6.4,
+          "cal": 5.049,
+          "sh": 1.978,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 26.77,
+          "cagr": 27.01,
+          "dd": 6.4,
+          "cal": 4.221,
+          "sh": 1.633,
+          "fills": 18
+        },
+        "last-128": {
+          "ret": 8.23,
+          "cagr": 16.85,
+          "dd": 6.4,
+          "cal": 2.632,
+          "sh": 1.018,
+          "fills": 5
+        }
+      },
+      "dRet": -134.8,
+      "dDd": 0.29,
+      "dCal": -0.56,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- wmaReduceGuard",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "ret": 549.27,
+          "cagr": 26.23,
+          "dd": 7.11,
+          "cal": 3.691,
+          "sh": 1.803,
+          "fills": 150
+        },
+        "2018-2021": {
+          "ret": 92.98,
+          "cagr": 22.27,
+          "dd": 7.11,
+          "cal": 3.134,
+          "sh": 1.745,
+          "fills": 64
+        },
+        "2022-2026": {
+          "ret": 236.44,
+          "cagr": 29.02,
+          "dd": 6.6,
+          "cal": 4.398,
+          "sh": 1.848,
+          "fills": 86
+        },
+        "last-500": {
+          "ret": 108.49,
+          "cagr": 44.82,
+          "dd": 6.4,
+          "cal": 7.003,
+          "sh": 2.382,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 52.26,
+          "cagr": 52.77,
+          "dd": 6.4,
+          "cal": 8.246,
+          "sh": 2.456,
+          "fills": 20
+        },
+        "last-128": {
+          "ret": 8.69,
+          "cagr": 17.84,
+          "dd": 6.4,
+          "cal": 2.787,
+          "sh": 1.068,
+          "fills": 7
+        }
+      },
+      "dRet": -13.94,
+      "dDd": -0.67,
+      "dCal": 0.277,
+      "verdict": "TRADE-OFF"
+    },
+    {
+      "name": "- sma11ClearGuard",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "ret": 296.8,
+          "cagr": 18.72,
+          "dd": 12.46,
+          "cal": 1.502,
+          "sh": 1.501,
+          "fills": 187
+        },
+        "2018-2021": {
+          "ret": 56.44,
+          "cagr": 14.67,
+          "dd": 12.46,
+          "cal": 1.177,
+          "sh": 1.266,
+          "fills": 77
+        },
+        "2022-2026": {
+          "ret": 153.64,
+          "cagr": 21.59,
+          "dd": 9.47,
+          "cal": 2.28,
+          "sh": 1.652,
+          "fills": 110
+        },
+        "last-500": {
+          "ret": 68.68,
+          "cagr": 30.15,
+          "dd": 9.41,
+          "cal": 3.204,
+          "sh": 2.103,
+          "fills": 48
+        },
+        "last-250": {
+          "ret": 32.45,
+          "cagr": 32.74,
+          "dd": 9.41,
+          "cal": 3.48,
+          "sh": 2.013,
+          "fills": 26
+        },
+        "last-128": {
+          "ret": 6.27,
+          "cagr": 12.72,
+          "dd": 9.41,
+          "cal": 1.352,
+          "sh": 0.985,
+          "fills": 13
+        }
+      },
+      "dRet": -266.41,
+      "dDd": 4.68,
+      "dCal": -1.912,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- range3",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "ret": 486.28,
+          "cagr": 24.63,
+          "dd": 9.4,
+          "cal": 2.622,
+          "sh": 1.713,
+          "fills": 156
+        },
+        "2018-2021": {
+          "ret": 82.87,
+          "cagr": 20.27,
+          "dd": 7.25,
+          "cal": 2.798,
+          "sh": 1.612,
+          "fills": 67
+        },
+        "2022-2026": {
+          "ret": 220.6,
+          "cagr": 27.72,
+          "dd": 9.4,
+          "cal": 2.95,
+          "sh": 1.782,
+          "fills": 89
+        },
+        "last-500": {
+          "ret": 108.49,
+          "cagr": 44.82,
+          "dd": 6.4,
+          "cal": 7.003,
+          "sh": 2.382,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 52.26,
+          "cagr": 52.77,
+          "dd": 6.4,
+          "cal": 8.246,
+          "sh": 2.456,
+          "fills": 20
+        },
+        "last-128": {
+          "ret": 8.69,
+          "cagr": 17.84,
+          "dd": 6.4,
+          "cal": 2.787,
+          "sh": 1.068,
+          "fills": 7
+        }
+      },
+      "dRet": -76.93,
+      "dDd": 1.62,
+      "dCal": -0.792,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- earlyStop",
+      "group": "Risk",
+      "m": {
+        "full": {
+          "ret": 563.21,
+          "cagr": 26.56,
+          "dd": 7.78,
+          "cal": 3.414,
+          "sh": 1.802,
+          "fills": 141
+        },
+        "2018-2021": {
+          "ret": 99.04,
+          "cagr": 23.43,
+          "dd": 7.11,
+          "cal": 3.297,
+          "sh": 1.791,
+          "fills": 59
+        },
+        "2022-2026": {
+          "ret": 233.21,
+          "cagr": 28.76,
+          "dd": 7.78,
+          "cal": 3.696,
+          "sh": 1.819,
+          "fills": 82
+        },
+        "last-500": {
+          "ret": 108.49,
+          "cagr": 44.82,
+          "dd": 6.4,
+          "cal": 7.003,
+          "sh": 2.382,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 52.26,
+          "cagr": 52.77,
+          "dd": 6.4,
+          "cal": 8.246,
+          "sh": 2.456,
+          "fills": 20
+        },
+        "last-128": {
+          "ret": 8.69,
+          "cagr": 17.84,
+          "dd": 6.4,
+          "cal": 2.787,
+          "sh": 1.068,
+          "fills": 7
+        }
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "verdict": "REDUNDANT"
+    },
+    {
+      "name": "- shapeExit",
+      "group": "Risk",
+      "m": {
+        "full": {
+          "ret": 551.61,
+          "cagr": 26.28,
+          "dd": 9.26,
+          "cal": 2.837,
+          "sh": 1.78,
+          "fills": 139
+        },
+        "2018-2021": {
+          "ret": 98.57,
+          "cagr": 23.34,
+          "dd": 7.11,
+          "cal": 3.285,
+          "sh": 1.784,
+          "fills": 59
+        },
+        "2022-2026": {
+          "ret": 228.15,
+          "cagr": 28.34,
+          "dd": 9.26,
+          "cal": 3.06,
+          "sh": 1.787,
+          "fills": 80
+        },
+        "last-500": {
+          "ret": 108.49,
+          "cagr": 44.82,
+          "dd": 6.4,
+          "cal": 7.003,
+          "sh": 2.382,
+          "fills": 33
+        },
+        "last-250": {
+          "ret": 52.26,
+          "cagr": 52.77,
+          "dd": 6.4,
+          "cal": 8.246,
+          "sh": 2.456,
+          "fills": 20
+        },
+        "last-128": {
+          "ret": 8.69,
+          "cagr": 17.84,
+          "dd": 6.4,
+          "cal": 2.787,
+          "sh": 1.068,
+          "fills": 7
+        }
+      },
+      "dRet": -11.6,
+      "dDd": 1.48,
+      "dCal": -0.577,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macroPause ENTIRE",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "ret": 483.89,
+          "cagr": 24.57,
+          "dd": 13.06,
+          "cal": 1.882,
+          "sh": 1.549,
+          "fills": 117
+        },
+        "2018-2021": {
+          "ret": 101.66,
+          "cagr": 23.93,
+          "dd": 8.84,
+          "cal": 2.706,
+          "sh": 1.609,
+          "fills": 52
+        },
+        "2022-2026": {
+          "ret": 189.54,
+          "cagr": 25.01,
+          "dd": 13.06,
+          "cal": 1.916,
+          "sh": 1.516,
+          "fills": 65
+        },
+        "last-500": {
+          "ret": 74.51,
+          "cagr": 32.4,
+          "dd": 13.06,
+          "cal": 2.481,
+          "sh": 1.64,
+          "fills": 23
+        },
+        "last-250": {
+          "ret": 30.55,
+          "cagr": 30.83,
+          "dd": 13.06,
+          "cal": 2.361,
+          "sh": 1.396,
+          "fills": 12
+        },
+        "last-128": {
+          "ret": 0.54,
+          "cagr": 1.06,
+          "dd": 13.06,
+          "cal": 0.081,
+          "sh": 0.153,
+          "fills": 5
+        }
+      },
+      "dRet": -79.32,
+      "dDd": 5.28,
+      "dCal": -1.532,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macro: drop VVIX",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "ret": 557.94,
+          "cagr": 26.44,
+          "dd": 8.84,
+          "cal": 2.99,
+          "sh": 1.693,
+          "fills": 141
+        },
+        "2018-2021": {
+          "ret": 104.36,
+          "cagr": 24.43,
+          "dd": 8.84,
+          "cal": 2.764,
+          "sh": 1.648,
+          "fills": 59
+        },
+        "2022-2026": {
+          "ret": 221.95,
+          "cagr": 27.83,
+          "dd": 7.92,
+          "cal": 3.513,
+          "sh": 1.724,
+          "fills": 82
+        },
+        "last-500": {
+          "ret": 103.46,
+          "cagr": 43.04,
+          "dd": 7.36,
+          "cal": 5.847,
+          "sh": 2.205,
+          "fills": 35
+        },
+        "last-250": {
+          "ret": 50.06,
+          "cagr": 50.55,
+          "dd": 7.36,
+          "cal": 6.867,
+          "sh": 2.246,
+          "fills": 22
+        },
+        "last-128": {
+          "ret": 7.13,
+          "cagr": 14.51,
+          "dd": 7.36,
+          "cal": 1.971,
+          "sh": 0.811,
+          "fills": 9
+        }
+      },
+      "dRet": -5.27,
+      "dDd": 1.06,
+      "dCal": -0.424,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macro: drop SKEW",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "ret": 488.4,
+          "cagr": 24.69,
+          "dd": 9.37,
+          "cal": 2.635,
+          "sh": 1.643,
+          "fills": 119
+        },
+        "2018-2021": {
+          "ret": 96.41,
+          "cagr": 22.93,
+          "dd": 7.11,
+          "cal": 3.226,
+          "sh": 1.745,
+          "fills": 52
+        },
+        "2022-2026": {
+          "ret": 199.59,
+          "cagr": 25.91,
+          "dd": 9.37,
+          "cal": 2.766,
+          "sh": 1.599,
+          "fills": 67
+        },
+        "last-500": {
+          "ret": 76.9,
+          "cagr": 33.31,
+          "dd": 9.37,
+          "cal": 3.555,
+          "sh": 1.742,
+          "fills": 23
+        },
+        "last-250": {
+          "ret": 31.03,
+          "cagr": 31.32,
+          "dd": 9.37,
+          "cal": 3.343,
+          "sh": 1.476,
+          "fills": 12
+        },
+        "last-128": {
+          "ret": 0.91,
+          "cagr": 1.79,
+          "dd": 9.37,
+          "cal": 0.192,
+          "sh": 0.189,
+          "fills": 5
+        }
+      },
+      "dRet": -74.81,
+      "dDd": 1.59,
+      "dCal": -0.779,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macro: drop LQD/IEF",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "ret": 300.69,
+          "cagr": 18.86,
+          "dd": 7.11,
+          "cal": 2.655,
+          "sh": 1.541,
+          "fills": 189
+        },
+        "2018-2021": {
+          "ret": 77.38,
+          "cagr": 19.16,
+          "dd": 7.11,
+          "cal": 2.696,
+          "sh": 1.55,
+          "fills": 79
+        },
+        "2022-2026": {
+          "ret": 125.9,
+          "cagr": 18.66,
+          "dd": 6.49,
+          "cal": 2.874,
+          "sh": 1.535,
+          "fills": 110
+        },
+        "last-500": {
+          "ret": 53.21,
+          "cagr": 23.99,
+          "dd": 6.49,
+          "cal": 3.694,
+          "sh": 1.837,
+          "fills": 50
+        },
+        "last-250": {
+          "ret": 46.03,
+          "cagr": 46.47,
+          "dd": 6.49,
+          "cal": 7.157,
+          "sh": 2.633,
+          "fills": 32
+        },
+        "last-128": {
+          "ret": 15.86,
+          "cagr": 33.62,
+          "dd": 6.49,
+          "cal": 5.178,
+          "sh": 2.233,
+          "fills": 11
+        }
+      },
+      "dRet": -262.52,
+      "dDd": -0.67,
+      "dCal": -0.759,
+      "verdict": "HELPFUL"
+    }
+  ]
+}

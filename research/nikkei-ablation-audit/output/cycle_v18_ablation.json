@@ -1,0 +1,205 @@
+{
+  "baseline": {
+    "tr": {
+      "total": 258.2,
+      "cagr": 7.04,
+      "dd": -42.64,
+      "calmar": 0.165,
+      "trades": 235
+    },
+    "mo": {
+      "total": 306.53,
+      "cagr": 7.77,
+      "dd": -39.54,
+      "calmar": 0.196,
+      "trades": 335
+    },
+    "rl": {
+      "total": 172.43,
+      "cagr": 5.49,
+      "dd": -39.45,
+      "calmar": 0.139,
+      "trades": 441
+    },
+    "rl1": {
+      "total": -11.12,
+      "cagr": -1.43,
+      "dd": -39.45,
+      "calmar": -0.036,
+      "trades": 208
+    },
+    "rl2": {
+      "total": 48.18,
+      "cagr": 6.99,
+      "dd": -19.59,
+      "calmar": 0.357,
+      "trades": 123
+    },
+    "rl3": {
+      "total": 103.35,
+      "cagr": 16.22,
+      "dd": -23.47,
+      "calmar": 0.691,
+      "trades": 109
+    },
+    "avgCalmar": 0.167
+  },
+  "results": [
+    {
+      "name": "DROP wmaGate (WMA7>=prev)",
+      "dAvg": -0.046,
+      "dTr": -0.066,
+      "dMo": -0.054,
+      "dRl": -0.018,
+      "dRlCagr": -0.03,
+      "dRlDd": -5.53,
+      "p1d": 0.056,
+      "p2d": -0.009,
+      "p3d": 0.073
+    },
+    {
+      "name": "DROP biasAddGate (BIAS20 3d)",
+      "dAvg": 0,
+      "dTr": 0,
+      "dMo": 0,
+      "dRl": 0,
+      "dRlCagr": 0,
+      "dRlDd": 0,
+      "p1d": 0,
+      "p2d": 0,
+      "p3d": 0
+    },
+    {
+      "name": "DROP vvixGate (VVIX/SMA60)",
+      "dAvg": -0.052,
+      "dTr": -0.015,
+      "dMo": -0.097,
+      "dRl": -0.042,
+      "dRlCagr": -1.21,
+      "dRlDd": -4.87,
+      "p1d": -0.026,
+      "p2d": -0.189,
+      "p3d": 0.007
+    },
+    {
+      "name": "DROP engulf (5% reversal)",
+      "dAvg": 0.014,
+      "dTr": 0.013,
+      "dMo": 0.019,
+      "dRl": 0.01,
+      "dRlCagr": -0.05,
+      "dRlDd": 2.81,
+      "p1d": 0.01,
+      "p2d": 0.029,
+      "p3d": -0.083
+    },
+    {
+      "name": "DROP emaTurn (EMA7>SMA20)",
+      "dAvg": -0.016,
+      "dTr": 0.021,
+      "dMo": 0.003,
+      "dRl": -0.07,
+      "dRlCagr": -2.77,
+      "dRlDd": 0.19,
+      "p1d": -0.011,
+      "p2d": -0.16,
+      "p3d": -0.344
+    },
+    {
+      "name": "DROP shapeE (9% RSI10)",
+      "dAvg": -0.01,
+      "dTr": 0,
+      "dMo": -0.017,
+      "dRl": -0.011,
+      "dRlCagr": -0.42,
+      "dRlDd": 0,
+      "p1d": -0.03,
+      "p2d": 0.023,
+      "p3d": 0
+    },
+    {
+      "name": "DROP recovery (post-stop)",
+      "dAvg": 0.053,
+      "dTr": 0.106,
+      "dMo": 0.022,
+      "dRl": 0.033,
+      "dRlCagr": 0.53,
+      "dRlDd": 4.33,
+      "p1d": 0.032,
+      "p2d": -0.112,
+      "p3d": 0.185
+    },
+    {
+      "name": "DROP earlyStop (4% 5d)",
+      "dAvg": 0.07,
+      "dTr": 0.128,
+      "dMo": 0.016,
+      "dRl": 0.066,
+      "dRlCagr": 1.16,
+      "dRlDd": 7.03,
+      "p1d": 0.032,
+      "p2d": 0.095,
+      "p3d": 0.2
+    },
+    {
+      "name": "DROP atrShock (ATR14x2)",
+      "dAvg": -0.009,
+      "dTr": -0.009,
+      "dMo": -0.01,
+      "dRl": -0.006,
+      "dRlCagr": -0.23,
+      "dRlDd": 0,
+      "p1d": -0.013,
+      "p2d": -0.01,
+      "p3d": 0.011
+    },
+    {
+      "name": "DROP shapeExit (4-lowHigh)",
+      "dAvg": -0.005,
+      "dTr": 0.019,
+      "dMo": -0.025,
+      "dRl": -0.007,
+      "dRlCagr": -0.12,
+      "dRlDd": -1.28,
+      "p1d": -0.005,
+      "p2d": 0,
+      "p3d": 0
+    },
+    {
+      "name": "DROP hold7 (min 7d hold)",
+      "dAvg": -0.016,
+      "dTr": -0.02,
+      "dMo": -0.007,
+      "dRl": -0.021,
+      "dRlCagr": -1.03,
+      "dRlDd": 1.63,
+      "p1d": -0.014,
+      "p2d": -0.003,
+      "p3d": -0.146
+    },
+    {
+      "name": "DROP sma11Clear (<0.075%)",
+      "dAvg": -0.024,
+      "dTr": -0.021,
+      "dMo": 0.037,
+      "dRl": -0.086,
+      "dRlCagr": -3.29,
+      "dRlDd": -2.26,
+      "p1d": -0.07,
+      "p2d": -0.286,
+      "p3d": 0.004
+    },
+    {
+      "name": "DROP range3 (3% range)",
+      "dAvg": -0.001,
+      "dTr": 0.001,
+      "dMo": 0.002,
+      "dRl": -0.006,
+      "dRlCagr": -0.02,
+      "dRlDd": -1.59,
+      "p1d": 0.009,
+      "p2d": 0.158,
+      "p3d": -0.166
+    }
+  ]
+}

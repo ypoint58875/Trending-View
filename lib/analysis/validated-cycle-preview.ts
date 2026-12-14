@@ -1,3 +1,4 @@
+import { activeCycleRiskSnapshot } from "./vol-derivatives-risk";
 import type { ValidatedCycleStrategy } from "./validated-cycle-strategy";
 import {
   buildStrategyCycleRollingReport,
@@ -52,7 +53,7 @@ function hasRequiredDiagnostics(report: StrategyCycleRollingReport, overlay?: Sm
 }
 
 export function validatedCyclePreviewKey(profile: ValidatedCycleStrategy, overlay?: SmaPositionOverlayOptions): string {
-  return JSON.stringify({ version: 2, key: profile.key, revision: profile.revision, model: profile.model,
+  return JSON.stringify({ version: 3, risk: activeCycleRiskSnapshot().identity, key: profile.key, revision: profile.revision, model: profile.model,
     conflictPolicy: profile.conflictPolicy, start: profile.startTime, end: profile.series.bars.at(-1)?.time,
     bars: profile.series.bars.length, settings: { ...profile.settings, positionOverlay: normalizeSmaPositionOverlay(overlay) } });
 }

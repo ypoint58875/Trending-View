@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mergeNikkeiMissingBars, nikkeiNeedsMissingBarProbe, NikkeiCycleVerificationError,
-  supplementNikkeiMissingBars, verifyNikkeiCycleOhlc } from "../lib/market/nikkei-freshness";
+  nikkeiCycleReviewAnchor, supplementNikkeiMissingBars, verifyNikkeiCycleOhlc } from "../lib/market/nikkei-freshness";
 import { shouldScreenStrategyCycleAtIndex } from "../lib/analysis/strategy-cycle-validation";
 import type { MarketSeries } from "../lib/market/types";
 import { mergeCanonicalMarketSeries } from "../lib/market/series";
@@ -19,6 +19,37 @@ function series(dates: string[], source: "yahoo" | "nikkei" = "yahoo"): MarketSe
     })),
   };
 }
+
+test("the first disputed Nikkei quote across accounts extends verification beyond 32 sessions", () => {
+  const now = new Date("2026-12-13T00:00:00Z");
+  const dates = Array.from({ length: 53 }, (_, i) => new Date(Date.UTC(2026, 9, 20 + i)))
+    .filter(d => d.getUTCDay() % 6 !== 0).map(d => d.toISOString().slice(0, 10));
+  const primary = series(dates);
+  const saved = series(dates);
+  const official = series(dates, "nikkei");
+  const end = dates.at(-1)!;
+  saved.bars[0]!.volume = 0;
+  saved.bars[0]!.open += 0.001;
+  assert.equal(nikkeiCycleReviewAnchor(primary, [{ series: saved }], end), end);
+  const later = structuredClone(saved);
+  later.bars[5]!.low -= 1;
+  for (const bar of [primary.bars[1]!, saved.bars[1]!, official.bars[1]!]) {
+    Object.assign(bar, { open: 64600, low: 64500, high: 64700, close: 64621.24 });
+  }
+  primary.bars[1]!.close = 64670.71;
+  const accounts = [{ series: later }, { series: saved }];
+  later.bars[1] = { ...primary.bars[1]! };
+  assert.equal(nikkeiCycleReviewAnchor(primary, [accounts[0]!], end), dates[5]);
+  const anchor = nikkeiCycleReviewAnchor(primary, accounts, end);
+  assert.equal(anchor, "2026-10-21");
+  assert.equal(nikkeiCycleReviewAnchor(primary, accounts, dates[0]), dates[0]);
+  assert.equal(verifyNikkeiCycleOhlc(primary, official, end, now).verifiedDates.has(anchor!), false);
+  const checked = verifyNikkeiCycleOhlc(primary, official, anchor, now);
+  assert.equal(checked.series.bars[1]!.close, 64621.24);
+  assert.equal(primary.bars[1]!.close, 64670.71);
+  assert.throws(() => verifyNikkeiCycleOhlc(primary, { ...official, bars: official.bars.slice(2) }, anchor, now),
+    error => error instanceof NikkeiCycleVerificationError && error.date === anchor);
+});
 
 test("official Nikkei close repairs the November 12 screening date and preserves provider volume", () => {
   const dates = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"];

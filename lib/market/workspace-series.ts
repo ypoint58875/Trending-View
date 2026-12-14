@@ -3,6 +3,7 @@ import { resolveCanonicalMarketProfile, canonicalMarketInstrumentKey, canonicalS
 import { refreshShortcutMarketInstrument } from "./shortcut-refresh";
 import { ACTIVE_MARKET_REFRESH_INTERVAL_MS, resolveMarketAutoRefreshPolicy } from "./session";
 import { DAILY_HISTORY_LIMIT } from "./history";
+import { missingPublishedVolumeRepairKey } from "./quality";
 import type { MarketInstrument, MarketSeries } from "./types";
 
 export const WORKSPACE_DEFAULT_INSTRUMENT: MarketInstrument = {
@@ -33,6 +34,7 @@ function latestExpectedClosedDate(exchange: MarketInstrument["exchange"], now: D
 export function isWorkspaceSeriesFresh(series: MarketSeries | null, now = new Date()): boolean {
   if (!series?.bars.length || series.interval !== "1d") return false;
   if (canonicalSeriesNeedsFullHistoryReplacement(resolveCanonicalMarketProfile(series.instrument), series)) return false;
+  if (missingPublishedVolumeRepairKey(series.bars, undefined, series.latestBarStatus === "complete")) return false;
   const fetchedAtMs = Date.parse(series.fetchedAt);
   const ageMs = now.getTime() - fetchedAtMs;
   const policy = resolveMarketAutoRefreshPolicy(series.instrument, now);

@@ -1,0 +1,54 @@
+{
+  "candidatesCount": 40087,
+  "decisionDates": 2774,
+  "nativeBaseReport": {
+    "updateReturnPct": 184.4,
+    "benchmarkReturnPct": 651.79,
+    "rebalances": 323,
+    "conflictCount": 37
+  },
+  "summary": [
+    {
+      "period": "FULL_2009_2026",
+      "base_cagr": 6.25,
+      "base_dd": -42.38,
+      "base_calmar": 0.147,
+      "base_sharpe": 0.481,
+      "nt_cagr": 4.59,
+      "nt_dd": -45.85,
+      "nt_calmar": 0.1,
+      "nt_sharpe": 0.409,
+      "dCagr": -1.66,
+      "dDd": -3.47,
+      "dCalmar": -0.047
+    },
+    {
+      "period": "P1_2009_2015",
+      "base_cagr": 3.34,
+      "base_dd": -40.21,
+      "base_calmar": 0.083,
+      "base_sharpe": 0.293,
+      "nt_cagr": 7.71,
+      "nt_dd": -20.4,
+      "nt_calmar": 0.378,
+      "nt_sharpe": 0.63,
+      "dCagr": 4.37,
+      "dDd": 19.81,
+      "dCalmar": 0.295
+    },
+    {
+      "period": "P2_2016_2026",
+      "base_cagr": 8.14,
+      "base_dd": -35.95,
+      "base_calmar": 0.226,
+      "base_sharpe": 0.602,
+      "nt_cagr": 2.65,
+      "nt_dd": -40.92,
+      "nt_calmar": 0.065,
+      "nt_sharpe": 0.267,
+      "dCagr": -5.49,
+      "dDd": -4.97,
+      "dCalmar": -0.161
+    }
+  ]
+}

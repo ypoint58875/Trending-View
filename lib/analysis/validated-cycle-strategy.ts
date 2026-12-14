@@ -1,5 +1,6 @@
 import type { BacktestSettings } from "./backtest";
 import { resolveCanonicalMarketProfile } from "../market/canonical";
+import { sameNikkeiQuote } from "../market/nikkei-freshness";
 import type { MarketBar, MarketSeries } from "../market/types";
 import { normalizeSmaPositionOverlay, SmaPositionOverlay, type CycleDecisionRuleLockReason } from "./sma-position-overlay";
 import type { ValidatedCyclePreview } from "./validated-cycle-preview";
@@ -87,17 +88,12 @@ function sameBar(left: MarketBar, right: MarketBar): boolean {
 
 const PRICE_FIELDS = ["open", "high", "low", "close"] as const;
 
-function sameQuotedPrice(left: number, right: number): boolean {
-  return left === right || (Number.isFinite(left) && Number.isFinite(right) &&
-    left > 0 && right > 0 && left.toFixed(2) === right.toFixed(2));
-}
-
 function sameNikkeiBarAtQuotePrecision(
   saved: MarketBar, savedFeed: MarketSeries["source"],
   incoming: MarketBar, incomingFeed: MarketSeries["source"],
 ): boolean {
   if (saved.time !== incoming.time || saved.amount !== incoming.amount) return false;
-  if (!PRICE_FIELDS.every(field => sameQuotedPrice(saved[field], incoming[field]))) return false;
+  if (!PRICE_FIELDS.every(field => sameNikkeiQuote(saved[field], incoming[field]))) return false;
   if (saved.volume === incoming.volume || (saved.volume === 0 && incoming.volume > 0)) return true;
   if (incoming.volume !== 0 || saved.volume <= 0) return false;
 
@@ -136,7 +132,7 @@ function alignCycleHistory(
     if (incoming && isNikkei && !matches &&
       sameNikkeiBarAtQuotePrecision(bar, profile.series.source, incoming, series.source)) continue;
     const verifiedPriceCorrection = isNikkei && verifiedDates?.has(bar.time) && incoming?.time === bar.time &&
-      PRICE_FIELDS.some((field) => !sameQuotedPrice(bar[field], incoming[field]));
+      PRICE_FIELDS.some((field) => !sameNikkeiQuote(bar[field], incoming[field]));
     if (allowRecentCorrections && (index >= profile.series.bars.length - 2 || verifiedPriceCorrection) && incoming?.time === bar.time &&
       (!matches || bar.volume !== incoming.volume)) {
       preserved[index] = incoming;
@@ -146,7 +142,7 @@ function alignCycleHistory(
     if (!matches) {
       const field = !incoming ? "missing" : bar.time !== incoming.time ? "time" :
         PRICE_FIELDS.find(field => isNikkei
-          ? !sameQuotedPrice(bar[field], incoming[field])
+          ? !sameNikkeiQuote(bar[field], incoming[field])
           : bar[field] !== incoming[field]) ??
         (bar.amount !== incoming.amount ? "amount" : "volume");
       throw new ValidatedCycleError("history", [bar.time], field);

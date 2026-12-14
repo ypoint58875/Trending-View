@@ -1,21 +1,88 @@
 # Architecture
 
+## V5-Opt recovery policy on 2026-12-13
+
+The archived reference keeps its public behavior. Production passes
+BIAS200 to the same transition function. Only the weekly bull path is
+ineligible above +6% when ATR18/close reaches 1.8%. A blocked attempt
+does not reset the wait timer. A separate prior-date joint credit mask
+applies below -6% after the existing SMA200, volatility and MOVE holds.
+The last published target is the ceiling for every blocked increase.
+No hold intercepts a reduction. The three chart consumers share these
+close targets. The trend monitor also distinguishes the next-open timing.
+The chart state is transient and reconstructed from bounded history on
+reload. Cycle selections, account schema and ordinary backtests are unchanged.
+
+## Historical Nikkei quote review
+
+On cycle continuation and signed-task restoration compare the saved daily
+OHLC overlap by date and quoted cent before verification. Review from the
+earliest of the normal 32-session floor, the applicable continuation anchor
+and any disputed quote. Only the official historical response supplies
+verified correction dates. Same-day Yahoo remains separate. A task digest
+is computed after history alignment. A stale task cannot replace existing
+published selections. Repairs retain the existing revision and completeness
+guards, with new screening required for unproven affected decisions.
+
+## 2026-12-12 Desktop module boundaries
+
+The three routes share one WorkspaceMarketProvider. Research orchestrates
+six panels and eight hooks in app/research. This directory contains desktop
+UI code. The top-level research directory remains an optional study archive.
+The strategy, chart, screening and shortcut actions keep their existing
+semantics. The controller passes typed hook results to each consumer.
+
+The auxiliary route hashes the exact serialized response once per request.
+The ETag and X-Trend-Auxiliary-Identity identify the same bytes. Independent
+updates to SKEW and investment-grade credit now invalidate conditional reads.
+Risk observation histories are bounded at 10,000 rows each. The browser
+checks all seven ordered histories before publishing. The V5 replay compares
+the five consumed date/value sequences and retains one observation result per
+bar array. The overlay invalidates older versions for the same model and bars.
+A preview worker receives SKEW, LQD/IEF, VVIX and the identity with its request.
+Preview keys include this identity. Saved account reports remain historical
+records. A cache refresh alone never changes a published account. Upstream
+append-only source acceptance and D1 baselines are unchanged.
+
+The provider owns the saved records, folders, loading state and write updates
+through useSavedBacktests. The single pending list read survives route changes.
+Forced reloads and local updates supersede stale reads. Only the provider
+lifecycle cancels a shared load on unmount. Server limits remain 200 records
+and 100 folders per response. The request timeout is ten seconds.
+
+CycleValidationService runs inside the browser and coordinates the existing
+local engine and Worker fallback. The page supplies a market loader, labels,
+error formatter, UI events and cancellation. The service writes the initial
+task, acknowledged queue IDs, finished units, pauses, errors and completed
+selections using the existing store. At most 2,048 pending units are admitted.
+The local client submits chunks of 64. Publication stays with the existing
+validated account store and revision checks. The screening protocol, job IDs,
+policy versions, trade timing and storage schemas are unchanged.
+
+The strategy-combinations and backtest entry points re-export the same public
+API. Combination stages share one per-run search state. The ordered candidate
+traversal, tie resolution, compact checkpoints and detailed result replay
+are preserved. Allocation accounting and single-strategy execution both use
+the same range and performance helpers.
+
 ## Shared V5-Opt risk context
 
 The three Nikkei chart surfaces and both monitor locations use
 `v5-opt-context.ts`. It reuses the weekly confirmation as an internal input,
 aligns prior-source VIX and HYG/IEF observations, and emits separate
 completed-close targets and next-open effective allocations. Its priority is
-shock or severe risk, elevated warning, then recovery. The three allocations
-are 0%, 40%, and 100%. The VIX exhaustion branch requires a close strictly
+ATR shock, elevated warning, then recovery. Published allocations
+are 0%, 10%, 40%, and 100%. The VIX exhaustion branch requires a close strictly
 above SMA20. Missing VIX skips VIX-dependent predicates; missing credit
 retains the reference's permissive filter.
 
 The published V5-Opt target overlays a symmetric, inclusive 6% BIAS200
 band on the reference state machine. Within the band, the previous
-published target caps an increase, and the 40% warning tier never increases
-a 0% published cap even outside the band. Reductions and clears still follow the
-reference target. The reference timers continue running independently and
+published target caps an increase. Neither warning tier can open a position.
+Only a published reduction from 100% for realized volatility uses 10%.
+The 40% reference warning retains its timers and VIX priority. The prior
+published weight survives holds and changes in diagnostic reason. The
+reference timers continue running independently and
 a 100% recovery reference target applies once the close leaves the band. The
 published allocation and its last change date are derived daily from the
 full history and cached by input identity; no additional trading state is persisted.

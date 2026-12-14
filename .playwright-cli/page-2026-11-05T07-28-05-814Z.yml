@@ -1,0 +1,394 @@
+- main [ref=f5e2]:
+  - generic [ref=f5e3]:
+    - generic "QuantScope" [ref=f5e4]:
+      - generic [ref=f5e8]:
+        - strong [ref=f5e9]: QuantScope
+        - generic [ref=f5e10]: 量化策略研究台
+    - textbox "搜索指数、ETF、黄金、白银或代码" [ref=f5e15]
+    - generic [ref=f5e16]:
+      - link "验证策略周期" [ref=f5e17] [cursor=pointer]:
+        - /url: /strategy-validation
+      - generic [ref=f5e20]: 多源行情 · 自动刷新
+  - generic [ref=f5e22]:
+    - generic [ref=f5e23]:
+      - generic [ref=f5e24]: JPX
+      - generic [ref=f5e25]:
+        - heading "日经 225" [level=1] [ref=f5e26]
+        - paragraph [ref=f5e27]: JPX:N225 · 指数
+    - generic [ref=f5e28]:
+      - strong [ref=f5e29]: —
+      - generic [ref=f5e30]: +0.00 · 0.00%
+    - generic [ref=f5e31]:
+      - generic [ref=f5e32]:
+        - generic [ref=f5e33]: 开
+        - strong [ref=f5e34]: —
+      - generic [ref=f5e35]:
+        - generic [ref=f5e36]: 高
+        - strong [ref=f5e37]: —
+      - generic [ref=f5e38]:
+        - generic [ref=f5e39]: 低
+        - strong [ref=f5e40]: —
+      - generic [ref=f5e41]:
+        - generic [ref=f5e42]: 成交量
+        - strong [ref=f5e43]: 数据源未提供
+      - generic [ref=f5e44]:
+        - generic [ref=f5e45]: 成交额
+        - strong [ref=f5e46]: —
+    - button "刷新当前行情与全部快捷栏" [ref=f5e47] [cursor=pointer]
+  - generic [ref=f5e53]:
+    - generic [ref=f5e54]:
+      - generic [ref=f5e55]: 日线独立策略板块
+      - generic [ref=f5e57]:
+        - button "K 线" [ref=f5e58] [cursor=pointer]
+        - button "折线" [ref=f5e63] [cursor=pointer]
+      - generic "指标菜单" [ref=f5e69]:
+        - button "移动平均" [ref=f5e71] [cursor=pointer]
+        - button "趋势" [ref=f5e75] [cursor=pointer]
+        - button "波动与通道" [ref=f5e79] [cursor=pointer]
+        - button "动量与震荡" [ref=f5e83] [cursor=pointer]
+        - button "成交量" [ref=f5e87] [cursor=pointer]
+        - button "结构与突破" [ref=f5e91] [cursor=pointer]
+    - group "快捷指标" [ref=f5e94]:
+      - button "支撑/阻力突破 · 当前行情的成交量覆盖不足，该指标已停用。" [disabled] [ref=f5e98]: S/R Break
+  - region "指标设置" [ref=f5e99]:
+    - generic [ref=f5e100]:
+      - generic [ref=f5e101]: INDICATOR
+      - strong [ref=f5e102]: 简单移动平均线
+    - generic [ref=f5e103]:
+      - generic [ref=f5e104]:
+        - generic [ref=f5e105]: 快线周期
+        - spinbutton "快线周期" [ref=f5e106]: "10"
+      - generic [ref=f5e107]:
+        - generic [ref=f5e108]: 慢线周期
+        - spinbutton "慢线周期" [ref=f5e109]: "30"
+    - button "加入快捷指标 简单移动平均线" [ref=f5e110] [cursor=pointer]: 加入快捷指标
+    - button "显示指标 简单移动平均线" [ref=f5e113] [cursor=pointer]: 显示指标
+    - button "恢复默认" [ref=f5e117] [cursor=pointer]
+  - generic [ref=f5e121]:
+    - generic [ref=f5e122]:
+      - generic [ref=f5e123]:
+        - generic [ref=f5e124]:
+          - generic [ref=f5e125]: 行情图表
+          - strong [ref=f5e126]:
+            - generic [ref=f5e127]: 显示指标 · 无
+            - generic [ref=f5e128]: 策略叠加 · 尚未选择策略
+        - generic [ref=f5e129]:
+          - generic "K 线涨跌颜色图例" [ref=f5e130]:
+            - generic [ref=f5e131]: 绿色：上涨
+            - generic [ref=f5e133]: 红色：下跌
+          - 'generic "价格口径: 分红/拆分调整价 / 原始未复权价" [ref=f5e135]': 价格口径 · —
+      - generic "滚轮缩放，底部滑块调整范围" [ref=f5e137]: 正在获取行情…
+    - complementary [ref=f5e142]:
+      - generic [ref=f5e143]:
+        - generic [ref=f5e144]:
+          - generic [ref=f5e145]: SHORTCUTS
+          - strong [ref=f5e146]: 回测快捷栏
+        - generic [ref=f5e147]:
+          - button "保存当前策略" [disabled] [ref=f5e148]
+          - button "新建股指文件夹" [ref=f5e154] [cursor=pointer]
+      - region "回测快捷栏" [ref=f5e159]:
+        - generic [ref=f5e160]: 正在加载已保存回测…
+  - generic [ref=f5e163]:
+    - complementary [ref=f5e164]:
+      - generic [ref=f5e165]:
+        - generic [ref=f5e166]:
+          - generic [ref=f5e167]: 策略实验室
+          - strong [ref=f5e169]: 尚未选择策略
+        - button "应用当前策略到走势图" [ref=f5e172] [cursor=pointer]:
+          - generic [ref=f5e176]: 应用
+      - generic [ref=f5e179]:
+        - generic [ref=f5e181]:
+          - generic [ref=f5e182]: 策略 A
+          - combobox "策略 A" [ref=f5e183]:
+            - option "不使用策略 A" [selected]
+            - option "SMA 双均线"
+            - option "EMA 趋势跟随"
+            - option "RSI 超卖反转"
+            - option "布林均值回归"
+            - option "唐奇安收盘突破"
+            - option "唐奇安盘中突破"
+            - option "KDJ 超卖反转"
+            - option "Supertrend 止损线触发"
+            - option "一目均衡趋势"
+            - option "MFI 资金反转 (成交量不可用)" [disabled]
+            - option "ROC 动量"
+            - option "VWAP 均值回归 (成交量不可用)" [disabled]
+            - option "BarUpDn"
+            - option "Bollinger Bands"
+            - option "Bollinger Directed"
+            - option "Channel BreakOut"
+            - option "Consecutive Up/Down"
+            - option "Greedy"
+            - option "InSide Bar"
+            - option "Keltner Channels"
+            - option "MACD"
+            - option "Momentum"
+            - option "OutSide Bar"
+            - option "Parabolic SAR"
+            - option "Pivot Extension"
+            - option "Pivot Reversal"
+            - option "Price Channel"
+            - option "RSI"
+            - option "Stochastic Slow"
+            - option "Supertrend"
+            - option "Technical Ratings"
+            - option "Volty Expan Close"
+            - option "Bollinger + RSI 双重策略"
+            - option "Squeeze Momentum 策略"
+            - option "UT Bot Alerts 策略"
+            - option "Hull Suite 趋势"
+            - option "Chandelier Exit"
+            - option "SSL Channel"
+            - option "Range Filter"
+            - option "KAMA 自适应趋势"
+            - option "Dual SuperTrend"
+            - option "Alligator + Fractal"
+            - option "WaveTrend 交叉策略"
+            - option "趋势线突破策略"
+            - option "Nadaraya-Watson 趋势"
+            - option "Kalman Velocity"
+            - option "McGinley Dynamic"
+            - option "Vortex 趋势"
+            - option "Volume Weighted MACD (成交量不可用)" [disabled]
+            - option "Elder-Ray 回调"
+            - option "TMA Bands 回归"
+            - option "MFI + RSI 双重压缩 (成交量不可用)" [disabled]
+            - option "HalfTrend 趋势"
+            - option "QQE Mod 双重确认"
+            - option "Schaff Trend Cycle"
+        - generic [ref=f5e185]:
+          - generic [ref=f5e186]: 策略 B
+          - combobox "策略 B" [ref=f5e187]:
+            - option "不使用策略 B" [selected]
+            - option "SMA 双均线"
+            - option "EMA 趋势跟随"
+            - option "RSI 超卖反转"
+            - option "布林均值回归"
+            - option "唐奇安收盘突破"
+            - option "唐奇安盘中突破"
+            - option "KDJ 超卖反转"
+            - option "Supertrend 止损线触发"
+            - option "一目均衡趋势"
+            - option "MFI 资金反转 (成交量不可用)" [disabled]
+            - option "ROC 动量"
+            - option "VWAP 均值回归 (成交量不可用)" [disabled]
+            - option "BarUpDn"
+            - option "Bollinger Bands"
+            - option "Bollinger Directed"
+            - option "Channel BreakOut"
+            - option "Consecutive Up/Down"
+            - option "Greedy"
+            - option "InSide Bar"
+            - option "Keltner Channels"
+            - option "MACD"
+            - option "Momentum"
+            - option "OutSide Bar"
+            - option "Parabolic SAR"
+            - option "Pivot Extension"
+            - option "Pivot Reversal"
+            - option "Price Channel"
+            - option "RSI"
+            - option "Stochastic Slow"
+            - option "Supertrend"
+            - option "Technical Ratings"
+            - option "Volty Expan Close"
+            - option "Bollinger + RSI 双重策略"
+            - option "Squeeze Momentum 策略"
+            - option "UT Bot Alerts 策略"
+            - option "Hull Suite 趋势"
+            - option "Chandelier Exit"
+            - option "SSL Channel"
+            - option "Range Filter"
+            - option "KAMA 自适应趋势"
+            - option "Dual SuperTrend"
+            - option "Alligator + Fractal"
+            - option "WaveTrend 交叉策略"
+            - option "趋势线突破策略"
+            - option "Nadaraya-Watson 趋势"
+            - option "Kalman Velocity"
+            - option "McGinley Dynamic"
+            - option "Vortex 趋势"
+            - option "Volume Weighted MACD (成交量不可用)" [disabled]
+            - option "Elder-Ray 回调"
+            - option "TMA Bands 回归"
+            - option "MFI + RSI 双重压缩 (成交量不可用)" [disabled]
+            - option "HalfTrend 趋势"
+            - option "QQE Mod 双重确认"
+            - option "Schaff Trend Cycle"
+        - generic [ref=f5e189]:
+          - generic [ref=f5e190]: 策略 C
+          - combobox "策略 C" [ref=f5e191]:
+            - option "不使用策略 C" [selected]
+            - option "SMA 双均线"
+            - option "EMA 趋势跟随"
+            - option "RSI 超卖反转"
+            - option "布林均值回归"
+            - option "唐奇安收盘突破"
+            - option "唐奇安盘中突破"
+            - option "KDJ 超卖反转"
+            - option "Supertrend 止损线触发"
+            - option "一目均衡趋势"
+            - option "MFI 资金反转 (成交量不可用)" [disabled]
+            - option "ROC 动量"
+            - option "VWAP 均值回归 (成交量不可用)" [disabled]
+            - option "BarUpDn"
+            - option "Bollinger Bands"
+            - option "Bollinger Directed"
+            - option "Channel BreakOut"
+            - option "Consecutive Up/Down"
+            - option "Greedy"
+            - option "InSide Bar"
+            - option "Keltner Channels"
+            - option "MACD"
+            - option "Momentum"
+            - option "OutSide Bar"
+            - option "Parabolic SAR"
+            - option "Pivot Extension"
+            - option "Pivot Reversal"
+            - option "Price Channel"
+            - option "RSI"
+            - option "Stochastic Slow"
+            - option "Supertrend"
+            - option "Technical Ratings"
+            - option "Volty Expan Close"
+            - option "Bollinger + RSI 双重策略"
+            - option "Squeeze Momentum 策略"
+            - option "UT Bot Alerts 策略"
+            - option "Hull Suite 趋势"
+            - option "Chandelier Exit"
+            - option "SSL Channel"
+            - option "Range Filter"
+            - option "KAMA 自适应趋势"
+            - option "Dual SuperTrend"
+            - option "Alligator + Fractal"
+            - option "WaveTrend 交叉策略"
+            - option "趋势线突破策略"
+            - option "Nadaraya-Watson 趋势"
+            - option "Kalman Velocity"
+            - option "McGinley Dynamic"
+            - option "Vortex 趋势"
+            - option "Volume Weighted MACD (成交量不可用)" [disabled]
+            - option "Elder-Ray 回调"
+            - option "TMA Bands 回归"
+            - option "MFI + RSI 双重压缩 (成交量不可用)" [disabled]
+            - option "HalfTrend 趋势"
+            - option "QQE Mod 双重确认"
+            - option "Schaff Trend Cycle"
+      - generic [ref=f5e192]:
+        - generic [ref=f5e193]:
+          - generic [ref=f5e194]: 策略 A 仓位 %
+          - combobox "策略 A 仓位 %" [disabled] [ref=f5e195]:
+            - option "0%" [selected]
+        - generic [ref=f5e196]:
+          - generic [ref=f5e197]: 策略 B 仓位 %
+          - combobox "策略 B 仓位 %" [disabled] [ref=f5e198]:
+            - option "0%" [selected]
+        - generic [ref=f5e199]:
+          - generic [ref=f5e200]: 策略 C 仓位 %
+          - combobox "策略 C 仓位 %" [disabled] [ref=f5e201]:
+            - option "0%" [selected]
+        - generic [ref=f5e202]:
+          - generic [ref=f5e203]: 战术仓位模式
+          - combobox "战术仓位模式" [disabled] [ref=f5e204]:
+            - option "基础仓起步，短买加仓" [selected]
+            - option "满仓起步，短卖减仓"
+      - generic [ref=f5e205]:
+        - generic [ref=f5e206]:
+          - generic [ref=f5e207]: 开始日期
+          - textbox "开始日期" [ref=f5e208]
+        - generic [ref=f5e209]:
+          - generic [ref=f5e210]: 结束日期
+          - textbox "结束日期" [ref=f5e211]
+      - generic [ref=f5e212]:
+        - generic [ref=f5e213]:
+          - generic [ref=f5e214]: 初始资金
+          - spinbutton "初始资金" [ref=f5e215]: "100000"
+        - generic [ref=f5e216]:
+          - generic [ref=f5e217]: 单边手续费 %
+          - spinbutton "单边手续费 %" [ref=f5e218]: "0.05"
+        - generic [ref=f5e219]:
+          - generic [ref=f5e220]: 单边滑点 %
+          - spinbutton "单边滑点 %" [ref=f5e221]: "0.02"
+      - generic [ref=f5e222]:
+        - generic [ref=f5e223]: 当前区间数据不足，无法生成回测。
+        - region [ref=f5e224]:
+          - generic [ref=f5e225]:
+            - generic [ref=f5e226]:
+              - generic [ref=f5e227]: STABILITY
+              - strong [ref=f5e228]: 参数稳定性
+            - generic [ref=f5e229]: —
+          - generic [ref=f5e230]: 当前数据不足，稳定性诊断暂不可用。
+    - generic [ref=f5e231]:
+      - generic [ref=f5e233]:
+        - generic [ref=f5e234]:
+          - text: AUTO LAB
+          - heading "一键策略筛选" [level=2] [ref=f5e235]
+        - generic [ref=f5e239]:
+          - group "优化规模" [ref=f5e240]:
+            - generic [ref=f5e243]:
+              - generic [ref=f5e244]: 优化目标
+              - combobox "优化目标" [ref=f5e245]:
+                - option "综合评分"
+                - option "最大收益" [selected]
+                - option "最大夏普"
+          - group "验证方式" [ref=f5e246]:
+            - generic [ref=f5e248]:
+              - generic [ref=f5e249]: 筛选方式
+              - combobox "筛选方式" [ref=f5e250]:
+                - option "周期筛选" [selected]
+                - option "区间筛选"
+                - option "多周期筛选"
+                - option "滚动筛选"
+            - generic [ref=f5e251]:
+              - generic [ref=f5e252]: 周期样本窗口 · 交易日
+              - spinbutton "周期样本窗口 · 交易日" [ref=f5e253]: "128"
+          - group "入场过滤" [ref=f5e254]:
+            - generic [ref=f5e256]:
+              - paragraph [ref=f5e257]: 默认规则 · 全部开启
+              - paragraph [ref=f5e258]: 优先级：风险清仓 > 普通减仓与补仓；原买入优先于形态清仓，建仓 E 最后检查。两种风险同时触发，按 4% 止损处理。
+              - strong [ref=f5e259]: 建仓／加仓
+              - list [ref=f5e260]:
+                - listitem [ref=f5e261]: 原策略信号优先；空仓建仓须 WMA7 不下降，持仓加仓不受此限。
+                - listitem [ref=f5e262]: 无原信号且空仓：① EMA7 刚转升且收盘 > SMA20；② 先跌 ≥ 5% 后阳线反包；③ 先跌 ≥ 5%、反弹 ≥ 4%、EMA7 连续 3 日上升且收盘 ≤ SMA20。按①②③顺序补满，①③须 WMA7 不下降。
+                - listitem [ref=f5e263]: 4% 止损后等 5 日，第 6 日起恢复入口；无原信号时，EMA7、WMA7 均上升且收盘 > EMA7，可优先回补止损仓位。
+                - listitem [ref=f5e264]: 建仓 E：原入口及止损回补均未成交、无原信号且仍空仓时，先跌 ≥ 9%、今低 > 昨低、今收 > 昨高，且前 5 日 RSI7 曾 ≤ 25、今日 RSI7 上升，补满；须 WMA7 不下降、无待减仓且等待期结束。
+              - strong [ref=f5e265]: 减仓／清仓
+              - list [ref=f5e266]:
+                - listitem [ref=f5e267]: 4% 止损：建仓后第 1～5 日，较建仓信号日收盘累计亏损 ≥ 4%，清仓。
+                - listitem [ref=f5e268]: ATR 清仓：收盘 < EMA7，且昨收−今收 ≥ 昨日 ATR14 × 2，清仓；不受持有期或均线保护限制，不新增等待期或自动回补。
+                - listitem [ref=f5e269]: 形态清仓：最高价连续 4 日严格降低且 RSI10 < 35，提交清仓请求；当天有原买入则不触发，不绕过持有期或均线保护。
+                - listitem [ref=f5e270]: 普通减仓由原信号或形态清仓请求触发；补仓至少持有 7 个交易日（信号日为第 0 日），且 SMA11 日斜率 ≤ 0.075%、WMA7 下降才执行。待减仓保留，原买入信号取消。
+              - group [ref=f5e271]:
+                - generic "反包与跌幅怎么算" [ref=f5e272] [cursor=pointer]
+              - group [ref=f5e273]:
+                - generic "空仓反弹的低点怎么算" [ref=f5e274] [cursor=pointer]
+              - group [ref=f5e275]:
+                - generic "建仓 E 的跌幅与 RSI 怎么算" [ref=f5e276] [cursor=pointer]
+              - paragraph [ref=f5e277]: ATR14 为 14 日平均真实波幅，使用昨日值。普通回测次日开盘执行；日经验证用当日收盘代理。阈值不保证成交价。
+        - generic [ref=f5e278]:
+          - generic [ref=f5e279]:
+            - button "一键128日" [disabled] [ref=f5e280]
+            - button "一键策略筛选" [disabled] [ref=f5e284]
+          - status [ref=f5e288]: 成交量不足：自动排除 MFI 与 VWAP 策略；若快捷栏已有成交量策略，将暂停排名以保证全部方案口径一致。
+      - generic [ref=f5e289]:
+        - group [ref=f5e290]:
+          - strong [ref=f5e295] [cursor=pointer]: 单策略结果
+          - paragraph [ref=f5e299]: 点击按钮开始遍历当前指数、ETF 或大宗商品与回测区间。
+        - group [ref=f5e300]:
+          - strong [ref=f5e305] [cursor=pointer]: 双策略结果
+          - paragraph [ref=f5e309]: 先筛选单策略，再逐层生成二至六策略候选；三策略以上由最长周期策略管理核心仓位，其余策略共同管理卫星仓位，并由波动压力限制风险暴露。
+        - group [ref=f5e310]:
+          - strong [ref=f5e315] [cursor=pointer]: 三策略结果
+          - paragraph [ref=f5e319]: 先筛选单策略，再逐层生成二至六策略候选；三策略以上由最长周期策略管理核心仓位，其余策略共同管理卫星仓位，并由波动压力限制风险暴露。
+        - group [ref=f5e320]:
+          - strong [ref=f5e325] [cursor=pointer]: 四策略结果
+          - paragraph [ref=f5e329]: 先筛选单策略，再逐层生成二至六策略候选；三策略以上由最长周期策略管理核心仓位，其余策略共同管理卫星仓位，并由波动压力限制风险暴露。
+        - group [ref=f5e330]:
+          - strong [ref=f5e335] [cursor=pointer]: 五策略结果
+          - paragraph [ref=f5e339]: 先筛选单策略，再逐层生成二至六策略候选；三策略以上由最长周期策略管理核心仓位，其余策略共同管理卫星仓位，并由波动压力限制风险暴露。
+        - group [ref=f5e340]:
+          - strong [ref=f5e345] [cursor=pointer]: 六策略结果
+          - paragraph [ref=f5e349]: 先筛选单策略，再逐层生成二至六策略候选；三策略以上由最长周期策略管理核心仓位，其余策略共同管理卫星仓位，并由波动压力限制风险暴露。
+  - generic [ref=f5e350]:
+    - generic [ref=f5e351]: 行情可能延迟或缺失。指数与商品期货行情均为研究代理；商品回测未模拟换月、合约乘数、保证金、到期和交割。
+    - strong [ref=f5e352]: 仅供研究，不构成投资建议

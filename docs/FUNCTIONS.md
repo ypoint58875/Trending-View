@@ -1,12 +1,60 @@
 # Function Map
 
+## V5-Opt fusion
+
+- replayReference accepts the production weekly bias series. The exported
+  buildV5OptReferenceContext omits that argument for archived comparisons.
+- buildV5OptContext aligns the shared buildSkewIgCreditStressMask, tracks
+  seven feeds in the value-sensitive cache, and emits weekly-heat-hold or
+  joint-risk-hold plus a conditional jointDataMissing flag.
+- MarketContextMonitor uses the reason dictionary and withholds a deep
+  increase conclusion when its joint inputs are missing.
+
+## Nikkei cycle quote review
+
+- lib/market/nikkei-freshness.ts exports sameNikkeiQuote for two-decimal
+  comparisons and nikkeiCycleReviewAnchor for the earliest disputed OHLC
+  date across compatible accounts. Neither changes bars or grants approval.
+- runCycleValidation, completed-task restoration and seedCompletedValidatedCycles
+  pass the expanded anchor into the existing official verifier. The manual
+  append path still rejects selections computed on mismatched prices.
+
+## 2026-12-12 Ownership index
+
+- app/MarketWorkspace.tsx composes MarketHeader, IndicatorToolbar, ResearchChart,
+  SavedShortcuts, StrategyPanel and ScreeningPanel from app/research.
+  useResearchState, useMarketRefresh and useResearchEffects own local state,
+  market refresh and hydration. useStrategyAnalysis, useStrategyActions,
+  useShortcutActions, useScreeningActions and useResearchResults own the
+  derived calculations, event handlers and projections. workspace-shared.tsx
+  contains shared labels, controls, defaults and pure conversions.
+- sha256 in lib/market/fingerprint.ts hashes the complete auxiliary response.
+  isValidAuxiliary validates the input shape for disk and network reads.
+  activeCycleRiskSnapshot supplies the preview request and cache identity.
+- useSavedBacktests in app/components owns the list. readSavedBacktests and
+  createSavedBacktestLoader in lib/analysis/saved-backtests-client.ts enforce
+  list bounds, request coalescing and stale-read cancellation.
+- runCycleValidation in lib/analysis/cycle-validation-service.ts owns the run.
+  matchingCycleProfiles, prepareCycleProfiles and taskSignature are shared by
+  restore and continuation. UI callbacks handle progress and report display.
+- combination-model defines public contracts and limits. combination-timeline
+  computes target and risk timelines. combination-execution handles orders
+  and replay. combination-candidates scores plan variants. combination-ranking
+  retains and orders finalists. combination-optimizer runs prepareCombinationSearch,
+  screenSingles, screenPairs, screenLargerGroups and materializeResults in order.
+- backtest-model defines settings, result types and execution context.
+  backtest-allocation handles rebalances. backtest-execution implements
+  runBacktest and runBacktestFromTarget. backtest-performance owns both
+  detailed and online metrics.
+
 ## V5-Opt trend context
 
 - `buildV5OptContext` replays completed, ordered Nikkei bars with causal
   auxiliary joins, memoizes by input series/auxiliary signature, and returns the
   next-open effective state, latest close target, and decision reason per date.
   The published target caps increases inside inclusive BIAS200 ±6% and prevents
-  the 40% warning tier from increasing a 0% published cap; `buildV5OptReferenceContext`
+  both warning tiers from increasing a flat position. A realized-volatility
+  warning from 100% starts a 10% episode. `buildV5OptReferenceContext`
   keeps the uncapped state machine available for historical comparisons.
 - `readPortableCycleState` / `writePortableCycleState` / `syncPortableValidatedCycles`
   mirror browser IndexedDB cycle validation profiles and latest tasks with local

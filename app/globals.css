@@ -41,6 +41,7 @@ body { padding-bottom: 44px; }
 .trend-monitor-panel .context-state.context-up { border-color: #22c55e; }
 .trend-monitor-panel .context-state.context-down { border-color: #ef5350; }
 .trend-monitor-panel .context-state.context-warning { border-color: #eab308; }
+.trend-monitor-panel .context-state.context-reduced { border-color: #f97316; }
 .trend-source-details,.trend-rule-details { padding: 14px 0; border-top: 1px solid #273d30; margin-top: 14px; }
 .trend-source-details h2,.trend-rule-details summary { font-size: 12px; color: #c2d5ca; font-weight: 650; }
 .trend-source-details dl { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; font-size: 11px; }
@@ -357,6 +358,37 @@ button {
 .cycle-progress-card > p,
 .cycle-empty {
   margin: 8px 16px 0;
+}
+
+.cycle-subtasks {
+  margin: 10px 16px 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cycle-subtask-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cycle-subtask-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cycle-subtask-item progress {
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  accent-color: #38bdf8;
 }
 
 .cycle-error,
@@ -4287,5 +4319,6 @@ button {
 .market-context-monitor .context-down { color: #ef5350; }
 .market-context-monitor .context-state { font-size: 12px; font-weight: 650; }
 .market-context-monitor .context-warning { color: #eab308; }
+.market-context-monitor .context-reduced { color: #fb923c; }
 .market-context-card { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-soft); }
 .market-context-card .market-context-monitor { margin-top: 0; padding-top: 0; border-top: 0; }

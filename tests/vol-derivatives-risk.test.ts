@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  getActiveSkewIgVersion,
   buildMoveVolStressMask,
   buildSkewIgCreditStressMask,
   buildVolDerivativesStressMask,
@@ -243,4 +244,43 @@ test("MOVE/SMA60 >= 1.20 stress mask is strictly causal with permissive missing 
     }
   }
   assert.equal(withoutMove.some((row) => row.reason === "move-vol-hold"), false);
+});
+
+test("V5 cache tracks historical SKEW and investment grade credit revisions and bounds", () => {
+  const bars = makeBars(260, 2023);
+  const skew = bars.map(({ time }) => ({ date: time, value: 130 }));
+  const igCredit = bars.map(({ time }) => ({ date: time, value: 1 }));
+  const feeds = { vix: [], credit: [], skew, igCredit };
+  const initial = buildV5OptContext(bars, feeds);
+  assert.equal(buildV5OptContext(bars, structuredClone(feeds)), initial);
+  skew[215].value = 145;
+  const revised = buildV5OptContext(bars, feeds);
+  assert.notEqual(revised, initial);
+  igCredit[215].value = 0.9;
+  assert.notEqual(buildV5OptContext(bars, feeds), revised);
+  assert.throws(() => buildV5OptContext(bars, { ...feeds, skew: Array(10001).fill(skew[0]) }), /limit/);
+});
+
+test("same-date corrections invalidate both live cycle features and trend replay", () => {
+  const bars = makeBars(260, 2023);
+  const skew = bars.map(({ time }) => ({ date: time, value: 130 }));
+  const ig = bars.map(({ time }, index) => ({ date: time, value: index < 70 ? 1.1 : 0.9 }));
+  const vvix = bars.map(({ time }) => ({ date: time, value: 90 }));
+  const holding = () => new SmaPositionOverlay(bars, CYCLE_POSITION_OVERLAY_OPTIONS, 1);
+  setLiveSkewAndIgCreditObservations(skew, ig, vvix);
+  const version = getActiveSkewIgVersion();
+  assert.equal(holding().close(71, false), 1);
+  skew[70].value = 150;
+  setLiveSkewAndIgCreditObservations(skew, ig, vvix);
+  assert.equal(getActiveSkewIgVersion(), version + 1);
+  assert.equal(holding().close(71, false), 0);
+  setLiveSkewAndIgCreditObservations(skew, ig, vvix);
+  assert.equal(getActiveSkewIgVersion(), version + 1);
+  const auxiliary = { vix: bars.map(({ time }) => ({ date: time, value: 19 })), credit: ig };
+  const first = buildV5OptContext(bars, auxiliary);
+  assert.equal(buildV5OptContext(bars, auxiliary), first);
+  auxiliary.vix[239].value = 36;
+  assert.equal(buildV5OptContext(bars, auxiliary)[240].vix, 36);
+  assert.equal(first[240].vix, 19);
+  assert.throws(() => setLiveSkewAndIgCreditObservations(Array(10001).fill(skew[0]), ig), /limit/);
 });

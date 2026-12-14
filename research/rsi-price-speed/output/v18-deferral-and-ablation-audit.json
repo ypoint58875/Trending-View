@@ -1,0 +1,3456 @@
+{
+  "baseline": {
+    "actual": {
+      "full": {
+        "returnPct": 511.47,
+        "cagrPct": 25.29,
+        "maxDrawdownPct": 8.61,
+        "calmar": 2.937,
+        "sharpe": 1.772,
+        "fills": 152,
+        "changedSessions": 0
+      },
+      "2018-2021": {
+        "returnPct": 87.97,
+        "cagrPct": 21.29,
+        "maxDrawdownPct": 7.26,
+        "calmar": 2.931,
+        "sharpe": 1.708,
+        "fills": 61,
+        "changedSessions": 0
+      },
+      "2022-2026": {
+        "returnPct": 225.31,
+        "cagrPct": 28.11,
+        "maxDrawdownPct": 8.61,
+        "calmar": 3.265,
+        "sharpe": 1.821,
+        "fills": 91,
+        "changedSessions": 0
+      },
+      "last-500": {
+        "returnPct": 108.25,
+        "cagrPct": 44.73,
+        "maxDrawdownPct": 6.4,
+        "calmar": 6.99,
+        "sharpe": 2.384,
+        "fills": 33,
+        "changedSessions": 0
+      },
+      "last-250": {
+        "returnPct": 50.71,
+        "cagrPct": 51.21,
+        "maxDrawdownPct": 6.4,
+        "calmar": 8.002,
+        "sharpe": 2.404,
+        "fills": 20,
+        "changedSessions": 0
+      },
+      "last-128": {
+        "returnPct": 7.12,
+        "cagrPct": 14.5,
+        "maxDrawdownPct": 6.4,
+        "calmar": 2.266,
+        "sharpe": 0.899,
+        "fills": 7,
+        "changedSessions": 0
+      }
+    },
+    "stressedFull": {
+      "returnPct": 393.58,
+      "cagrPct": 21.99,
+      "maxDrawdownPct": 9.7,
+      "calmar": 2.267,
+      "sharpe": 1.56,
+      "fills": 152,
+      "changedSessions": 0
+    }
+  },
+  "bandSweep": [
+    {
+      "band": 1,
+      "postHoc": {
+        "full": {
+          "returnPct": 537.64,
+          "cagrPct": 25.94,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.013,
+          "sharpe": 1.797,
+          "fills": 147,
+          "changedSessions": 15
+        },
+        "2018-2021": {
+          "returnPct": 87.57,
+          "cagrPct": 21.21,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.92,
+          "sharpe": 1.7,
+          "fills": 58,
+          "changedSessions": 5
+        },
+        "2022-2026": {
+          "returnPct": 239.95,
+          "cagrPct": 29.3,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.403,
+          "sharpe": 1.864,
+          "fills": 89,
+          "changedSessions": 10
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 548.75,
+          "cagrPct": 26.21,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.045,
+          "sharpe": 1.821,
+          "fills": 150,
+          "changedSessions": 6
+        },
+        "2018-2021": {
+          "returnPct": 88.89,
+          "cagrPct": 21.47,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.956,
+          "sharpe": 1.72,
+          "fills": 61,
+          "changedSessions": 2
+        },
+        "2022-2026": {
+          "returnPct": 243.46,
+          "cagrPct": 29.58,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.436,
+          "sharpe": 1.89,
+          "fills": 89,
+          "changedSessions": 4
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 428.6,
+          "cagrPct": 23.04,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.032,
+          "sharpe": 1.602,
+          "fills": 151,
+          "changedSessions": 45
+        },
+        "2018-2021": {
+          "returnPct": 75.78,
+          "cagrPct": 18.83,
+          "maxDrawdownPct": 8.76,
+          "calmar": 2.148,
+          "sharpe": 1.522,
+          "fills": 60,
+          "changedSessions": 13
+        },
+        "2022-2026": {
+          "returnPct": 200.72,
+          "cagrPct": 26.01,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.419,
+          "sharpe": 1.659,
+          "fills": 91,
+          "changedSessions": 32
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 326.68,
+        "cagrPct": 19.8,
+        "maxDrawdownPct": 12.43,
+        "calmar": 1.593,
+        "sharpe": 1.395,
+        "fills": 151,
+        "changedSessions": 45
+      }
+    },
+    {
+      "band": 1.05,
+      "postHoc": {
+        "full": {
+          "returnPct": 535.86,
+          "cagrPct": 25.9,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.008,
+          "sharpe": 1.794,
+          "fills": 148,
+          "changedSessions": 13
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 239.95,
+          "cagrPct": 29.3,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.403,
+          "sharpe": 1.864,
+          "fills": 89,
+          "changedSessions": 10
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 548.53,
+          "cagrPct": 26.21,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.044,
+          "sharpe": 1.82,
+          "fills": 150,
+          "changedSessions": 5
+        },
+        "2018-2021": {
+          "returnPct": 88.83,
+          "cagrPct": 21.46,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.954,
+          "sharpe": 1.719,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 243.46,
+          "cagrPct": 29.58,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.436,
+          "sharpe": 1.89,
+          "fills": 89,
+          "changedSessions": 4
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 462.49,
+          "cagrPct": 23.99,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.116,
+          "sharpe": 1.662,
+          "fills": 150,
+          "changedSessions": 35
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 200.72,
+          "cagrPct": 26.01,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.419,
+          "sharpe": 1.659,
+          "fills": 91,
+          "changedSessions": 32
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 355,
+        "cagrPct": 20.76,
+        "maxDrawdownPct": 12.43,
+        "calmar": 1.671,
+        "sharpe": 1.457,
+        "fills": 150,
+        "changedSessions": 35
+      }
+    },
+    {
+      "band": 1.1,
+      "postHoc": {
+        "full": {
+          "returnPct": 526.65,
+          "cagrPct": 25.67,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.982,
+          "sharpe": 1.781,
+          "fills": 148,
+          "changedSessions": 12
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 235.02,
+          "cagrPct": 28.9,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.357,
+          "sharpe": 1.844,
+          "fills": 89,
+          "changedSessions": 9
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 539.13,
+          "cagrPct": 25.98,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.018,
+          "sharpe": 1.807,
+          "fills": 150,
+          "changedSessions": 4
+        },
+        "2018-2021": {
+          "returnPct": 88.83,
+          "cagrPct": 21.46,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.954,
+          "sharpe": 1.719,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 238.48,
+          "cagrPct": 29.18,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.389,
+          "sharpe": 1.87,
+          "fills": 89,
+          "changedSessions": 3
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 454.34,
+          "cagrPct": 23.77,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.096,
+          "sharpe": 1.649,
+          "fills": 150,
+          "changedSessions": 34
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 196.36,
+          "cagrPct": 25.63,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.383,
+          "sharpe": 1.639,
+          "fills": 91,
+          "changedSessions": 31
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 348.4,
+        "cagrPct": 20.54,
+        "maxDrawdownPct": 12.43,
+        "calmar": 1.653,
+        "sharpe": 1.444,
+        "fills": 150,
+        "changedSessions": 34
+      }
+    },
+    {
+      "band": 1.15,
+      "postHoc": {
+        "full": {
+          "returnPct": 519.93,
+          "cagrPct": 25.5,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.962,
+          "sharpe": 1.772,
+          "fills": 148,
+          "changedSessions": 11
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 231.43,
+          "cagrPct": 28.61,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.323,
+          "sharpe": 1.829,
+          "fills": 89,
+          "changedSessions": 8
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 532.29,
+          "cagrPct": 25.81,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.998,
+          "sharpe": 1.798,
+          "fills": 150,
+          "changedSessions": 3
+        },
+        "2018-2021": {
+          "returnPct": 88.83,
+          "cagrPct": 21.46,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.954,
+          "sharpe": 1.719,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 234.85,
+          "cagrPct": 28.89,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.356,
+          "sharpe": 1.855,
+          "fills": 89,
+          "changedSessions": 2
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 451.05,
+          "cagrPct": 23.68,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.088,
+          "sharpe": 1.644,
+          "fills": 150,
+          "changedSessions": 32
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 194.6,
+          "cagrPct": 25.47,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.368,
+          "sharpe": 1.631,
+          "fills": 91,
+          "changedSessions": 29
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 345.74,
+        "cagrPct": 20.45,
+        "maxDrawdownPct": 12.43,
+        "calmar": 1.646,
+        "sharpe": 1.439,
+        "fills": 150,
+        "changedSessions": 32
+      }
+    },
+    {
+      "band": 1.2,
+      "postHoc": {
+        "full": {
+          "returnPct": 499.81,
+          "cagrPct": 24.99,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.902,
+          "sharpe": 1.746,
+          "fills": 150,
+          "changedSessions": 10
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 220.67,
+          "cagrPct": 27.72,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.22,
+          "sharpe": 1.789,
+          "fills": 91,
+          "changedSessions": 7
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 511.76,
+          "cagrPct": 25.3,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.938,
+          "sharpe": 1.773,
+          "fills": 152,
+          "changedSessions": 2
+        },
+        "2018-2021": {
+          "returnPct": 88.83,
+          "cagrPct": 21.46,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.954,
+          "sharpe": 1.719,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 223.98,
+          "cagrPct": 28,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.252,
+          "sharpe": 1.815,
+          "fills": 91,
+          "changedSessions": 1
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 462.23,
+          "cagrPct": 23.98,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.116,
+          "sharpe": 1.664,
+          "fills": 150,
+          "changedSessions": 18
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 200.58,
+          "cagrPct": 26,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.418,
+          "sharpe": 1.662,
+          "fills": 91,
+          "changedSessions": 15
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 354.78,
+        "cagrPct": 20.75,
+        "maxDrawdownPct": 12.43,
+        "calmar": 1.67,
+        "sharpe": 1.458,
+        "fills": 150,
+        "changedSessions": 18
+      }
+    },
+    {
+      "band": 1.25,
+      "postHoc": {
+        "full": {
+          "returnPct": 499.81,
+          "cagrPct": 24.99,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.902,
+          "sharpe": 1.746,
+          "fills": 150,
+          "changedSessions": 10
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 220.67,
+          "cagrPct": 27.72,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.22,
+          "sharpe": 1.789,
+          "fills": 91,
+          "changedSessions": 7
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 511.76,
+          "cagrPct": 25.3,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.938,
+          "sharpe": 1.773,
+          "fills": 152,
+          "changedSessions": 2
+        },
+        "2018-2021": {
+          "returnPct": 88.83,
+          "cagrPct": 21.46,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.954,
+          "sharpe": 1.719,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 223.98,
+          "cagrPct": 28,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.252,
+          "sharpe": 1.815,
+          "fills": 91,
+          "changedSessions": 1
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 462.23,
+          "cagrPct": 23.98,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.116,
+          "sharpe": 1.664,
+          "fills": 150,
+          "changedSessions": 18
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 200.58,
+          "cagrPct": 26,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.418,
+          "sharpe": 1.662,
+          "fills": 91,
+          "changedSessions": 15
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 354.78,
+        "cagrPct": 20.75,
+        "maxDrawdownPct": 12.43,
+        "calmar": 1.67,
+        "sharpe": 1.458,
+        "fills": 150,
+        "changedSessions": 18
+      }
+    },
+    {
+      "band": 1.33,
+      "postHoc": {
+        "full": {
+          "returnPct": 499.81,
+          "cagrPct": 24.99,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.902,
+          "sharpe": 1.746,
+          "fills": 150,
+          "changedSessions": 10
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 220.67,
+          "cagrPct": 27.72,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.22,
+          "sharpe": 1.789,
+          "fills": 91,
+          "changedSessions": 7
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 511.76,
+          "cagrPct": 25.3,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.938,
+          "sharpe": 1.773,
+          "fills": 152,
+          "changedSessions": 2
+        },
+        "2018-2021": {
+          "returnPct": 88.83,
+          "cagrPct": 21.46,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.954,
+          "sharpe": 1.719,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 223.98,
+          "cagrPct": 28,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.252,
+          "sharpe": 1.815,
+          "fills": 91,
+          "changedSessions": 1
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 462.23,
+          "cagrPct": 23.98,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.116,
+          "sharpe": 1.664,
+          "fills": 150,
+          "changedSessions": 18
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 200.58,
+          "cagrPct": 26,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.418,
+          "sharpe": 1.662,
+          "fills": 91,
+          "changedSessions": 15
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 354.78,
+        "cagrPct": 20.75,
+        "maxDrawdownPct": 12.43,
+        "calmar": 1.67,
+        "sharpe": 1.458,
+        "fills": 150,
+        "changedSessions": 18
+      }
+    },
+    {
+      "band": 1.5,
+      "postHoc": {
+        "full": {
+          "returnPct": 506,
+          "cagrPct": 25.15,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.921,
+          "sharpe": 1.763,
+          "fills": 150,
+          "changedSessions": 4
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 223.98,
+          "cagrPct": 28,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.252,
+          "sharpe": 1.815,
+          "fills": 91,
+          "changedSessions": 1
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "oneDayPostHoc": {
+        "full": {
+          "returnPct": 511.76,
+          "cagrPct": 25.3,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.938,
+          "sharpe": 1.773,
+          "fills": 152,
+          "changedSessions": 2
+        },
+        "2018-2021": {
+          "returnPct": 88.83,
+          "cagrPct": 21.46,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.954,
+          "sharpe": 1.719,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 223.98,
+          "cagrPct": 28,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.252,
+          "sharpe": 1.815,
+          "fills": 91,
+          "changedSessions": 1
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "native": {
+        "full": {
+          "returnPct": 483.06,
+          "cagrPct": 24.55,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.851,
+          "sharpe": 1.723,
+          "fills": 152,
+          "changedSessions": 7
+        },
+        "2018-2021": {
+          "returnPct": 87.05,
+          "cagrPct": 21.11,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.906,
+          "sharpe": 1.692,
+          "fills": 59,
+          "changedSessions": 3
+        },
+        "2022-2026": {
+          "returnPct": 211.72,
+          "cagrPct": 26.97,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.132,
+          "sharpe": 1.751,
+          "fills": 93,
+          "changedSessions": 4
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "nativeStressedFull": {
+        "returnPct": 370.64,
+        "cagrPct": 21.27,
+        "maxDrawdownPct": 9.7,
+        "calmar": 2.193,
+        "sharpe": 1.511,
+        "fills": 152,
+        "changedSessions": 7
+      }
+    }
+  ],
+  "natEpisodes": [
+    {
+      "startDate": "2018-11-16",
+      "endDate": "2018-11-20",
+      "days": 3,
+      "baseTargetAtStart": 0.3,
+      "natTargetAtStart": 1,
+      "ratioAtStart": -0.62,
+      "roc5AtStart": -2.56,
+      "dRsi5AtStart": -10.5,
+      "relReturnPct": -0.49
+    },
+    {
+      "startDate": "2020-07-01",
+      "endDate": "2020-07-02",
+      "days": 2,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 0.3,
+      "ratioAtStart": -0.986,
+      "roc5AtStart": -1.83,
+      "dRsi5AtStart": -9.55,
+      "relReturnPct": 0.28
+    },
+    {
+      "startDate": "2020-07-09",
+      "endDate": "2020-07-10",
+      "days": 2,
+      "baseTargetAtStart": 1,
+      "natTargetAtStart": 0,
+      "ratioAtStart": 0.73,
+      "roc5AtStart": 1.73,
+      "dRsi5AtStart": 6.55,
+      "relReturnPct": -1.22
+    },
+    {
+      "startDate": "2020-07-21",
+      "endDate": "2020-07-30",
+      "days": 6,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 1,
+      "ratioAtStart": 0.689,
+      "roc5AtStart": 1.32,
+      "dRsi5AtStart": 4.49,
+      "relReturnPct": -5.13
+    },
+    {
+      "startDate": "2022-02-17",
+      "endDate": "2022-03-10",
+      "days": 15,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 1,
+      "ratioAtStart": -0.664,
+      "roc5AtStart": -1.26,
+      "dRsi5AtStart": -4.57,
+      "relReturnPct": -7.6
+    },
+    {
+      "startDate": "2022-10-13",
+      "endDate": "2022-10-13",
+      "days": 1,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 1,
+      "ratioAtStart": -0.85,
+      "roc5AtStart": -3.26,
+      "dRsi5AtStart": -12.93,
+      "relReturnPct": 3.36
+    },
+    {
+      "startDate": "2022-10-24",
+      "endDate": "2022-10-28",
+      "days": 5,
+      "baseTargetAtStart": 1,
+      "natTargetAtStart": 0,
+      "ratioAtStart": 0.686,
+      "roc5AtStart": 0.74,
+      "dRsi5AtStart": 2.36,
+      "relReturnPct": -2.32
+    },
+    {
+      "startDate": "2022-11-04",
+      "endDate": "2022-11-04",
+      "days": 1,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 1,
+      "ratioAtStart": -2.758,
+      "roc5AtStart": -0.53,
+      "dRsi5AtStart": -6.72,
+      "relReturnPct": 1.31
+    },
+    {
+      "startDate": "2022-11-10",
+      "endDate": "2022-11-10",
+      "days": 1,
+      "baseTargetAtStart": 1,
+      "natTargetAtStart": 0,
+      "ratioAtStart": -2.462,
+      "roc5AtStart": -0.79,
+      "dRsi5AtStart": -8.8,
+      "relReturnPct": -2.99
+    },
+    {
+      "startDate": "2022-11-29",
+      "endDate": "2022-12-06",
+      "days": 6,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 1,
+      "ratioAtStart": null,
+      "roc5AtStart": 0.3,
+      "dRsi5AtStart": -2.84,
+      "relReturnPct": -1.22
+    },
+    {
+      "startDate": "2024-04-08",
+      "endDate": "2024-04-09",
+      "days": 2,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 1,
+      "ratioAtStart": -0.891,
+      "roc5AtStart": -1.15,
+      "dRsi5AtStart": -4.69,
+      "relReturnPct": 0.6
+    },
+    {
+      "startDate": "2026-07-02",
+      "endDate": "2026-07-02",
+      "days": 1,
+      "baseTargetAtStart": 0,
+      "natTargetAtStart": 1,
+      "ratioAtStart": -0.91,
+      "roc5AtStart": -5.02,
+      "dRsi5AtStart": -17.41,
+      "relReturnPct": 1.47
+    }
+  ],
+  "placeboResults": [
+    {
+      "label": "Unconditional 1-day delay (any ordinary cut)",
+      "metrics": {
+        "full": {
+          "returnPct": 565.42,
+          "cagrPct": 26.61,
+          "maxDrawdownPct": 7.47,
+          "calmar": 3.562,
+          "sharpe": 1.806,
+          "fills": 141,
+          "changedSessions": 56
+        },
+        "2018-2021": {
+          "returnPct": 99.04,
+          "cagrPct": 23.43,
+          "maxDrawdownPct": 7.11,
+          "calmar": 3.297,
+          "sharpe": 1.791,
+          "fills": 59,
+          "changedSessions": 27
+        },
+        "2022-2026": {
+          "returnPct": 234.32,
+          "cagrPct": 28.85,
+          "maxDrawdownPct": 7.47,
+          "calmar": 3.861,
+          "sharpe": 1.824,
+          "fills": 82,
+          "changedSessions": 29
+        },
+        "last-500": {
+          "returnPct": 108.49,
+          "cagrPct": 44.82,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.003,
+          "sharpe": 2.382,
+          "fills": 33,
+          "changedSessions": 7
+        },
+        "last-250": {
+          "returnPct": 52.26,
+          "cagrPct": 52.77,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.246,
+          "sharpe": 2.456,
+          "fills": 20,
+          "changedSessions": 2
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      }
+    },
+    {
+      "label": "Price-led-down (w=5, b=1) 1-day delay",
+      "metrics": {
+        "full": {
+          "returnPct": 548.75,
+          "cagrPct": 26.21,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.045,
+          "sharpe": 1.821,
+          "fills": 150,
+          "changedSessions": 6
+        },
+        "2018-2021": {
+          "returnPct": 88.89,
+          "cagrPct": 21.47,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.956,
+          "sharpe": 1.72,
+          "fills": 61,
+          "changedSessions": 2
+        },
+        "2022-2026": {
+          "returnPct": 243.46,
+          "cagrPct": 29.58,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.436,
+          "sharpe": 1.89,
+          "fills": 89,
+          "changedSessions": 4
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      }
+    },
+    {
+      "label": "Price-led-down (w=5, b=1) multi-day delay",
+      "metrics": {
+        "full": {
+          "returnPct": 537.64,
+          "cagrPct": 25.94,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.013,
+          "sharpe": 1.797,
+          "fills": 147,
+          "changedSessions": 15
+        },
+        "2018-2021": {
+          "returnPct": 87.57,
+          "cagrPct": 21.21,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.92,
+          "sharpe": 1.7,
+          "fills": 58,
+          "changedSessions": 5
+        },
+        "2022-2026": {
+          "returnPct": 239.95,
+          "cagrPct": 29.3,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.403,
+          "sharpe": 1.864,
+          "fills": 89,
+          "changedSessions": 10
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      }
+    },
+    {
+      "label": "RSI-led-down (opposite down regime) 1-day delay",
+      "metrics": {
+        "full": {
+          "returnPct": 512.04,
+          "cagrPct": 25.3,
+          "maxDrawdownPct": 7.47,
+          "calmar": 3.386,
+          "sharpe": 1.752,
+          "fills": 148,
+          "changedSessions": 21
+        },
+        "2018-2021": {
+          "returnPct": 93.81,
+          "cagrPct": 22.43,
+          "maxDrawdownPct": 7.11,
+          "calmar": 3.156,
+          "sharpe": 1.751,
+          "fills": 61,
+          "changedSessions": 8
+        },
+        "2022-2026": {
+          "returnPct": 215.8,
+          "cagrPct": 27.31,
+          "maxDrawdownPct": 7.47,
+          "calmar": 3.655,
+          "sharpe": 1.762,
+          "fills": 87,
+          "changedSessions": 13
+        },
+        "last-500": {
+          "returnPct": 106.74,
+          "cagrPct": 44.2,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.907,
+          "sharpe": 2.36,
+          "fills": 33,
+          "changedSessions": 4
+        },
+        "last-250": {
+          "returnPct": 50.05,
+          "cagrPct": 50.54,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.898,
+          "sharpe": 2.378,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      }
+    },
+    {
+      "label": "Any same-dir down (price OR rsi led) 1-day delay",
+      "metrics": {
+        "full": {
+          "returnPct": 549.35,
+          "cagrPct": 26.23,
+          "maxDrawdownPct": 7.11,
+          "calmar": 3.691,
+          "sharpe": 1.799,
+          "fills": 146,
+          "changedSessions": 27
+        },
+        "2018-2021": {
+          "returnPct": 94.75,
+          "cagrPct": 22.61,
+          "maxDrawdownPct": 7.11,
+          "calmar": 3.182,
+          "sharpe": 1.763,
+          "fills": 61,
+          "changedSessions": 10
+        },
+        "2022-2026": {
+          "returnPct": 233.42,
+          "cagrPct": 28.77,
+          "maxDrawdownPct": 6.89,
+          "calmar": 4.177,
+          "sharpe": 1.831,
+          "fills": 85,
+          "changedSessions": 17
+        },
+        "last-500": {
+          "returnPct": 109.79,
+          "cagrPct": 45.27,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.074,
+          "sharpe": 2.403,
+          "fills": 33,
+          "changedSessions": 5
+        },
+        "last-250": {
+          "returnPct": 52.26,
+          "cagrPct": 52.77,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.246,
+          "sharpe": 2.456,
+          "fills": 20,
+          "changedSessions": 2
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      }
+    },
+    {
+      "label": "Same-dir UP (price OR rsi led) 1-day delay",
+      "metrics": {
+        "full": {
+          "returnPct": 507.68,
+          "cagrPct": 25.19,
+          "maxDrawdownPct": 9.48,
+          "calmar": 2.656,
+          "sharpe": 1.762,
+          "fills": 151,
+          "changedSessions": 13
+        },
+        "2018-2021": {
+          "returnPct": 89.68,
+          "cagrPct": 21.63,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.978,
+          "sharpe": 1.727,
+          "fills": 61,
+          "changedSessions": 7
+        },
+        "2022-2026": {
+          "returnPct": 220.37,
+          "cagrPct": 27.7,
+          "maxDrawdownPct": 9.48,
+          "calmar": 2.921,
+          "sharpe": 1.793,
+          "fills": 90,
+          "changedSessions": 6
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      }
+    }
+  ],
+  "looResults": [
+    {
+      "name": "- wmaEntryGate",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "returnPct": 278.81,
+          "cagrPct": 18.04,
+          "maxDrawdownPct": 16.22,
+          "calmar": 1.112,
+          "sharpe": 1.147,
+          "fills": 252,
+          "changedSessions": 374
+        },
+        "2018-2021": {
+          "returnPct": 36.37,
+          "cagrPct": 9.95,
+          "maxDrawdownPct": 16.22,
+          "calmar": 0.613,
+          "sharpe": 0.758,
+          "fills": 99,
+          "changedSessions": 185
+        },
+        "2022-2026": {
+          "returnPct": 177.78,
+          "cagrPct": 23.93,
+          "maxDrawdownPct": 15.9,
+          "calmar": 1.505,
+          "sharpe": 1.377,
+          "fills": 153,
+          "changedSessions": 189
+        },
+        "last-500": {
+          "returnPct": 85.98,
+          "cagrPct": 36.71,
+          "maxDrawdownPct": 9.79,
+          "calmar": 3.748,
+          "sharpe": 1.897,
+          "fills": 55,
+          "changedSessions": 44
+        },
+        "last-250": {
+          "returnPct": 46.13,
+          "cagrPct": 46.58,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.278,
+          "sharpe": 2.122,
+          "fills": 32,
+          "changedSessions": 20
+        },
+        "last-128": {
+          "returnPct": 5.33,
+          "cagrPct": 10.77,
+          "maxDrawdownPct": 6.4,
+          "calmar": 1.682,
+          "sharpe": 0.653,
+          "fills": 17,
+          "changedSessions": 17
+        }
+      },
+      "dRet": -232.66,
+      "dDd": 7.61,
+      "dCal": -1.825,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- emaTurn",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "returnPct": 187,
+          "cagrPct": 14.03,
+          "maxDrawdownPct": 10.54,
+          "calmar": 1.331,
+          "sharpe": 1.306,
+          "fills": 114,
+          "changedSessions": 356
+        },
+        "2018-2021": {
+          "returnPct": 46.31,
+          "cagrPct": 12.34,
+          "maxDrawdownPct": 9.48,
+          "calmar": 1.303,
+          "sharpe": 1.231,
+          "fills": 49,
+          "changedSessions": 158
+        },
+        "2022-2026": {
+          "returnPct": 96.16,
+          "cagrPct": 15.2,
+          "maxDrawdownPct": 10.54,
+          "calmar": 1.442,
+          "sharpe": 1.355,
+          "fills": 65,
+          "changedSessions": 198
+        },
+        "last-500": {
+          "returnPct": 38.25,
+          "cagrPct": 17.73,
+          "maxDrawdownPct": 4.58,
+          "calmar": 3.872,
+          "sharpe": 1.617,
+          "fills": 19,
+          "changedSessions": 95
+        },
+        "last-250": {
+          "returnPct": 10.29,
+          "cagrPct": 10.37,
+          "maxDrawdownPct": 3.98,
+          "calmar": 2.607,
+          "sharpe": 1.207,
+          "fills": 10,
+          "changedSessions": 63
+        },
+        "last-128": {
+          "returnPct": 0.43,
+          "cagrPct": 0.85,
+          "maxDrawdownPct": 0.05,
+          "calmar": 16.996,
+          "sharpe": 1.254,
+          "fills": 2,
+          "changedSessions": 28
+        }
+      },
+      "dRet": -324.47,
+      "dDd": 1.93,
+      "dCal": -1.606,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- engulf",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "returnPct": 444.7,
+          "cagrPct": 23.5,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.729,
+          "sharpe": 1.691,
+          "fills": 148,
+          "changedSessions": 39
+        },
+        "2018-2021": {
+          "returnPct": 83.01,
+          "cagrPct": 20.3,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.795,
+          "sharpe": 1.685,
+          "fills": 57,
+          "changedSessions": 19
+        },
+        "2022-2026": {
+          "returnPct": 197.63,
+          "cagrPct": 25.74,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.99,
+          "sharpe": 1.708,
+          "fills": 91,
+          "changedSessions": 20
+        },
+        "last-500": {
+          "returnPct": 107.83,
+          "cagrPct": 44.58,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.967,
+          "sharpe": 2.377,
+          "fills": 33,
+          "changedSessions": 2
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": -66.77,
+      "dDd": 0,
+      "dCal": -0.208,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- shapeEntry",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "returnPct": 491.39,
+          "cagrPct": 24.77,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.877,
+          "sharpe": 1.731,
+          "fills": 148,
+          "changedSessions": 26
+        },
+        "2018-2021": {
+          "returnPct": 83.17,
+          "cagrPct": 20.33,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.8,
+          "sharpe": 1.606,
+          "fills": 59,
+          "changedSessions": 23
+        },
+        "2022-2026": {
+          "returnPct": 222.87,
+          "cagrPct": 27.91,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.241,
+          "sharpe": 1.812,
+          "fills": 89,
+          "changedSessions": 3
+        },
+        "last-500": {
+          "returnPct": 106.69,
+          "cagrPct": 44.19,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.905,
+          "sharpe": 2.366,
+          "fills": 31,
+          "changedSessions": 3
+        },
+        "last-250": {
+          "returnPct": 50.07,
+          "cagrPct": 50.55,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.899,
+          "sharpe": 2.38,
+          "fills": 18,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 6.66,
+          "cagrPct": 13.53,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.115,
+          "sharpe": 0.849,
+          "fills": 5,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -20.08,
+      "dDd": 0,
+      "dCal": -0.06,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- recovery",
+      "group": "Entry",
+      "m": {
+        "full": {
+          "returnPct": 511.47,
+          "cagrPct": 25.29,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.937,
+          "sharpe": 1.772,
+          "fills": 152,
+          "changedSessions": 0
+        },
+        "2018-2021": {
+          "returnPct": 87.97,
+          "cagrPct": 21.29,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.931,
+          "sharpe": 1.708,
+          "fills": 61,
+          "changedSessions": 0
+        },
+        "2022-2026": {
+          "returnPct": 225.31,
+          "cagrPct": 28.11,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.265,
+          "sharpe": 1.821,
+          "fills": 91,
+          "changedSessions": 0
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "verdict": "REDUNDANT (0-impact)"
+    },
+    {
+      "name": "- holdingAddBlock",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "returnPct": 506.19,
+          "cagrPct": 25.15,
+          "maxDrawdownPct": 9.04,
+          "calmar": 2.783,
+          "sharpe": 1.755,
+          "fills": 153,
+          "changedSessions": 18
+        },
+        "2018-2021": {
+          "returnPct": 88.62,
+          "cagrPct": 21.42,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.949,
+          "sharpe": 1.704,
+          "fills": 62,
+          "changedSessions": 11
+        },
+        "2022-2026": {
+          "returnPct": 221.38,
+          "cagrPct": 27.78,
+          "maxDrawdownPct": 9.04,
+          "calmar": 3.074,
+          "sharpe": 1.796,
+          "fills": 91,
+          "changedSessions": 7
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": -5.28,
+      "dDd": 0.43,
+      "dCal": -0.154,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- hold7",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "returnPct": 350.01,
+          "cagrPct": 20.6,
+          "maxDrawdownPct": 11.29,
+          "calmar": 1.824,
+          "sharpe": 1.55,
+          "fills": 156,
+          "changedSessions": 64
+        },
+        "2018-2021": {
+          "returnPct": 82.66,
+          "cagrPct": 20.23,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.786,
+          "sharpe": 1.659,
+          "fills": 59,
+          "changedSessions": 17
+        },
+        "2022-2026": {
+          "returnPct": 146.36,
+          "cagrPct": 20.85,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.421,
+          "sharpe": 1.491,
+          "fills": 97,
+          "changedSessions": 47
+        },
+        "last-500": {
+          "returnPct": 73.3,
+          "cagrPct": 31.93,
+          "maxDrawdownPct": 6.4,
+          "calmar": 4.99,
+          "sharpe": 1.962,
+          "fills": 33,
+          "changedSessions": 28
+        },
+        "last-250": {
+          "returnPct": 25.48,
+          "cagrPct": 25.71,
+          "maxDrawdownPct": 6.4,
+          "calmar": 4.017,
+          "sharpe": 1.571,
+          "fills": 18,
+          "changedSessions": 25
+        },
+        "last-128": {
+          "returnPct": 6.66,
+          "cagrPct": 13.53,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.115,
+          "sharpe": 0.849,
+          "fills": 5,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -161.46,
+      "dDd": 2.68,
+      "dCal": -1.113,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- wmaReduceGuard",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "returnPct": 470.71,
+          "cagrPct": 24.22,
+          "maxDrawdownPct": 8.6,
+          "calmar": 2.815,
+          "sharpe": 1.731,
+          "fills": 162,
+          "changedSessions": 56
+        },
+        "2018-2021": {
+          "returnPct": 81.57,
+          "cagrPct": 20.01,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.755,
+          "sharpe": 1.648,
+          "fills": 67,
+          "changedSessions": 29
+        },
+        "2022-2026": {
+          "returnPct": 214.33,
+          "cagrPct": 27.19,
+          "maxDrawdownPct": 8.6,
+          "calmar": 3.16,
+          "sharpe": 1.791,
+          "fills": 95,
+          "changedSessions": 27
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": -40.76,
+      "dDd": -0.01,
+      "dCal": -0.122,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- sma11ClearGuard",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "returnPct": 254.16,
+          "cagrPct": 17.05,
+          "maxDrawdownPct": 12.57,
+          "calmar": 1.357,
+          "sharpe": 1.445,
+          "fills": 203,
+          "changedSessions": 445
+        },
+        "2018-2021": {
+          "returnPct": 37.02,
+          "cagrPct": 10.11,
+          "maxDrawdownPct": 12.57,
+          "calmar": 0.804,
+          "sharpe": 0.947,
+          "fills": 84,
+          "changedSessions": 204
+        },
+        "2022-2026": {
+          "returnPct": 158.47,
+          "cagrPct": 22.07,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.564,
+          "sharpe": 1.762,
+          "fills": 119,
+          "changedSessions": 241
+        },
+        "last-500": {
+          "returnPct": 73.21,
+          "cagrPct": 31.9,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.706,
+          "sharpe": 2.256,
+          "fills": 50,
+          "changedSessions": 106
+        },
+        "last-250": {
+          "returnPct": 33.77,
+          "cagrPct": 34.08,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.96,
+          "sharpe": 2.125,
+          "fills": 28,
+          "changedSessions": 41
+        },
+        "last-128": {
+          "returnPct": 8.55,
+          "cagrPct": 17.52,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.036,
+          "sharpe": 1.322,
+          "fills": 13,
+          "changedSessions": 18
+        }
+      },
+      "dRet": -257.31,
+      "dDd": 3.96,
+      "dCal": -1.58,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- range3",
+      "group": "Hold",
+      "m": {
+        "full": {
+          "returnPct": 455.19,
+          "cagrPct": 23.79,
+          "maxDrawdownPct": 11,
+          "calmar": 2.163,
+          "sharpe": 1.718,
+          "fills": 167,
+          "changedSessions": 70
+        },
+        "2018-2021": {
+          "returnPct": 83.32,
+          "cagrPct": 20.36,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.804,
+          "sharpe": 1.695,
+          "fills": 69,
+          "changedSessions": 29
+        },
+        "2022-2026": {
+          "returnPct": 202.85,
+          "cagrPct": 26.2,
+          "maxDrawdownPct": 11,
+          "calmar": 2.382,
+          "sharpe": 1.745,
+          "fills": 98,
+          "changedSessions": 41
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": -56.28,
+      "dDd": 2.39,
+      "dCal": -0.774,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- earlyStop",
+      "group": "Risk",
+      "m": {
+        "full": {
+          "returnPct": 511.47,
+          "cagrPct": 25.29,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.937,
+          "sharpe": 1.772,
+          "fills": 152,
+          "changedSessions": 0
+        },
+        "2018-2021": {
+          "returnPct": 87.97,
+          "cagrPct": 21.29,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.931,
+          "sharpe": 1.708,
+          "fills": 61,
+          "changedSessions": 0
+        },
+        "2022-2026": {
+          "returnPct": 225.31,
+          "cagrPct": 28.11,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.265,
+          "sharpe": 1.821,
+          "fills": 91,
+          "changedSessions": 0
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": 0,
+      "dDd": 0,
+      "dCal": 0,
+      "verdict": "REDUNDANT (0-impact)"
+    },
+    {
+      "name": "- shapeExit",
+      "group": "Risk",
+      "m": {
+        "full": {
+          "returnPct": 499.13,
+          "cagrPct": 24.97,
+          "maxDrawdownPct": 12.02,
+          "calmar": 2.078,
+          "sharpe": 1.741,
+          "fills": 150,
+          "changedSessions": 19
+        },
+        "2018-2021": {
+          "returnPct": 91.73,
+          "cagrPct": 22.03,
+          "maxDrawdownPct": 7.26,
+          "calmar": 3.033,
+          "sharpe": 1.754,
+          "fills": 61,
+          "changedSessions": 1
+        },
+        "2022-2026": {
+          "returnPct": 212.49,
+          "cagrPct": 27.03,
+          "maxDrawdownPct": 12.02,
+          "calmar": 2.249,
+          "sharpe": 1.746,
+          "fills": 89,
+          "changedSessions": 18
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": -12.34,
+      "dDd": 3.41,
+      "dCal": -0.859,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macroPause ENTIRE",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "returnPct": 437.64,
+          "cagrPct": 23.3,
+          "maxDrawdownPct": 14.19,
+          "calmar": 1.641,
+          "sharpe": 1.521,
+          "fills": 128,
+          "changedSessions": 76
+        },
+        "2018-2021": {
+          "returnPct": 91.13,
+          "cagrPct": 21.91,
+          "maxDrawdownPct": 8.84,
+          "calmar": 2.478,
+          "sharpe": 1.532,
+          "fills": 54,
+          "changedSessions": 22
+        },
+        "2022-2026": {
+          "returnPct": 181.3,
+          "cagrPct": 24.26,
+          "maxDrawdownPct": 14.19,
+          "calmar": 1.709,
+          "sharpe": 1.518,
+          "fills": 74,
+          "changedSessions": 54
+        },
+        "last-500": {
+          "returnPct": 73.3,
+          "cagrPct": 31.93,
+          "maxDrawdownPct": 14.19,
+          "calmar": 2.25,
+          "sharpe": 1.651,
+          "fills": 23,
+          "changedSessions": 42
+        },
+        "last-250": {
+          "returnPct": 28.38,
+          "cagrPct": 28.63,
+          "maxDrawdownPct": 14.19,
+          "calmar": 2.017,
+          "sharpe": 1.349,
+          "fills": 12,
+          "changedSessions": 29
+        },
+        "last-128": {
+          "returnPct": -4.46,
+          "cagrPct": -8.6,
+          "maxDrawdownPct": 14.19,
+          "calmar": -0.606,
+          "sharpe": -0.367,
+          "fills": 5,
+          "changedSessions": 11
+        }
+      },
+      "dRet": -73.83,
+      "dDd": 5.58,
+      "dCal": -1.296,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macro: drop VVIX",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "returnPct": 483.62,
+          "cagrPct": 24.56,
+          "maxDrawdownPct": 8.84,
+          "calmar": 2.779,
+          "sharpe": 1.632,
+          "fills": 152,
+          "changedSessions": 18
+        },
+        "2018-2021": {
+          "returnPct": 93,
+          "cagrPct": 22.27,
+          "maxDrawdownPct": 8.84,
+          "calmar": 2.52,
+          "sharpe": 1.563,
+          "fills": 61,
+          "changedSessions": 9
+        },
+        "2022-2026": {
+          "returnPct": 202.4,
+          "cagrPct": 26.16,
+          "maxDrawdownPct": 8.75,
+          "calmar": 2.99,
+          "sharpe": 1.677,
+          "fills": 91,
+          "changedSessions": 9
+        },
+        "last-500": {
+          "returnPct": 95.57,
+          "cagrPct": 40.22,
+          "maxDrawdownPct": 8.75,
+          "calmar": 4.597,
+          "sharpe": 2.114,
+          "fills": 35,
+          "changedSessions": 4
+        },
+        "last-250": {
+          "returnPct": 42.94,
+          "cagrPct": 43.35,
+          "maxDrawdownPct": 8.75,
+          "calmar": 4.955,
+          "sharpe": 2.026,
+          "fills": 22,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 1.6,
+          "cagrPct": 3.17,
+          "maxDrawdownPct": 8.75,
+          "calmar": 0.362,
+          "sharpe": 0.263,
+          "fills": 9,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -27.85,
+      "dDd": 0.23,
+      "dCal": -0.158,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macro: drop SKEW",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "returnPct": 457.22,
+          "cagrPct": 23.85,
+          "maxDrawdownPct": 10.51,
+          "calmar": 2.269,
+          "sharpe": 1.638,
+          "fills": 130,
+          "changedSessions": 56
+        },
+        "2018-2021": {
+          "returnPct": 86.15,
+          "cagrPct": 20.93,
+          "maxDrawdownPct": 7.64,
+          "calmar": 2.738,
+          "sharpe": 1.67,
+          "fills": 54,
+          "changedSessions": 13
+        },
+        "2022-2026": {
+          "returnPct": 199.34,
+          "cagrPct": 25.89,
+          "maxDrawdownPct": 10.51,
+          "calmar": 2.463,
+          "sharpe": 1.635,
+          "fills": 76,
+          "changedSessions": 43
+        },
+        "last-500": {
+          "returnPct": 82.54,
+          "cagrPct": 35.43,
+          "maxDrawdownPct": 10.51,
+          "calmar": 3.372,
+          "sharpe": 1.851,
+          "fills": 23,
+          "changedSessions": 36
+        },
+        "last-250": {
+          "returnPct": 33.89,
+          "cagrPct": 34.2,
+          "maxDrawdownPct": 10.51,
+          "calmar": 3.254,
+          "sharpe": 1.608,
+          "fills": 12,
+          "changedSessions": 26
+        },
+        "last-128": {
+          "returnPct": -0.36,
+          "cagrPct": -0.71,
+          "maxDrawdownPct": 10.51,
+          "calmar": -0.068,
+          "sharpe": 0.05,
+          "fills": 5,
+          "changedSessions": 8
+        }
+      },
+      "dRet": -54.25,
+      "dDd": 1.9,
+      "dCal": -0.668,
+      "verdict": "HELPFUL"
+    },
+    {
+      "name": "- macro: drop LQD/IEF",
+      "group": "Macro",
+      "m": {
+        "full": {
+          "returnPct": 258.59,
+          "cagrPct": 17.23,
+          "maxDrawdownPct": 7.53,
+          "calmar": 2.29,
+          "sharpe": 1.464,
+          "fills": 197,
+          "changedSessions": 259
+        },
+        "2018-2021": {
+          "returnPct": 67.03,
+          "cagrPct": 16.99,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.339,
+          "sharpe": 1.439,
+          "fills": 79,
+          "changedSessions": 46
+        },
+        "2022-2026": {
+          "returnPct": 114.69,
+          "cagrPct": 17.4,
+          "maxDrawdownPct": 7.53,
+          "calmar": 2.312,
+          "sharpe": 1.481,
+          "fills": 118,
+          "changedSessions": 213
+        },
+        "last-500": {
+          "returnPct": 53.43,
+          "cagrPct": 24.08,
+          "maxDrawdownPct": 6.49,
+          "calmar": 3.708,
+          "sharpe": 1.844,
+          "fills": 50,
+          "changedSessions": 101
+        },
+        "last-250": {
+          "returnPct": 46.03,
+          "cagrPct": 46.47,
+          "maxDrawdownPct": 6.49,
+          "calmar": 7.157,
+          "sharpe": 2.633,
+          "fills": 32,
+          "changedSessions": 26
+        },
+        "last-128": {
+          "returnPct": 15.86,
+          "cagrPct": 33.62,
+          "maxDrawdownPct": 6.49,
+          "calmar": 5.178,
+          "sharpe": 2.233,
+          "fills": 11,
+          "changedSessions": 7
+        }
+      },
+      "dRet": -252.88,
+      "dDd": -1.08,
+      "dCal": -0.647,
+      "verdict": "HELPFUL"
+    }
+  ],
+  "comboResults": [
+    {
+      "label": "prune_0impact[recovery+earlyStop]",
+      "m": {
+        "full": {
+          "returnPct": 511.47,
+          "cagrPct": 25.29,
+          "maxDrawdownPct": 8.61,
+          "calmar": 2.937,
+          "sharpe": 1.772,
+          "fills": 152,
+          "changedSessions": 0
+        },
+        "2018-2021": {
+          "returnPct": 87.97,
+          "cagrPct": 21.29,
+          "maxDrawdownPct": 7.26,
+          "calmar": 2.931,
+          "sharpe": 1.708,
+          "fills": 61,
+          "changedSessions": 0
+        },
+        "2022-2026": {
+          "returnPct": 225.31,
+          "cagrPct": 28.11,
+          "maxDrawdownPct": 8.61,
+          "calmar": 3.265,
+          "sharpe": 1.821,
+          "fills": 91,
+          "changedSessions": 0
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": 0,
+      "dCal": 0
+    },
+    {
+      "label": "prune_0impact + nativeDefer(w=5,b=1)",
+      "m": {
+        "full": {
+          "returnPct": 428.6,
+          "cagrPct": 23.04,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.032,
+          "sharpe": 1.602,
+          "fills": 151,
+          "changedSessions": 45
+        },
+        "2018-2021": {
+          "returnPct": 75.78,
+          "cagrPct": 18.83,
+          "maxDrawdownPct": 8.76,
+          "calmar": 2.148,
+          "sharpe": 1.522,
+          "fills": 60,
+          "changedSessions": 13
+        },
+        "2022-2026": {
+          "returnPct": 200.72,
+          "cagrPct": 26.01,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.419,
+          "sharpe": 1.659,
+          "fills": 91,
+          "changedSessions": 32
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -82.87,
+      "dCal": -0.905
+    },
+    {
+      "label": "prune[holdingAddBlock] + nativeDefer(w=5,b=1)",
+      "m": {
+        "full": {
+          "returnPct": 424.03,
+          "cagrPct": 22.9,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.02,
+          "sharpe": 1.586,
+          "fills": 152,
+          "changedSessions": 63
+        },
+        "2018-2021": {
+          "returnPct": 76.38,
+          "cagrPct": 18.95,
+          "maxDrawdownPct": 8.76,
+          "calmar": 2.162,
+          "sharpe": 1.52,
+          "fills": 61,
+          "changedSessions": 24
+        },
+        "2022-2026": {
+          "returnPct": 197.1,
+          "cagrPct": 25.69,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.389,
+          "sharpe": 1.635,
+          "fills": 91,
+          "changedSessions": 39
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -87.44,
+      "dCal": -0.917
+    },
+    {
+      "label": "prune[shapeExit] + nativeDefer(w=5,b=1)",
+      "m": {
+        "full": {
+          "returnPct": 417.93,
+          "cagrPct": 22.72,
+          "maxDrawdownPct": 13.77,
+          "calmar": 1.651,
+          "sharpe": 1.572,
+          "fills": 149,
+          "changedSessions": 64
+        },
+        "2018-2021": {
+          "returnPct": 79.29,
+          "cagrPct": 19.55,
+          "maxDrawdownPct": 8.76,
+          "calmar": 2.23,
+          "sharpe": 1.568,
+          "fills": 60,
+          "changedSessions": 14
+        },
+        "2022-2026": {
+          "returnPct": 188.88,
+          "cagrPct": 24.95,
+          "maxDrawdownPct": 13.77,
+          "calmar": 1.813,
+          "sharpe": 1.588,
+          "fills": 89,
+          "changedSessions": 50
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -93.54,
+      "dCal": -1.286
+    },
+    {
+      "label": "nativeDefer(w=3,b=1)",
+      "m": {
+        "full": {
+          "returnPct": 499.29,
+          "cagrPct": 24.97,
+          "maxDrawdownPct": 9.53,
+          "calmar": 2.62,
+          "sharpe": 1.742,
+          "fills": 151,
+          "changedSessions": 51
+        },
+        "2018-2021": {
+          "returnPct": 83.94,
+          "cagrPct": 20.49,
+          "maxDrawdownPct": 7.68,
+          "calmar": 2.669,
+          "sharpe": 1.63,
+          "fills": 60,
+          "changedSessions": 15
+        },
+        "2022-2026": {
+          "returnPct": 225.8,
+          "cagrPct": 28.15,
+          "maxDrawdownPct": 9.53,
+          "calmar": 2.953,
+          "sharpe": 1.816,
+          "fills": 91,
+          "changedSessions": 36
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -12.18,
+      "dCal": -0.317
+    },
+    {
+      "label": "nativeDefer(w=5,b=1)",
+      "m": {
+        "full": {
+          "returnPct": 428.6,
+          "cagrPct": 23.04,
+          "maxDrawdownPct": 11.34,
+          "calmar": 2.032,
+          "sharpe": 1.602,
+          "fills": 151,
+          "changedSessions": 45
+        },
+        "2018-2021": {
+          "returnPct": 75.78,
+          "cagrPct": 18.83,
+          "maxDrawdownPct": 8.76,
+          "calmar": 2.148,
+          "sharpe": 1.522,
+          "fills": 60,
+          "changedSessions": 13
+        },
+        "2022-2026": {
+          "returnPct": 200.72,
+          "cagrPct": 26.01,
+          "maxDrawdownPct": 10.75,
+          "calmar": 2.419,
+          "sharpe": 1.659,
+          "fills": 91,
+          "changedSessions": 32
+        },
+        "last-500": {
+          "returnPct": 111.31,
+          "cagrPct": 45.8,
+          "maxDrawdownPct": 6.4,
+          "calmar": 7.157,
+          "sharpe": 2.427,
+          "fills": 33,
+          "changedSessions": 1
+        },
+        "last-250": {
+          "returnPct": 52.93,
+          "cagrPct": 53.45,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.352,
+          "sharpe": 2.482,
+          "fills": 20,
+          "changedSessions": 1
+        },
+        "last-128": {
+          "returnPct": 8.69,
+          "cagrPct": 17.84,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.787,
+          "sharpe": 1.068,
+          "fills": 7,
+          "changedSessions": 1
+        }
+      },
+      "dRet": -82.87,
+      "dCal": -0.905
+    },
+    {
+      "label": "nativeDefer(w=10,b=1)",
+      "m": {
+        "full": {
+          "returnPct": 495.57,
+          "cagrPct": 24.88,
+          "maxDrawdownPct": 10.91,
+          "calmar": 2.28,
+          "sharpe": 1.713,
+          "fills": 150,
+          "changedSessions": 25
+        },
+        "2018-2021": {
+          "returnPct": 94.12,
+          "cagrPct": 22.49,
+          "maxDrawdownPct": 7.26,
+          "calmar": 3.097,
+          "sharpe": 1.779,
+          "fills": 61,
+          "changedSessions": 6
+        },
+        "2022-2026": {
+          "returnPct": 206.8,
+          "cagrPct": 26.54,
+          "maxDrawdownPct": 10.33,
+          "calmar": 2.57,
+          "sharpe": 1.69,
+          "fills": 89,
+          "changedSessions": 19
+        },
+        "last-500": {
+          "returnPct": 108.25,
+          "cagrPct": 44.73,
+          "maxDrawdownPct": 6.4,
+          "calmar": 6.99,
+          "sharpe": 2.384,
+          "fills": 33,
+          "changedSessions": 0
+        },
+        "last-250": {
+          "returnPct": 50.71,
+          "cagrPct": 51.21,
+          "maxDrawdownPct": 6.4,
+          "calmar": 8.002,
+          "sharpe": 2.404,
+          "fills": 20,
+          "changedSessions": 0
+        },
+        "last-128": {
+          "returnPct": 7.12,
+          "cagrPct": 14.5,
+          "maxDrawdownPct": 6.4,
+          "calmar": 2.266,
+          "sharpe": 0.899,
+          "fills": 7,
+          "changedSessions": 0
+        }
+      },
+      "dRet": -15.9,
+      "dCal": -0.657
+    }
+  ]
+}

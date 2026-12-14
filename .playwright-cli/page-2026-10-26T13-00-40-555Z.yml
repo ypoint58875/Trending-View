@@ -1,0 +1,28 @@
+- main [ref=f1e2]:
+  - generic [ref=f1e3]:
+    - link "返回研究台" [ref=f1e4] [cursor=pointer]:
+      - /url: /
+    - generic [ref=f1e10]:
+      - strong [ref=f1e11]: 策略周期验证
+      - generic [ref=f1e12]: 日经完整日线筛选与当日收盘价模拟成交
+    - generic [ref=f1e13]: 本机长期任务
+  - generic [ref=f1e14]:
+    - complementary [ref=f1e15]:
+      - generic [ref=f1e17]:
+        - generic [ref=f1e18]: 验证配置
+        - strong [ref=f1e19]: 趋势触发历史筛选
+      - paragraph [ref=f1e20]: 正在读取回测快捷栏…
+    - generic [ref=f1e23]:
+      - generic [ref=f1e24]:
+        - generic [ref=f1e25]:
+          - generic [ref=f1e26]:
+            - generic [ref=f1e27]: 任务状态
+            - strong [ref=f1e28]: 可恢复计算进度
+          - generic [ref=f1e29]: 0/0
+        - progressbar [ref=f1e30]
+        - paragraph [ref=f1e31]: 设置评价历史后开始；系统按趋势触发全量筛选，可恢复未完成任务。
+      - generic [ref=f1e32]:
+        - generic [ref=f1e34]:
+          - generic [ref=f1e35]: 累计收益对比
+          - strong [ref=f1e36]: 每次更新与收益基准
+        - paragraph [ref=f1e37]: 完成趋势触发筛选后显示每次更新与同期基准收益。

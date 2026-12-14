@@ -2,13 +2,15 @@ import { atr, sma, type NumericSeries } from "./indicators";
 import { alignPriorTrendSeries, type TrendAuxiliary } from "./trend-panels";
 import { buildWeeklyMarketContext } from "./weekly-market-context";
 import { buildSma200RiskSeries, isInsideSma200RiskBand } from "./sma200-risk";
-import { buildMoveVolStressMask, buildVolDerivativesStressMask } from "./vol-derivatives-risk";
+import { buildMoveVolStressMask, buildSkewIgCreditStressMask, buildVolDerivativesStressMask } from "./vol-derivatives-risk";
+import { DAILY_HISTORY_LIMIT } from "@/lib/market/history";
 import type { MarketBar } from "@/lib/market/types";
 
 export const V5_OPT_START_DATE = "2007-07-20";
-export type V5OptAllocation = 0 | 40 | 100;
+export type V5OptAllocation = 0 | 10 | 40 | 100;
 export type V5OptReason = "initial" | "atr-shock" | "severe" | "vix-spike" | "realized-volatility"
-  | "elevated" | "vix-recovery" | "rsi-recovery" | "normal-recovery" | "sma200-hold" | "vol-derivatives-hold" | "move-vol-hold";
+  | "elevated" | "vix-recovery" | "rsi-recovery" | "normal-recovery" | "sma200-hold" | "vol-derivatives-hold" | "move-vol-hold"
+  | "weekly-heat-hold" | "joint-risk-hold";
 export interface V5OptObservation {
   time: string;
   target: V5OptAllocation | null;
@@ -20,6 +22,7 @@ export interface V5OptObservation {
   vvix?: number | null;
   vix3m?: number | null;
   move?: number | null;
+  jointDataMissing?: boolean;
 }
 
 // The reference seeds EMA from its first observation and RSI from the first
@@ -68,6 +71,14 @@ export function buildV5OptReferenceContext(
   bars: readonly MarketBar[],
   auxiliary: Pick<TrendAuxiliary, "vix" | "credit">,
 ): V5OptObservation[] {
+  return replayReference(bars, auxiliary);
+}
+
+function replayReference(
+  bars: readonly MarketBar[],
+  auxiliary: Pick<TrendAuxiliary, "vix" | "credit">,
+  weeklyBias?: NumericSeries,
+): V5OptObservation[] {
   const direction = buildWeeklyMarketContext(bars).observations;
   const dates = bars.map(bar => bar.time), closes = bars.map(bar => bar.close);
   const vix = alignPriorTrendSeries(dates, auxiliary.vix), credit = alignPriorTrendSeries(dates, auxiliary.credit);
@@ -80,6 +91,7 @@ export function buildV5OptReferenceContext(
 
   return dates.map((time, i) => {
     const effective = target, currentVix = vix[i], currentCredit = credit[i];
+    let weeklyBlocked = false;
     if (time >= V5_OPT_START_DATE) {
       if (target === null) { target = 100; reason = "initial"; }
       wait++;
@@ -104,8 +116,8 @@ export function buildV5OptReferenceContext(
       const highRealizedVol = below20 && i >= 5 && realizedVolatility5(closes, i) >= 28;
       const elevated = !recovery && (vixSpike || highRealizedVol
         || (down && below20 && (highAtr || (currentVix !== null && currentVix >= 22))));
-      const bull = (direction[i].confirmed === "up" && (currentVix !== null || !below20)) || recovery
-        || (above20 && currentVix !== null && currentVix < 22 && atrPercent !== null && !highAtr && creditOk);
+      const weeklyBull = direction[i].confirmed === "up" && (currentVix !== null || !below20);
+      const lowVolBull = above20 && currentVix !== null && currentVix < 22 && atrPercent !== null && !highAtr && creditOk;
 
       let next = target, nextReason = reason;
       if (shock) {
@@ -114,16 +126,23 @@ export function buildV5OptReferenceContext(
       } else if (elevated && target > 40 && wait >= 5) {
         next = 40;
         nextReason = vixSpike ? "vix-spike" : highRealizedVol ? "realized-volatility" : "elevated";
-      } else if (bull && target < 100 && (recovery || wait >= 5)) {
-        next = 100;
-        nextReason = vixRecovery ? "vix-recovery"
-          : rsiRecovery ? "rsi-recovery" : "normal-recovery";
+      } else if (target < 100 && (recovery || (wait >= 5 && (weeklyBull || lowVolBull)))) {
+        const bias = weeklyBias?.[i];
+        weeklyBlocked = weeklyBull && !recovery && !lowVolBull && highAtr &&
+          bias != null && bias > 0 && !isInsideSma200RiskBand(bias);
+        if (!weeklyBlocked) {
+          next = 100;
+          nextReason = vixRecovery ? "vix-recovery"
+            : rsiRecovery ? "rsi-recovery" : "normal-recovery";
+        }
       }
       if (next !== target) { wait = 0; changedAt = time; }
       target = next;
       reason = nextReason;
     }
-    return { time, target, effective, reason, changedAt, vix: currentVix, credit: currentCredit };
+    // A denied weekly recovery is a one-day diagnostic, not a state transition.
+    return { time, target, effective, reason: weeklyBlocked ? "weekly-heat-hold" : reason,
+      changedAt, vix: currentVix, credit: currentCredit };
   });
 }
 
@@ -132,16 +151,7 @@ interface CachedV5OptEntry {
   firstTime: string;
   lastTime: string;
   lastClose: number;
-  vixLength: number;
-  vixLastDate: string;
-  creditLength: number;
-  creditLastDate: string;
-  vvixLength: number;
-  vvixLastDate: string;
-  vix3mLength: number;
-  vix3mLastDate: string;
-  moveLength: number;
-  moveLastDate: string;
+  inputs: Array<readonly { date: string; value: number }[]>;
   observations: V5OptObservation[];
 }
 
@@ -150,22 +160,16 @@ const v5OptCache = new WeakMap<readonly MarketBar[], CachedV5OptEntry>();
 /** Replay completed Nikkei daily bars. Today's target applies at the next bar's open. */
 export function buildV5OptContext(
   bars: readonly MarketBar[],
-  auxiliary: Pick<TrendAuxiliary, "vix" | "credit" | "vvix" | "vix3m" | "move">,
+  auxiliary: Pick<TrendAuxiliary, "vix" | "credit" | "vvix" | "vix3m" | "move" | "skew" | "igCredit">,
 ): V5OptObservation[] {
+  if (bars.length > DAILY_HISTORY_LIMIT) throw new Error("Market context exceeds daily history limit");
   const firstTime = bars[0]?.time ?? "";
   const lastBar = bars.at(-1);
   const lastTime = lastBar?.time ?? "";
   const lastClose = lastBar?.close ?? NaN;
-  const vixLength = auxiliary.vix.length;
-  const vixLastDate = auxiliary.vix.at(-1)?.date ?? "";
-  const creditLength = auxiliary.credit.length;
-  const creditLastDate = auxiliary.credit.at(-1)?.date ?? "";
-  const vvixLength = auxiliary.vvix?.length ?? 0;
-  const vvixLastDate = auxiliary.vvix?.at(-1)?.date ?? "";
-  const vix3mLength = auxiliary.vix3m?.length ?? 0;
-  const vix3mLastDate = auxiliary.vix3m?.at(-1)?.date ?? "";
-  const moveLength = auxiliary.move?.length ?? 0;
-  const moveLastDate = auxiliary.move?.at(-1)?.date ?? "";
+  const inputs = [auxiliary.vix, auxiliary.credit, auxiliary.vvix ?? [], auxiliary.vix3m ?? [],
+    auxiliary.move ?? [], auxiliary.skew ?? [], auxiliary.igCredit ?? []];
+  if (inputs.some(rows => rows.length > DAILY_HISTORY_LIMIT)) throw new Error("Trend auxiliary history exceeds limit");
   const cached = v5OptCache.get(bars);
   if (
     cached &&
@@ -173,23 +177,19 @@ export function buildV5OptContext(
     cached.firstTime === firstTime &&
     cached.lastTime === lastTime &&
     Object.is(cached.lastClose, lastClose) &&
-    cached.vixLength === vixLength &&
-    cached.vixLastDate === vixLastDate &&
-    cached.creditLength === creditLength &&
-    cached.creditLastDate === creditLastDate &&
-    cached.vvixLength === vvixLength &&
-    cached.vvixLastDate === vvixLastDate &&
-    cached.vix3mLength === vix3mLength &&
-    cached.vix3mLastDate === vix3mLastDate &&
-    cached.moveLength === moveLength &&
-    cached.moveLastDate === moveLastDate
+    inputs.every((rows, index) => {
+      const saved = cached.inputs[index];
+      return rows.length === saved.length &&
+        rows.every((row, i) => row.date === saved[i].date && row.value === saved[i].value);
+    })
   ) {
     return cached.observations;
   }
 
-  const reference = buildV5OptReferenceContext(bars, auxiliary);
   const dates = bars.map(bar => bar.time);
   const { bias } = buildSma200RiskSeries(bars.map(bar => bar.close));
+  const reference = replayReference(bars, auxiliary, bias);
+  const joint = buildSkewIgCreditStressMask(dates, auxiliary.skew, auxiliary.igCredit, auxiliary.vvix);
   const { alignedVvix, alignedVix3m, mask: volStress } = buildVolDerivativesStressMask(
     dates,
     reference.map(row => row.vix),
@@ -206,20 +206,27 @@ export function buildV5OptContext(
     if (row.target === null) return { ...row, vvix, vix3m, move };
     const effective = target;
     const cap = target ?? 0;
-    const blockedBySma200 = row.target > cap && (row.target === 40 || isInsideSma200RiskBand(bias[index]!));
-    const blockedByVol = !blockedBySma200 && row.target > cap && volStress[index] === true;
-    const blockedByMove = !blockedBySma200 && !blockedByVol && row.target > cap && moveStress[index] === true;
-    const blocked = blockedBySma200 || blockedByVol || blockedByMove;
-    target = blocked ? cap : row.target;
+    // Size the whole published warning episode at its first reduction. A
+    // blocked recovery or a one-day diagnostic must not reset its weight.
+    const reducedWarning = row.target === 40 &&
+      (cap === 10 || (cap === 100 && row.reason === "realized-volatility"));
+    const requested: V5OptAllocation = reducedWarning ? 10 : row.target;
+    // Every hold sees the last published target, including on the release day.
+    const deviation = bias[index];
+    let hold: V5OptReason | null = null;
+    let jointDataMissing = false;
+    if (requested > cap) {
+      if (requested !== 100 || isInsideSma200RiskBand(deviation)) hold = "sma200-hold";
+      else if (volStress[index]) hold = "vol-derivatives-hold";
+      else if (moveStress[index]) hold = "move-vol-hold";
+      else if (deviation != null && deviation < 0) {
+        if (joint.mask[index]) hold = "joint-risk-hold";
+        else jointDataMissing = joint.alignedIgCredit[index] == null || joint.alignedSkew[index] == null;
+      }
+    }
+    target = hold ? cap : requested;
     if (effective !== null && target !== effective) changedAt = row.time;
-    const reason: V5OptReason | null = blockedBySma200
-      ? "sma200-hold"
-      : blockedByVol
-        ? "vol-derivatives-hold"
-        : blockedByMove
-          ? "move-vol-hold"
-          : row.reason;
-    return { ...row, target, effective, changedAt, reason, vvix, vix3m, move };
+    return { ...row, target, effective, changedAt, reason: hold ?? row.reason, vvix, vix3m, move, jointDataMissing };
   });
 
   v5OptCache.set(bars, {
@@ -227,16 +234,7 @@ export function buildV5OptContext(
     firstTime,
     lastTime,
     lastClose,
-    vixLength,
-    vixLastDate,
-    creditLength,
-    creditLastDate,
-    vvixLength,
-    vvixLastDate,
-    vix3mLength,
-    vix3mLastDate,
-    moveLength,
-    moveLastDate,
+    inputs: inputs.map(rows => rows.map(({ date, value }) => ({ date, value }))),
     observations: result,
   });
   return result;

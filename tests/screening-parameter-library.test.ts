@@ -154,7 +154,9 @@ test("full staged expansion resumes exactly through higher-order combinations", 
 });
 
 test("production workspaces expose no quick-screen controls or reusable-library imports", async () => {
-  for (const path of ["app/MarketWorkspace.tsx", "app/strategy-validation/StrategyValidationWorkspace.tsx"]) {
+  const { readdir } = await import("node:fs/promises");
+  const research = (await readdir("app/research")).map(name => "app/research/" + name);
+  for (const path of ["app/MarketWorkspace.tsx", ...research, "app/strategy-validation/StrategyValidationWorkspace.tsx"]) {
     const source = await readFile(path, "utf8");
     assert.doesNotMatch(source, /quickScreening|quickCandidates|quickLibrary|screening-parameter/);
   }

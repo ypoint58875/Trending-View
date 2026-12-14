@@ -1,0 +1,81 @@
+{
+  "s17": {
+    "exactUpdateReturn": 447.76,
+    "full": {
+      "ret": 448.02,
+      "cagr": 23.59,
+      "dd": -14.19,
+      "calmar": 1.662,
+      "fills": 128
+    },
+    "d500": {
+      "ret": 73.99,
+      "cagr": 32.2,
+      "dd": -14.19,
+      "calmar": 2.268,
+      "fills": 23
+    },
+    "d250": {
+      "ret": 28.38,
+      "cagr": 28.63,
+      "dd": -14.19,
+      "calmar": 2.017,
+      "fills": 12
+    },
+    "d128": {
+      "ret": -4.47,
+      "cagr": -8.61,
+      "dd": -14.19,
+      "calmar": -0.607,
+      "fills": 5
+    },
+    "entries": {
+      "engulf": 4,
+      "shape-e": 5,
+      "ema-turn": 29
+    },
+    "exits": {
+      "atr-shock": 10
+    }
+  },
+  "s18": {
+    "exactUpdateReturn": 484.59,
+    "full": {
+      "ret": 484.87,
+      "cagr": 24.6,
+      "dd": -10.13,
+      "calmar": 2.429,
+      "fills": 150
+    },
+    "d500": {
+      "ret": 93.38,
+      "cagr": 39.43,
+      "dd": -10.13,
+      "calmar": 3.893,
+      "fills": 35
+    },
+    "d250": {
+      "ret": 40.79,
+      "cagr": 41.17,
+      "dd": -10.13,
+      "calmar": 4.065,
+      "fills": 22
+    },
+    "d128": {
+      "ret": 0.06,
+      "cagr": 0.12,
+      "dd": -10.13,
+      "calmar": 0.011,
+      "fills": 9
+    },
+    "entries": {
+      "engulf": 4,
+      "shape-e": 5,
+      "ema-turn": 29
+    },
+    "exits": {
+      "skew-ig-exit": 177,
+      "atr-shock": 10
+    }
+  }
+}

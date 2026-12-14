@@ -1,3 +1,4 @@
+import { DAILY_HISTORY_LIMIT } from "./history";
 import type { TrendAuxiliary } from "@/lib/analysis/trend-panels";
 
 const DATABASE_NAME = "quantscope-trend-auxiliary";
@@ -15,16 +16,18 @@ export interface CachedTrendAuxiliaryRecord {
 
 let databasePromise: Promise<IDBDatabase | null> | null = null;
 
-function isValidAuxiliary(candidate: unknown): candidate is TrendAuxiliary {
+export function isValidAuxiliary(candidate: unknown): candidate is TrendAuxiliary {
   if (!candidate || typeof candidate !== "object") return false;
   const parsed = candidate as Partial<TrendAuxiliary>;
   return (
     parsed.metadata?.model === "trend-auxiliary-snapshot-v1" &&
-    Array.isArray(parsed.vix) &&
-    Array.isArray(parsed.credit) &&
-    Array.isArray(parsed.breadth) &&
-    Array.isArray(parsed.vi) &&
-    Array.isArray(parsed.rates)
+    [parsed.vix, parsed.credit, parsed.vvix, parsed.vix3m, parsed.skew, parsed.igCredit, parsed.move]
+      .every(rows => Array.isArray(rows) && rows.length <= DAILY_HISTORY_LIMIT &&
+        rows.every((row, index) => row && Number.isFinite(row.value) &&
+          /^\d{4}-\d{2}-\d{2}$/.test(row.date) && (!index || row.date > rows[index - 1].date))) &&
+    [parsed.breadth, parsed.vi, parsed.rates].every(rows => Array.isArray(rows) &&
+      rows.length <= DAILY_HISTORY_LIMIT && rows.every((row, index) =>
+        row && /^\d{4}-\d{2}-\d{2}$/.test(row.date) && (!index || row.date > rows[index - 1].date)))
   );
 }
 

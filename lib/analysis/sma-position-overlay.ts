@@ -180,6 +180,11 @@ function features(bars: MarketBar[], model?: SmaPositionOverlayOptions["model"])
     : (model ?? "legacy-sma12-sma12-sma11");
   const cached = byModel.get(key);
   if (cached) return cached;
+  if (hasSkewIgMacroPause(model)) {
+    for (const previous of byModel.keys()) {
+      if (previous.startsWith(model + ":skew-ig-")) byModel.delete(previous);
+    }
+  }
   if (model !== undefined) {
     const current = model !== MIXED_POSITION_OVERLAY_MODEL;
     const closes = bars.map(bar => bar.close), entry = ema(closes, 7), exit = sma(closes, 11), gate = wma(closes, current ? 7 : 14);

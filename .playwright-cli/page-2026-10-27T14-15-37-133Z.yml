@@ -1,0 +1,87 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - link "返回研究台" [ref=e4] [cursor=pointer]:
+      - /url: /
+    - generic [ref=e10]:
+      - strong [ref=e11]: 策略周期验证
+      - generic [ref=e12]: 日经完整日线筛选与当日收盘价模拟成交
+    - generic [ref=e13]: 本机长期任务
+  - generic [ref=e14]:
+    - complementary [ref=e15]:
+      - generic [ref=e17]:
+        - generic [ref=e18]: 验证配置
+        - strong [ref=e19]: 趋势触发历史筛选
+      - paragraph [ref=e20]: 正在恢复本机验证任务…
+      - generic [ref=e23]:
+        - generic [ref=e24]:
+          - generic [ref=e25]: 日经 225 验证标的
+          - combobox "日经 225 验证标的" [ref=e26]
+        - generic [ref=e27]:
+          - generic [ref=e28]:
+            - generic [ref=e29]: 筛选周期起点（日）
+            - spinbutton "筛选周期起点（日）" [ref=e30]: "128"
+          - generic [ref=e31]:
+            - generic [ref=e32]: 筛选周期终点（日）
+            - spinbutton "筛选周期终点（日）" [ref=e33]: "128"
+          - generic [ref=e34]:
+            - generic [ref=e35]: 筛选周期间隔（日）
+            - spinbutton "筛选周期间隔（日）" [ref=e36]: "2"
+        - generic [ref=e37]:
+          - generic [ref=e38]: 评价历史（日）
+          - spinbutton "评价历史（日）" [ref=e39]: "504"
+        - generic [ref=e40]:
+          - generic [ref=e41]: 优化目标
+          - combobox "优化目标" [ref=e42]:
+            - option "综合评分"
+            - option "最大收益" [selected]
+            - option "最大夏普"
+        - generic [ref=e43]:
+          - generic [ref=e44]:
+            - generic [ref=e45]: 初始资金
+            - spinbutton "初始资金" [ref=e46]: "100000"
+          - generic [ref=e47]:
+            - generic [ref=e48]: 手续费 %
+            - spinbutton "手续费 %" [ref=e49]: "0.03"
+          - generic [ref=e50]:
+            - generic [ref=e51]: 滑点 %
+            - spinbutton "滑点 %" [ref=e52]: "0.02"
+        - generic [ref=e53]:
+          - button "开始验证" [disabled] [ref=e54]
+          - button "暂停" [disabled] [ref=e57]
+          - button "清除任务" [ref=e61]
+        - generic [ref=e65]:
+          - paragraph [ref=e66]: 默认规则 · 全部开启
+          - paragraph [ref=e67]: 优先级：风险清仓 > 普通减仓与补仓；原买入优先于形态清仓，建仓 E 最后检查。两种风险同时触发，按 4% 止损处理。
+          - strong [ref=e68]: 建仓／加仓
+          - list [ref=e69]:
+            - listitem [ref=e70]: 原策略信号优先；空仓建仓须 WMA7 不下降，持仓加仓不受此限。
+            - listitem [ref=e71]: 无原信号且空仓：① EMA7 刚转升且收盘 > SMA20；② 先跌 ≥ 5% 后阳线反包；③ 先跌 ≥ 5%、反弹 ≥ 4%、EMA7 连续 3 日上升且收盘 ≤ SMA20。按①②③顺序补满，①③须 WMA7 不下降。
+            - listitem [ref=e72]: 4% 止损后等 5 日，第 6 日起恢复入口；无原信号时，EMA7、WMA7 均上升且收盘 > EMA7，可优先回补止损仓位。
+            - listitem [ref=e73]: 建仓 E：原入口及止损回补均未成交、无原信号且仍空仓时，先跌 ≥ 9%、今低 > 昨低、今收 > 昨高，且前 5 日 RSI7 曾 ≤ 25、今日 RSI7 上升，补满；须 WMA7 不下降、无待减仓且等待期结束。
+          - strong [ref=e74]: 减仓／清仓
+          - list [ref=e75]:
+            - listitem [ref=e76]: 4% 止损：建仓后第 1～5 日，较建仓信号日收盘累计亏损 ≥ 4%，清仓。
+            - listitem [ref=e77]: ATR 清仓：收盘 < EMA7，且昨收−今收 ≥ 昨日 ATR14 × 2，清仓；不受持有期或均线保护限制，不新增等待期或自动回补。
+            - listitem [ref=e78]: 形态清仓：最高价连续 4 日严格降低且 RSI10 < 35，提交清仓请求；当天有原买入则不触发，不绕过持有期或均线保护。
+            - listitem [ref=e79]: 普通减仓由原信号或形态清仓请求触发；补仓至少持有 7 个交易日（信号日为第 0 日），且 SMA11 日斜率 ≤ 0.075%、WMA7 下降才执行。待减仓保留，原买入信号取消。
+          - group [ref=e80]:
+            - generic "反包与跌幅怎么算" [ref=e81] [cursor=pointer]
+          - group [ref=e82]:
+            - generic "空仓反弹的低点怎么算" [ref=e83] [cursor=pointer]
+          - group [ref=e84]:
+            - generic "建仓 E 的跌幅与 RSI 怎么算" [ref=e85] [cursor=pointer]
+          - paragraph [ref=e86]: ATR14 为 14 日平均真实波幅，使用昨日值。普通回测次日开盘执行；日经验证用当日收盘代理。阈值不保证成交价。
+    - generic [ref=e87]:
+      - generic [ref=e88]:
+        - generic [ref=e89]:
+          - generic [ref=e90]:
+            - generic [ref=e91]: 任务状态
+            - strong [ref=e92]: 可恢复计算进度
+          - generic [ref=e93]: 0/0
+        - progressbar [ref=e94]
+        - paragraph [ref=e95]: 设置评价历史后开始；系统按趋势触发全量筛选，可恢复未完成任务。
+      - generic [ref=e96]:
+        - generic [ref=e98]:
+          - generic [ref=e99]: 累计收益对比
+          - strong [ref=e100]: 每次更新与收益基准
+        - paragraph [ref=e101]: 完成趋势触发筛选后显示每次更新与同期基准收益。

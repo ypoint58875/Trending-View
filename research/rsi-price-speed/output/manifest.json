@@ -1,0 +1,59 @@
+{
+  "sources": {
+    "history": {
+      "file": "real_10d_account.json",
+      "sha256": "26b8ba1c565ca85d077e501916140ab6e3f58acdc146752e9dcea4f890620f32",
+      "sessionsUsed": 5635
+    },
+    "official": {
+      "url": "https://indexes.nikkei.co.jp/nkave/historical/nikkei_stock_average_daily_en.csv",
+      "accessedAt": "2026-12-02T13:15:47.616906+00:00",
+      "sha256": "8c8ea679c85df0e48ddf1f7794d4c035d4d518f55f9b0e1341c159b726f51080",
+      "firstDate": "2023-01-04",
+      "lastDate": "2026-12-02",
+      "sessions": 956,
+      "overlapSessions": 956,
+      "differentOpenOrCloseSessions": 7
+    }
+  },
+  "splits": {
+    "development": [
+      "2007-07-20",
+      "2015-12-31"
+    ],
+    "validation": [
+      "2016-01-01",
+      "2021-12-31"
+    ],
+    "holdout": [
+      "2022-01-01",
+      "2026-12-02"
+    ],
+    "full": [
+      "2007-07-20",
+      "2026-12-02"
+    ]
+  },
+  "horizons": [
+    1,
+    5,
+    10,
+    20
+  ],
+  "priceSessions": 6591,
+  "entry": "next_open",
+  "exit": "horizon_close",
+  "costsIncluded": false,
+  "controls": [
+    "price_gain",
+    "rsi_level",
+    "volatility",
+    "trend"
+  ],
+  "hacTradingSessionLags": 20,
+  "sameDirectionDominance": [
+    1,
+    1.25
+  ],
+  "sameDirectionSpread": "RSI leads minus price leads, matched on absolute price move"
+}

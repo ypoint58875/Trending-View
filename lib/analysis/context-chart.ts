@@ -24,7 +24,8 @@ export function buildContextChartAreas(
 }
 
 export const V5_OPT_AREA_COLORS: Record<V5OptAllocation, string> = {
-  100: CONTEXT_AREA_COLORS.up, 40: "rgba(234,179,8,.20)", 0: CONTEXT_AREA_COLORS.down,
+  100: CONTEXT_AREA_COLORS.up, 40: "rgba(234,179,8,.20)",
+  10: "rgba(249,115,22,.24)", 0: CONTEXT_AREA_COLORS.down,
 };
 
 export function buildV5OptChartAreas(

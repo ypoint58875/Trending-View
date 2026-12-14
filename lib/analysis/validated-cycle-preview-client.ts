@@ -1,3 +1,4 @@
+import { activeCycleRiskSnapshot } from "./vol-derivatives-risk";
 import type { ValidatedCycleStrategy } from "./validated-cycle-strategy";
 import type { SmaPositionOverlayOptions } from "./sma-position-overlay";
 import { cachedValidatedCyclePreview, validatedCyclePreviewKey, type ValidatedCyclePreview } from "./validated-cycle-preview";
@@ -20,7 +21,7 @@ export function requestValidatedCyclePreview(profile: ValidatedCycleStrategy, ov
       if (event.data.preview?.key === validatedCyclePreviewKey(profile, overlay)) resolve(event.data.preview);
       else reject(new Error(event.data.error ?? "Invalid validated cycle preview response"));
     };
-    try { worker.postMessage({ profile, overlay }); }
+    try { worker.postMessage({ profile, overlay, risk: activeCycleRiskSnapshot() }); }
     catch (error) { finish(); reject(error); }
   });
 }

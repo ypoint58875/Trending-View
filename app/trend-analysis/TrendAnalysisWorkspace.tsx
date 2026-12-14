@@ -7,6 +7,7 @@ import { IndicatorTabs } from "../components/IndicatorTabs";
 import { DEFAULT_CHART_VISIBLE_SESSIONS } from "../components/EChart";
 import { VISIBLE_TREND_TABS, type TrendTab } from "@/lib/analysis/trend-panels";
 import { TrendAnalysisChart } from "./TrendAnalysisChart";
+import { auxiliaryGaps } from "@/lib/market/trend-freshness";
 import { zhCN } from "../i18n/zh-CN";
 
 const TREND_WINDOWS = [DEFAULT_CHART_VISIBLE_SESSIONS, 250, 500, 1000, 10000];
@@ -22,7 +23,9 @@ export function TrendAnalysisWorkspace() {
     refreshNikkei();
   }, [refreshNikkei]);
   const showLoading = nikkeiLoading && !series;
-  const auxiliaryDates = auxiliary ? [auxiliary.breadth.at(-1)?.date, auxiliary.vi.at(-1)?.date, auxiliary.vix.at(-1)?.date, auxiliary.rates.at(-1)?.date, auxiliary.credit.at(-1)?.date, auxiliary.vvix?.at(-1)?.date, auxiliary.vix3m?.at(-1)?.date, auxiliary.move?.at(-1)?.date] : [];
+  const auxiliaryDates = auxiliary ? [auxiliary.breadth.at(-1)?.date, auxiliary.vi.at(-1)?.date, auxiliary.vix.at(-1)?.date, auxiliary.rates.at(-1)?.date, auxiliary.credit.at(-1)?.date, auxiliary.vvix?.at(-1)?.date, auxiliary.vix3m?.at(-1)?.date, auxiliary.move?.at(-1)?.date, auxiliary.skew?.at(-1)?.date, auxiliary.igCredit?.at(-1)?.date] : [];
+  const feedNames = {breadth:L.tabs.breadth,vi:L.tabs.vi,rates:L.tabs.spread,vix:L.tabs.vix,credit:"HYG/IEF",vvix:"VVIX",vix3m:"VIX3M",skew:"SKEW",igCredit:"LQD/IEF",move:"MOVE"};
+  const gaps = auxiliary ? auxiliaryGaps(auxiliary,series?.bars ?? [],new Date()) : [];
   const showTab = (key: string) => setTab(key as TrendTab);
   return (
     <main className="trend-analysis-shell" aria-label={L.title}>
@@ -66,7 +69,9 @@ export function TrendAnalysisWorkspace() {
               {auxiliary && <dl><dt>{L.tabs.breadth}</dt><dd>{auxiliaryDates[0]}</dd><dt>{L.tabs.vi}</dt><dd>{auxiliaryDates[1]}</dd>
                 <dt>{L.tabs.vix}</dt><dd>{auxiliaryDates[2]}</dd><dt>{L.tabs.rate}</dt><dd>{auxiliaryDates[3]}</dd>
                 <dt>HYG/IEF</dt><dd>{auxiliaryDates[4]}</dd><dt>VVIX</dt><dd>{auxiliaryDates[5] ?? "—"}</dd>
-                <dt>VIX3M</dt><dd>{auxiliaryDates[6] ?? "—"}</dd><dt>MOVE</dt><dd>{auxiliaryDates[7] ?? "—"}</dd></dl>}
+                <dt>VIX3M</dt><dd>{auxiliaryDates[6] ?? "—"}</dd><dt>MOVE</dt><dd>{auxiliaryDates[7] ?? "—"}</dd>
+                <dt>SKEW</dt><dd>{auxiliaryDates[8] ?? "—"}</dd><dt>LQD/IEF</dt><dd>{auxiliaryDates[9] ?? "—"}</dd></dl>}
+              {!!gaps.length && <p role="status">{L.pendingNote} · {gaps.map(gap=>L.pendingFeed(feedNames[gap.key],gap.date,gap.count)).join(" / ")}</p>}
               <p>{L.auxiliaryNote}</p><p>{L.historicalAux}</p>
             </section>
           </div>

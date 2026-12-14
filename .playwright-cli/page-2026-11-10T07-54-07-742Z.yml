@@ -1,0 +1,58 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - heading "走势分析" [level=1] [ref=e5]
+        - paragraph [ref=e6]: 原六线确认方向，分歧时保留 · 4／12／40周参数，3日节点
+      - button "刷新行情" [disabled] [ref=e7] [cursor=pointer]
+    - status [ref=e13]: 正在读取共享行情…
+    - generic [ref=e14]:
+      - button "250交易日" [ref=e15] [cursor=pointer]
+      - button "500交易日" [pressed] [ref=e16] [cursor=pointer]
+      - button "1000交易日" [ref=e17] [cursor=pointer]
+      - button "全部历史" [ref=e18] [cursor=pointer]
+      - button "收盘线" [ref=e19] [cursor=pointer]
+    - generic [ref=e20]:
+      - strong [ref=e21]: 六条线
+      - generic [ref=e22]:
+        - tablist "六条线" [ref=e23]:
+          - tab "六线总览" [selected] [ref=e24] [cursor=pointer]
+          - tab "BIAS4周" [ref=e25] [cursor=pointer]
+          - tab "BIAS12周" [ref=e26] [cursor=pointer]
+          - tab "BIAS40周" [ref=e27] [cursor=pointer]
+          - tab "4周均线斜率" [ref=e28] [cursor=pointer]
+          - tab "12周均线斜率" [ref=e29] [cursor=pointer]
+          - tab "40周均线斜率" [ref=e30] [cursor=pointer]
+        - generic [ref=e31]:
+          - button "向左移动选项卡" [disabled] [ref=e32]
+          - button "向右移动选项卡" [disabled] [ref=e35]
+      - strong [ref=e38]: 其他参数
+      - generic [ref=e39]:
+        - tablist "其他参数" [ref=e40]:
+          - tab "ADX／RSI／方向效率" [ref=e41] [cursor=pointer]
+          - tab "ATR波动率" [ref=e42] [cursor=pointer]
+          - tab "日经市场广度" [ref=e43] [cursor=pointer]
+          - tab "日经VI" [ref=e44] [cursor=pointer]
+          - tab "VIX" [ref=e45] [cursor=pointer]
+          - tab "日本10年−2年利差" [ref=e46] [cursor=pointer]
+          - tab "日本10年收益率" [ref=e47] [cursor=pointer]
+          - tab "日本利率／利差20日变化" [ref=e48] [cursor=pointer]
+          - tab "ROC10" [ref=e49] [cursor=pointer]
+          - tab "MACD12/26/9" [ref=e50] [cursor=pointer]
+          - tab "DMI方向" [ref=e51] [cursor=pointer]
+        - generic [ref=e52]:
+          - button "向左移动选项卡" [disabled] [ref=e53]
+          - button "向右移动选项卡" [disabled] [ref=e56]
+    - heading "六线总览" [level=2] [ref=e59]
+    - paragraph [ref=e60]: 暂无已收盘日线
+    - paragraph [ref=e61]: 绿色为已确认转强，红色为已确认转弱；分歧保留上次确认。辅助附图不改变主图区间。周K汇总用于展示，日确认不使用未来周收盘。
+    - paragraph [ref=e62]: 六线总览左轴为BIAS%，右轴为均线周差（指数点）；各线均做3个交易日平滑。
+    - paragraph [ref=e63]: 六线使用发展中4／12／40周均线；3个交易日平滑，连续3个交易日六线变化同向才确认。
+    - paragraph [ref=e64]: 辅助指标为此前已知值，晚于可用数据的区域留空；日经广度、VI与日本国债使用各自已验证来源，VIX为美国市场指标。
+  - navigation "工作区页面" [ref=e65]:
+    - link "研究台" [ref=e66] [cursor=pointer]:
+      - /url: /
+    - link "周期验证" [ref=e69] [cursor=pointer]:
+      - /url: /strategy-validation
+    - link "走势分析" [ref=e72] [cursor=pointer]:
+      - /url: /trend-analysis

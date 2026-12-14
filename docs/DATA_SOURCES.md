@@ -1,5 +1,77 @@
 # Data Sources
 
+## 2026-12-13 Archived cycle regression data
+
+Read the two full-screen-6-15 JSON members of the local 2026-10-28
+Trending View(1).rar project backup at 2026-12-13T10:07:26Z.
+No external requests or live account access. Verified the original parsed
+input SHA-256 b543028a5db9860a9ac262d8bf65cf6df06f8d625afba728d875ce0d0274873e
+against the v10 adoption record, the embedded bars hash and the sourceHash
+in signals.json. The raw signal file has SHA-256
+790aeb57161c1bb7478a26a60211a5515a54e78f551a7e8ab25609df7979322e.
+
+The test-only derivative is tests/fixtures/nikkei-cycle-2026-10-26.json.gz.
+To reproduce it, serialize an object with keys bars, settings, snapshots
+and rows in that order using compact JSON.stringify and UTF-8. Take the
+first three fields from input.json. Replace each snapshot's final label
+with "Decision " plus its zero-based ordinal. Copy rows unchanged from
+signals.json. Exclude the job and request metadata. The uncompressed digest
+is 31b721145f0a449ff7635fbcef29a0dd3332293b6812e4dc0432fb15b28fbb9b.
+Use gzip level 9 and verify the digest before atomic replacement. Keep
+the 6,566 bars and 1,293 original decisions together. The evaluation covers
+2,000 sessions from 2018-08-09 through 2026-10-26. Newer account exports
+have a different first decision.
+
+## 2026-12-13 Ordered candidate validation
+
+Reuse the immutable account weight study export below and weights.json.
+No additional feed requests. weight-validation.ts checks the saved bar
+digest and plan identity against the completed task before replay.
+The close on 2026-12-11 cannot supply a later trend execution price.
+
+## 2026-12-13 Account weight study
+
+At 2026-12-13T05:10:39.349Z the isolated Edge origin copy for
+http://127.0.0.1:3000 supplied the latest task, V19 indexed account
+index:N225:1d:10, risk inputs, primary, official and canonical snapshots.
+SHA-256 bd012ed57cbf93611e19321c2fc6c5c626483f7cb02463bad0765588a64ca303.
+The task digest matches the saved 6,598 bars. Use the immutable account
+for cycle and the reconciled trend series for V5. No market downloads
+or external writes. Keep outputs/nikkei-weights private.
+
+## 2026-12-13 V5-Opt fusion
+
+Reuse the deep-risk snapshot below and the same seven existing trend
+feeds. No added network calls, source files or credentials. The existing
+mask uses strictly prior US observations within seven calendar days.
+VVIX and LQD/IEF use aligned 60 and 63-session means respectively, with
+at least 30 valid observations. The model now invalidates cached results
+for SKEW and LQD/IEF value changes on unchanged dates as well.
+
+## 2026-12-13 Deep-risk replay and historical quote review
+
+Reused the local Nikkei recovery export identified by SHA-256
+2a7bc6b0c5c8c91886712e94626df6f5de8a104332dfcae2fb17910918286a91.
+The existing capture metadata and source registry apply. No new market
+download, credentials or source parameters were added. Cycle verification
+can inspect an older part of the same official history response. December
+11 is the final completed date in the study. SKEW, VVIX and LQD/IEF use
+strictly earlier observations. Keep the private raw export in ignored outputs.
+
+## 2026-12-13 Local Nikkei recovery snapshot
+
+Read at 2026-12-13T00:12:08.682Z from an isolated copy of the Edge Default
+IndexedDB origin http://127.0.0.1:3000. No new upstream market request.
+Stores under the quantscope prefix were validated-cycle-strategies/strategies
+(index:N225:1d:10), strategy-cycle-validation/tasks (latest), canonical-market
+(canonicalSeries index:N225:1d and sourceSnapshots for Nikkei and Yahoo daily
+history ending 2026-12-11), and trend-auxiliary/snapshots (latest).
+The private original is outputs/nikkei-recovery/2a7bc6b0c5c8c91886712e94626df6f5de8a104332dfcae2fb17910918286a91.json.
+The filename is the SHA-256 digest of the export. See research/nikkei-recovery/results.json
+for separate market, frozen, repaired, calendar, selection and risk identities.
+Official review covers 963 sessions from 2023-01-04. Only zero volumes with a
+positive primary value are repaired for research. Preserve the saved account.
+
 The institutional-flow study caches [CFTC TFF futures-only](https://publicreporting.cftc.gov/Commitments-of-Traders/TFF-Futures-Only/gpe5-46if)
 for Japanese yen contract `097741` (1,068 observations through 2026-11-24)
 and [MoF weekly international transactions in securities](https://www.mof.go.jp/english/policy/international_policy/reference/itn_transactions_in_securities/)
@@ -996,3 +1068,22 @@ adaptations, and long-only mapping are recorded in the community catalog and
 ### Nikkei validation gap recovery
 
 Continue validation requests the existing latest endpoint and falls back to the existing history endpoint when the response lacks the cache or validation anchor. The two responses must overlap and agree on provider and adjustment mode before merging. Explicit refresh can replace the latest two completed primary quotes.
+
+## 2026-12-14 Japan auxiliary supplement
+The reproducible seed in `data/processed/trend-japan.json` extends the frozen
+trend-auxiliary snapshot. The 225 symbols come from currentUniverse in the
+original candidate backup identified by snapshot.metadata.identity, reflecting
+the October 2026 rebalance. Review effective membership before each change.
+The 2026-12-14 import recorded all 228 URLs, parameters, UTC access times,
+decoded response hashes and local files in `data/source_registry.jsonl`.
+Local checkpoints under `data/raw/trend-japan/2026-12-14/` are for private use.
+- https://indexes.nikkei.co.jp/nkave/historical/nikkei_stock_average_vi_daily_en.csv
+  supplies the closing VI.
+- https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv
+  and https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv
+  provide the two yields in percentage points. Merge by date with current precedence.
+- https://query1.finance.yahoo.com/v8/finance/chart/{code}.T?range=2y&interval=1d
+  supplies adjusted daily prices. October 30 overlap reproduced 95/225 above
+  SMA50 and 127/225 above SMA200. YoY subtracts the observation 252 sessions back.
+The runtime adapter stores derived tails in trend_risk_cache. The CLI keeps
+source checkpoints. No new credentials or changes to US feed definitions.

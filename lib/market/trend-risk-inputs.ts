@@ -1,3 +1,4 @@
+import { missingDates, recentUsSessions, fillMissing, usKeys } from "./trend-freshness";
 import { sql } from "drizzle-orm";
 import { trendRiskCache } from "@/db/schema";
 import type { TrendAuxiliary } from "../analysis/trend-panels";
@@ -20,9 +21,7 @@ const CBOE_VIX_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VI
 const CBOE_VVIX_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VVIX_History.csv";
 const CBOE_VIX3M_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX3M_History.csv";
 const CBOE_SKEW_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/SKEW_History.csv";
-const feeds: readonly FeedName[] = ["vix", "credit", "vvix", "vix3m", "skew", "igCredit", "move"] as const;
-// Leave slack for the visible workspace's 15-minute poll and request latency.
-const refreshIntervalMs = 14 * 60_000;
+const feeds: readonly FeedName[] = usKeys;
 const VERIFIED_SUPPLEMENT_SEED: Pick<RiskInputs, "vix" | "credit"> = {
   vix: [
     { date: "2026-11-06", value: 25.64 },
@@ -53,16 +52,12 @@ const newYorkClock = new Intl.DateTimeFormat("sv-SE", {
 let inputs: RiskInputs | undefined;
 let hydratedPromise: Promise<RiskInputs> | undefined;
 let pending: Promise<RiskInputs> | undefined;
-let nextAttemptAt = 0;
+let pendingStartedAt = 0;
+const PENDING_REFRESH_TIMEOUT_MS = 25_000;
 
-function appendObservations(history: Observation[], incoming: Observation[]) {
-  const latest = history.at(-1)?.date ?? "";
-  const byDate = new Map(incoming
-    .filter(row => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && row.date > latest
-      && Number.isFinite(row.value) && row.value > 0)
-    .map(row => [row.date, row]));
-  return [...history, ...Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date))]
-    .slice(-DAILY_HISTORY_LIMIT);
+function appendObservations(history: Observation[], incoming: Observation[], boundary = history.at(-1)?.date ?? "") {
+  return fillMissing(history, incoming.filter(row => /^\d{4}-\d{2}-\d{2}$/.test(row.date)
+    && Number.isFinite(row.value) && row.value > 0), boundary);
 }
 
 function isCompletedUsSession(date: string, now: Date): boolean {
@@ -84,7 +79,6 @@ async function fetchCboeCsv(
   valueColumn: number,
   now: Date,
 ): Promise<Observation[]> {
-  const signal = AbortSignal.timeout(8_000);
   const relayRequest = createLocalMarketRelayRequest(new URL(url), {
     Accept: "text/csv,text/plain;q=0.9,*/*;q=0.8",
     "User-Agent": "QuantScope/1.0 market-research-dashboard",
@@ -92,12 +86,12 @@ async function fetchCboeCsv(
   let response: Response;
   if (relayRequest) {
     try {
-      response = await fetch(relayRequest, { cache: "no-store", signal });
+      response = await fetch(relayRequest, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
     } catch {
-      response = await fetch(url, { cache: "no-store", signal });
+      response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
     }
   } else {
-    response = await fetch(url, { cache: "no-store", signal });
+    response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
   }
   if (!response.ok) throw new Error(`Cboe request returned ${response.status} for ${url}`);
   const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
@@ -270,16 +264,23 @@ async function refreshRiskInputs(snapshot: RiskInputs): Promise<RiskInputs> {
   const baseline = (feed: FeedName) => JSON.stringify(snapshot[feed].at(-1));
   const database = await openRiskCacheDb();
   const now = new Date();
-  const anchor = previous.credit.at(-1);
-  const igAnchor = previous.igCredit.at(-1);
+  // Re-request an overlap so a later successful session cannot hide an earlier outage.
+  const expected = recentUsSessions(previous);
+  const overlap = (feed: FeedName) => {
+    const rows = previous[feed];
+    const gap = missingDates(rows,expected)[0];
+    return (gap && rows.findLast(row=>row.date<gap)) || rows.at(-1);
+  };
+  const anchor = overlap("credit");
+  const igAnchor = overlap("igCredit");
   const results = await Promise.allSettled([
-    fetchVix(previous.vix.at(-1)?.date ?? "", now),
+    fetchVix(overlap("vix")?.date ?? "", now),
     anchor ? fetchCredit(anchor) : Promise.resolve([]),
-    fetchVvix(previous.vvix.at(-1)?.date ?? "", now),
-    fetchVix3m(previous.vix3m.at(-1)?.date ?? "", now),
-    fetchSkew(previous.skew.at(-1)?.date ?? "", now),
+    fetchVvix(overlap("vvix")?.date ?? "", now),
+    fetchVix3m(overlap("vix3m")?.date ?? "", now),
+    fetchSkew(overlap("skew")?.date ?? "", now),
     igAnchor ? fetchIgCredit(igAnchor) : Promise.resolve([]),
-    fetchMove(previous.move.at(-1)?.date ?? "", now),
+    fetchMove(overlap("move")?.date ?? "", now),
   ]);
   const [vix, credit, vvix, vix3m, skew, igCredit, move] = results.map(result => {
     if (result.status === "fulfilled") return result.value;
@@ -287,13 +288,13 @@ async function refreshRiskInputs(snapshot: RiskInputs): Promise<RiskInputs> {
     return [];
   });
   const updated: RiskInputs = {
-    vix: appendObservations(previous.vix, vix),
-    credit: appendObservations(previous.credit, credit),
-    vvix: appendObservations(previous.vvix, vvix),
-    vix3m: appendObservations(previous.vix3m, vix3m),
-    skew: appendObservations(previous.skew, skew),
-    igCredit: appendObservations(previous.igCredit, igCredit),
-    move: appendObservations(previous.move, move),
+    vix: appendObservations(previous.vix, vix, snapshot.vix.at(-1)?.date),
+    credit: appendObservations(previous.credit, credit, snapshot.credit.at(-1)?.date),
+    vvix: appendObservations(previous.vvix, vvix, snapshot.vvix.at(-1)?.date),
+    vix3m: appendObservations(previous.vix3m, vix3m, snapshot.vix3m.at(-1)?.date),
+    skew: appendObservations(previous.skew, skew, snapshot.skew.at(-1)?.date),
+    igCredit: appendObservations(previous.igCredit, igCredit, snapshot.igCredit.at(-1)?.date),
+    move: appendObservations(previous.move, move, snapshot.move.at(-1)?.date),
   };
   inputs = updated;
   if (database) for (const feed of feeds) {
@@ -308,7 +309,8 @@ async function refreshRiskInputs(snapshot: RiskInputs): Promise<RiskInputs> {
         target: trendRiskCache.feed,
         set: row,
         setWhere: sql`${trendRiskCache.lastDate} < ${row.lastDate} OR
-          (${trendRiskCache.lastDate} = ${row.lastDate} AND ${trendRiskCache.baseline} != ${row.baseline})`,
+          (${trendRiskCache.lastDate} = ${row.lastDate} AND
+            (${trendRiskCache.baseline} != ${row.baseline} OR json_array_length(${trendRiskCache.observations}) < ${observations.length}))`,
       });
     } catch (error) {
       console.warn("Trend risk cache write failed", error);
@@ -318,16 +320,31 @@ async function refreshRiskInputs(snapshot: RiskInputs): Promise<RiskInputs> {
 }
 
 function startUpstreamRefresh(snapshot: RiskInputs): Promise<RiskInputs> {
-  if (pending) return pending;
-  nextAttemptAt = Date.now() + refreshIntervalMs;
-  pending = refreshRiskInputs(snapshot)
+  if (pending && Date.now() - pendingStartedAt < PENDING_REFRESH_TIMEOUT_MS) return pending;
+  pendingStartedAt = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const run = Promise.race([
+    refreshRiskInputs(snapshot),
+    new Promise<RiskInputs>((resolve) => {
+      timer = setTimeout(() => {
+        console.warn("Trend risk upstream refresh timed out; returning cached inputs");
+        resolve(inputs ?? seedRiskInputs(snapshot));
+      }, PENDING_REFRESH_TIMEOUT_MS);
+    }),
+  ])
     .then(updated => {
       inputs = updated;
-      nextAttemptAt = Date.now() + refreshIntervalMs;
       return updated;
     })
-    .finally(() => { pending = undefined; });
-  return pending;
+    .finally(() => {
+      if (timer !== undefined) clearTimeout(timer);
+      if (pending === run) {
+        pending = undefined;
+        pendingStartedAt = 0;
+      }
+    });
+  pending = run;
+  return run;
 }
 
 export async function loadTrendRiskInputs(snapshot: RiskInputs, force: boolean): Promise<RiskInputs> {
@@ -340,12 +357,8 @@ export async function loadTrendRiskInputs(snapshot: RiskInputs, force: boolean):
     });
     await hydratedPromise;
   }
-  if (Date.now() >= nextAttemptAt && !pending) {
-    void openRiskCacheDb().then(database => {
-      if (database && Date.now() >= nextAttemptAt && !pending) {
-        void startUpstreamRefresh(snapshot);
-      }
-    });
-  }
+  // Never spawn an un-awaited background fetch inside a Worker request; Workerd
+  // cancels detached I/O after returning the response, leaving `pending` wedged.
+  // Clients explicitly request `?refresh=1` when feeds are stale or missing.
   return inputs ?? seedRiskInputs(snapshot);
 }

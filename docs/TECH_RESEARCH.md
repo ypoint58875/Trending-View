@@ -1,5 +1,130 @@
 # Technical Research
 
+## 2026-12-13 Plan B adoption
+
+The user selected 10% for the five-session realized-volatility warning.
+Apply the tested episode weight at the published target boundary. Changing
+the reference warning itself could also resize a new warning during a
+blocked recovery. Keep the archived 40% reference and timers independent.
+Use the existing 300-case fusion grid with the new weight, including
+individual input omissions, rule removals and combined pruning. The
+results below remain retrospective. No cycle rule or feed change.
+
+The [300-case check](../research/nikkei-recovery/plan-b.json) reproduced
+1140.97% cumulative return and 20.56% drawdown. Omitting RSI recovery
+increased Sharpe but worsened drawdown to 21.57%. Two neighboring thresholds
+also improved historical Sharpe. Keep them unchanged to isolate sizing.
+
+## 2026-12-13 Ordered validation of weight candidates
+
+Freeze the prior weights export and test the 10% realized-volatility
+warning first. Compare an output-only zero weight with a stricter
+re-entry policy that preserves the original 100% recovery requirement.
+Contrast cycle tier mapping with a change to the actual two-leg plan.
+Measure their overlap and the sensitivity to leaving out calendar years,
+fees, warning cutoffs and execution timing. Annual clustering matters
+with sparse events. These are retrospective tests on previously inspected
+history. See [Bailey et al.](https://scholarworks.wmich.edu/math_pubs/42/)
+and [CFA historical simulation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation).
+
+The [ordered validation](../research/nikkei-recovery/README.md) replicates
+10% and favors the existing recovery schedule for a flat alternative.
+Both rely heavily on three calendar years. Lowering the two-leg core
+to 10% duplicates the 30% to 10% output change on this saved account.
+Monitor these exposures separately. Production settings remain frozen.
+
+## 2026-12-13 Weight experiments
+
+Outcome recorded in [the research report](../research/nikkei-recovery/README.md).
+780 grid jobs and nine local boundary checks favor testing lower exposure
+during realized-volatility warnings and smaller two-leg core allocations.
+Entry confidence weighting did not improve both return and Sharpe. The
+trend advantage disappears when the 2008, 2009 and 2026 changes are removed.
+Cycle changes did not affect the last 500 sessions. No production adoption.
+
+Compare reweighting the saved cycle strategy legs with scaling the exposure
+of confirmed entries. The first preserves the saved selection process but
+can change two-bar direction and overlay state. The second leaves the model
+state intact and sizes a separate execution ledger. V5 has no global linear
+score. Compare fixed and trigger-specific warning sizes with weighted entry
+confidence. Freeze selections, vary only sizing, and evaluate chronological
+folds, turnover, concentration and fees. Favor simple stable neighborhoods
+over the largest historical return. See [Bailey et al.](https://scholarworks.wmich.edu/math_pubs/42/)
+on repeated trials and [CFA Institute](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation)
+on backtesting. These diagnostics reuse data studied previously and cannot
+replace prospective observation.
+
+## 2026-12-13 V5-Opt fusion design
+
+The pre-integration grid completed 300 comparisons. The linked
+[fusion report](../research/nikkei-recovery/fusion.json) separates the five
+direct joint holds from the 15 follow-on warning dates where the earlier
+output-only approach bought 40% from flat. Use the published ceiling.
+The resulting Sharpe was 0.968 at 20.56% drawdown. Removing RSI recovery
+raised drawdown to 21.72%. The effect of joint stress is concentrated in
+two historical intervals. The policy has limited independent validation.
+
+Use the existing weekly branch and shared prior-observation risk mask. The
+earlier [joint-risk study](../research/nikkei-recovery/README.md) identified
+limited historical support. Retain the thresholds selected by the user
+and evaluate their neighbors separately. The previous execution-only veto
+can leave the model's ceiling at 100 while the published exposure remains
+zero. A subsequent bar inside the neutral band could then admit an increase
+or a 40 warning could open a position. Prefer parallel holds against the
+last published target. Compare both paths before adoption. Apply the upper
+filter only to weekly recovery, preserving independent VIX and RSI paths.
+Do not change cycle rules or feed parameters. Use the sources and simulation
+conventions of the historical conflict and recovery study below.
+
+## 2026-12-13 Historical quote conflicts and delayed recovery
+
+The [index publisher](https://indexes.nikkei.co.jp/en/nkave/index/profile?idx=nk225)
+is already the completed-history verifier. Increasing the 32-session floor is
+simple but any fixed window eventually loses a disputed quote. Compare the
+saved overlap at published precision and extend the same official request's
+review back to the earliest conflict. This costs a bounded linear scan per
+account and must stop if the official series cannot cover the disputed suffix.
+Keep the separate same-day Yahoo policy and task digest checks.
+
+Compare the existing [SKEW](https://www.cboe.com/us/indices/dashboard/skew/)
+or [VVIX](https://www.cboe.com/us/indices/dashboard/vvix/) plus investment-grade
+credit mask with a check of the original recovery trigger. A broad exposure
+cap affects existing holdings. A delayed-entry veto has less reach but far
+fewer independent observations. Compare both and their intersections with
+prior observations only, next-open execution and fixed subperiods following
+[CFA historical simulation guidance](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation).
+Treat all comparisons as exploratory and keep the production model frozen.
+
+## 2026-12-13 Nikkei recovery study design
+
+Outcome recorded after 300 fixed-history experiments in research/nikkei-recovery.
+The weekly overextension condition improved compounded return from 980.07% to
+1021.04% but changed only five effective sessions in four intervals. Omitting
+ATR from that condition matched it. Removing the day-direction condition
+instead reduced recent drawdown to 6.70% from 9.94% but lost its full-history
+advantage without the best interval. Forward selection of the weekly filter
+plus a five-session execution cap tied in 2016-2021 and underperformed from
+2022 onward. Keep V5-Opt unchanged. The earlier stale-risk study's C1 held
+down return but raised Sharpe from 0.911 to 0.936 in that study's own ledger.
+
+Two reproducible approaches share saved winners and preserve their two-bar execution.
+Packed worker bars and the portable task are convenient but omit optional per-bar
+provenance and may predate volume repairs. Prefer a read-only snapshot of the
+validated account, latest task, canonical series and auxiliary inputs from one
+offline copy of the application origin. Verify the exact task digest separately
+from numeric equality. Never transfer a calendar between histories silently.
+See [IndexedDB transaction modes](https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/transaction).
+
+Compare hard expiry of delayed recoveries with short staged exposure. Expiry
+limits old signals but can miss rebounds. Staging keeps partial participation
+at the cost of turnover. Test weekly confirmation with price, credit and
+volatility conditions separately and jointly. Compare fixed chronological
+subperiods, forward selection and cost stress with identical next-open fills.
+Volatility scaling is a research motivation, not evidence of Nikkei performance.
+See [CFA Institute](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation)
+and [Moreira and Muir](https://www.nber.org/papers/w22208).
+No production promotion on retrospective ranking alone.
+
 ## 2026-12-02 Institutional positioning and flow for Nikkei Cycle Validation
 
 Compared two publicly available approaches with the already-tested spot,
@@ -5245,3 +5370,43 @@ Primary sources accessed 2026-09-25:
 ## 2026-11-05 Cycle validation checkpoints
 
 Full replay is simple and serves as the recovery baseline, but repeats historical signal and account work. A versioned end-of-day snapshot can resume a verified input prefix and replay only appended bars. Reuse the existing IndexedDB transactions and retain the latest close and two preceding closes per published report. Preserve the old reader path for records without a checkpoint. See https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing#snapshots.
+
+## 2026-12-12 Desktop architecture boundaries
+
+The local review found two independent copies of saved backtests, a five-date
+validator for seven feeds, and scheduling in the validation screen. The five
+changes share the existing desktop deployment, strategy policies and stores.
+
+- [React context with state](https://react.dev/learn/scaling-up-with-reducer-and-context)
+  and [external store subscriptions](https://react.dev/reference/react/useSyncExternalStore)
+  both support shared snapshots. Keep a provider-owned hook for this single
+  React tree. An external store could narrow subscriptions but adds snapshot
+  caching, SSR hydration and another lifecycle to maintain.
+- [HTTP validators](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/ETag)
+  can use source revisions or content digests. Revisions are cheaper but need
+  reliable upstream change IDs for every series. Prefer a digest of the bounded
+  response including revisions to existing dates. Keep the old snapshot on a
+  failed refresh. The cost is linear in the snapshot size.
+- [Worker messages](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers)
+  isolate mutable state. Sending bounded risk inputs per preview costs a copy
+  but avoids a second fetch and mismatched versions. Preserve durable reports.
+- [TypeScript modules](https://www.typescriptlang.org/docs/handbook/2/modules.html)
+  allow the existing public imports to remain stable. A separate scheduler
+  process could outlive the UI but duplicates the local coordinator and
+  requires a protocol migration. Use an in-process application service and
+  retain the durable queue, deterministic IDs and optimizer checkpoints.
+  Separate plan execution, ranking and accounting by responsibility. Check
+  order-sensitive results and interruption recovery before handoff.
+
+Each boundary can be reverted independently without migrating user accounts.
+No new upstream feeds, runtime dependencies or trading rules are required.
+
+## 2026-12-14 Japan auxiliary refresh
+Compared one-time snapshot replacement with an incremental API supplement. Both
+reuse MOF historical/current CSVs, Nikkei VI and Yahoo daily JPX data. Static
+imports are reproducible but age between builds. Use a reproducible local seed
+plus bounded refresh and retain validated observations on failure. The
+[official index data page](https://indexes.nikkei.co.jp/nkave/data/index.en.html)
+describes daily data availability. Live probes confirmed the historical MOF
+file covers November while the current file covers December. Membership changes
+require a dated universe update. Never project a new basket backwards.
